@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import {
   Search,
   ArrowRight,
@@ -46,14 +46,14 @@ import {
   Maximize2,
   Trophy
 } from '@lucide/vue'
-import MateriView from './components/MateriView.vue'
-import ExamStudentView from './components/ExamStudentView.vue'
-import MateriDetailView from './components/MateriDetailView.vue'
-import LearningPlayerView from './components/LearningPlayerView.vue'
-import AdminDashboard from './components/AdminDashboard.vue'
+const MateriView = defineAsyncComponent(() => import('./components/MateriView.vue'))
+const ExamStudentView = defineAsyncComponent(() => import('./components/ExamStudentView.vue'))
+const MateriDetailView = defineAsyncComponent(() => import('./components/MateriDetailView.vue'))
+const LearningPlayerView = defineAsyncComponent(() => import('./components/LearningPlayerView.vue'))
+const AdminDashboard = defineAsyncComponent(() => import('./components/AdminDashboard.vue'))
+const SettingsView = defineAsyncComponent(() => import('./components/SettingsView.vue'))
 import AuthModal from './components/AuthModal.vue'
 import SettingsModal from './components/SettingsModal.vue'
-import SettingsView from './components/SettingsView.vue'
 import DoodleOrnament from './components/DoodleOrnament.vue'
 import ChatbotWidget from './components/ChatbotWidget.vue'
 import {

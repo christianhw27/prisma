@@ -59,6 +59,7 @@ function writeLocalParticipants(list) {
 function normalizeRoomRow(row) {
   if (!row) return null
   const resolvedSession = Number(row.sessionNumber ?? row.settings?.sessionNumber ?? 1)
+  const resolvedLabels = row.sessionLabels ?? row.settings?.sessionLabels ?? {}
   return {
     id: row.id,
     roomCode: (row.room_code ?? row.roomCode ?? '').toUpperCase(),
@@ -70,11 +71,13 @@ function normalizeRoomRow(row) {
     status: row.status || 'waiting', // 'waiting' | 'running' | 'finished'
     durationMinutes: Number(row.duration_minutes ?? row.durationMinutes ?? 15),
     sessionNumber: resolvedSession,
+    sessionLabels: resolvedLabels,
     settings: {
       shuffleQuestions: false,
       showScoreToStudent: true,
       ...(row.settings || {}),
-      sessionNumber: resolvedSession
+      sessionNumber: resolvedSession,
+      sessionLabels: resolvedLabels
     },
     questions: Array.isArray(row.questions) ? row.questions : [],
     createdBy: row.created_by ?? row.createdBy ?? 'Guru Prisma',
@@ -97,7 +100,8 @@ function toDbRoomRow(room) {
     duration_minutes: Number(room.durationMinutes || 0),
     settings: {
       ...(room.settings || { shuffleQuestions: false, showScoreToStudent: true }),
-      sessionNumber: Number(room.sessionNumber || room.settings?.sessionNumber || 1)
+      sessionNumber: Number(room.sessionNumber || room.settings?.sessionNumber || 1),
+      sessionLabels: room.sessionLabels || room.settings?.sessionLabels || {}
     },
     questions: Array.isArray(room.questions) ? room.questions : [],
     created_by: room.createdBy || 'Guru Prisma',

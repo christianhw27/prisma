@@ -37,7 +37,28 @@ const showImportModal = ref(false)
 const lobbyRoom = ref(null)
 const lobbyParticipants = ref([])
 const selectedSession = ref(1)
+const roomToDelete = ref(null)
+const showNewSessionModal = ref(false)
+const newSessionLabelInput = ref('')
+const showRenameSessionModal = ref(false)
+const renameSessionInput = ref('')
 let unsubscribeLobby = null
+
+function getSessionLabel(sNum) {
+  const labels = lobbyRoom.value?.sessionLabels || lobbyRoom.value?.settings?.sessionLabels || {}
+  return labels[sNum] ? `Sesi ${sNum} • ${labels[sNum]}` : `Sesi ${sNum}`
+}
+
+function getParticipantAnsweredCount(p) {
+  if (!p?.answers || typeof p.answers !== 'object') return 0
+  return Object.entries(p.answers).filter(([k, v]) => {
+    if (k === '_sessionNumber') return false
+    if (Array.isArray(v)) return v.length > 0
+    if (typeof v === 'string') return v.trim().length > 0
+    if (v && typeof v === 'object') return Object.values(v).some(x => String(x || '').trim().length > 0)
+    return v !== undefined && v !== null
+  }).length
+}
 
 const availableSessions = computed(() => {
   const maxRoomSession = Number(lobbyRoom.value?.sessionNumber || 1)
@@ -372,10 +393,16 @@ async function handleToggleActive(room) {
   }
 }
 
-async function handleDeleteRoom(room) {
-  if (!confirm(`Hapus room ujian "${room.title}" (${room.roomCode})?`)) return
+function handleDeleteRoom(room) {
+  roomToDelete.value = room
+}
+
+async function confirmDeleteRoom() {
+  if (!roomToDelete.value) return
+  const target = roomToDelete.value
+  roomToDelete.value = null
   try {
-    await deleteExamRoom(room.id)
+    await deleteExamRoom(target.id)
     emit('toast', 'Room ujian telah dihapus.')
   } catch (err) {
     emit('toast', { message: err.message || 'Gagal menghapus room.', type: 'error' })
@@ -430,18 +457,59 @@ async function handleFinishSession() {
   emit('toast', 'Sesi ujian telah diakhiri.')
 }
 
-async function handleResetSession() {
+function handleResetSession() {
+  if (!lobbyRoom.value) return
+  newSessionLabelInput.value = ''
+  showNewSessionModal.value = true
+}
+
+async function confirmOpenNewSession() {
   if (!lobbyRoom.value) return
   const nextSession = Number(lobbyRoom.value.sessionNumber || 1) + 1
+  const cleanLabel = newSessionLabelInput.value.trim()
+  const existingLabels = { ...(lobbyRoom.value.sessionLabels || lobbyRoom.value.settings?.sessionLabels || {}) }
+  if (cleanLabel) {
+    existingLabels[nextSession] = cleanLabel
+  }
+  showNewSessionModal.value = false
   const updated = await updateExamRoom(lobbyRoom.value.id, {
     status: 'waiting',
     sessionNumber: nextSession,
+    sessionLabels: existingLabels,
     startedAt: null,
     finishedAt: null
   })
   lobbyRoom.value = updated
   selectedSession.value = nextSession
-  emit('toast', `Sesi ke-${nextSession} dibuka! Peserta lama tetap tersimpan di Riwayat Sesi.`)
+  emit('toast', `${getSessionLabel(nextSession)} dibuka! Peserta lama tetap tersimpan di Riwayat Sesi.`)
+}
+
+function openRenameSessionModal() {
+  if (!lobbyRoom.value) return
+  const labels = lobbyRoom.value.sessionLabels || lobbyRoom.value.settings?.sessionLabels || {}
+  renameSessionInput.value = labels[selectedSession.value] || ''
+  showRenameSessionModal.value = true
+}
+
+async function confirmRenameSession() {
+  if (!lobbyRoom.value) return
+  const cleanLabel = renameSessionInput.value.trim()
+  const existingLabels = { ...(lobbyRoom.value.sessionLabels || lobbyRoom.value.settings?.sessionLabels || {}) }
+  if (cleanLabel) {
+    existingLabels[selectedSession.value] = cleanLabel
+  } else {
+    delete existingLabels[selectedSession.value]
+  }
+  showRenameSessionModal.value = false
+  try {
+    const updated = await updateExamRoom(lobbyRoom.value.id, {
+      sessionLabels: existingLabels
+    })
+    lobbyRoom.value = updated
+    emit('toast', `Nama sesi diperbarui menjadi "${getSessionLabel(selectedSession.value)}".`)
+  } catch (err) {
+    emit('toast', { message: err.message || 'Gagal menyimpan nama sesi.', type: 'error' })
+  }
 }
 
 async function handleKickParticipant(p) {
@@ -455,7 +523,7 @@ function exportCsv() {
   if (!lobbyRoom.value || !displayedParticipants.value.length) return
   const headers = ['Sesi', 'Nama Siswa', 'No Absen', 'Status', 'Benar', 'Total Soal', 'Nilai']
   const rows = displayedParticipants.value.map(p => [
-    `Sesi ${selectedSession.value}`,
+    `"${getSessionLabel(selectedSession.value).replace(/"/g, '""')}"`,
     `"${(p.studentName || '').replace(/"/g, '""')}"`,
     `"${p.studentAbsen || '-'}"`,
     p.status,
@@ -1097,185 +1165,190 @@ onUnmounted(() => {
     <!-- ==================== 3. LOBBY GURU & LIVE MONITORING ==================== -->
     <template v-else-if="subView === 'lobby' && lobbyRoom">
       <div class="space-y-5">
-        <div class="bg-white rounded-3xl border-2 border-[#8F8575]/20 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="space-y-2">
+        <!-- Card 1: Info Room & Kode Masuk -->
+        <div class="bg-white rounded-3xl border border-[#8F8575]/20 p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
+          <div class="space-y-1.5">
             <button
               @click="closeLobby"
-              class="inline-flex items-center gap-1.5 text-xs font-bold text-[#1E7A6F] hover:underline cursor-pointer"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B6474] hover:text-[#1E7A6F] cursor-pointer transition"
             >
               <ArrowLeft class="w-4 h-4" />
               <span>Kembali ke Daftar Room</span>
             </button>
-            <h2 class="font-['Baloo_2'] text-2xl sm:text-3xl font-extrabold text-[#2B3445]">
+            <h2 class="font-['Baloo_2'] text-2xl sm:text-3xl font-extrabold text-[#2B3445] leading-tight">
               {{ lobbyRoom.title }}
             </h2>
-            <p class="text-xs sm:text-sm text-[#5B6474] font-medium">
+            <p class="text-xs sm:text-sm text-[#5B6474]">
               {{ lobbyRoom.mataPelajaran }} • {{ lobbyRoom.kelas }} • {{ lobbyRoom.questions.length }} Soal
             </p>
           </div>
 
-          <!-- Kode Room Projector-Friendly -->
           <div class="flex flex-wrap items-center gap-3">
-            <div class="px-5 py-3 rounded-2xl bg-[#FFF8F0] border-2 border-[#1E7A6F] flex items-center gap-4">
+            <div class="px-4 py-2.5 rounded-2xl bg-[#FFF8F0] border-2 border-[#1E7A6F]/40 flex items-center gap-3">
               <div>
-                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5B6474]">Kode Masuk Siswa</p>
-                <p class="font-['Baloo_2'] text-3xl font-extrabold tracking-[0.2em] text-[#1E7A6F]">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#5B6474]">Kode Room</p>
+                <p class="font-['Baloo_2'] text-2xl sm:text-3xl font-extrabold tracking-[0.18em] text-[#1E7A6F] leading-none">
                   {{ lobbyRoom.roomCode }}
                 </p>
               </div>
               <button
                 @click="copyRoomCode(lobbyRoom.roomCode)"
-                class="p-2.5 rounded-xl bg-white border border-[#8F8575]/25 text-[#1E7A6F] cursor-pointer"
-                title="Salin Kode"
+                class="p-2 rounded-xl bg-white border border-[#8F8575]/25 hover:bg-[#7FD4C4]/20 text-[#1E7A6F] cursor-pointer transition"
+                title="Salin Kode Room"
               >
-                <Check v-if="copiedCode === lobbyRoom.roomCode" class="w-5 h-5" />
-                <Copy v-else class="w-5 h-5" />
+                <Check v-if="copiedCode === lobbyRoom.roomCode" class="w-4 h-4" />
+                <Copy v-else class="w-4 h-4" />
               </button>
             </div>
 
             <button
               @click="handleToggleActive(lobbyRoom)"
               :class="[
-                'px-4 py-3 rounded-2xl text-xs font-extrabold border-2 inline-flex items-center gap-1.5 cursor-pointer transition',
+                'px-3.5 py-2.5 rounded-2xl text-xs font-bold border inline-flex items-center gap-1.5 cursor-pointer transition',
                 lobbyRoom.isActive
-                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                  : 'bg-slate-100 border-slate-300 text-slate-600'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-slate-100 border-slate-200 text-slate-500'
               ]"
             >
-              <Power class="w-4 h-4" />
-              <span>{{ lobbyRoom.isActive ? 'Room Aktif' : 'Room Nonaktif' }}</span>
+              <Power class="w-3.5 h-3.5" />
+              <span>{{ lobbyRoom.isActive ? 'Aktif' : 'Nonaktif' }}</span>
             </button>
           </div>
         </div>
 
-        <!-- Kontrol Sesi -->
-        <div class="bg-white rounded-3xl border-2 border-[#8F8575]/20 p-5 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <span
-              :class="[
-                'px-3.5 py-1.5 rounded-full text-xs font-extrabold',
-                lobbyRoom.status === 'waiting'
-                  ? 'bg-[#FFDE7A]/50 text-[#2B3445]'
-                  : lobbyRoom.status === 'running'
-                    ? 'bg-emerald-100 text-emerald-700 animate-pulse'
-                    : 'bg-slate-200 text-slate-700'
-              ]"
-            >
-              {{ lobbyRoom.status === 'waiting' ? 'Menunggu Siswa' : lobbyRoom.status === 'running' ? 'Ujian Sedang Berlangsung' : 'Ujian Selesai' }}
-            </span>
-            <span class="px-3 py-1 rounded-full bg-[#7FD4C4]/25 text-[#1E7A6F] text-xs font-extrabold">
-              Sesi ke-{{ lobbyRoom.sessionNumber || 1 }}
-            </span>
-            <span class="text-xs font-bold text-[#5B6474]">
-              {{ displayedParticipants.length }} siswa pada sesi {{ selectedSession }}
-            </span>
-          </div>
+        <!-- Card 2: Kontrol Sesi & Daftar Peserta Terpadu -->
+        <div class="bg-white rounded-3xl border border-[#8F8575]/20 p-5 sm:p-6 space-y-5 shadow-2xs">
+          <!-- Toolbar Atas -->
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#8F8575]/15">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h3 class="font-['Baloo_2'] text-lg sm:text-xl font-extrabold text-[#2B3445] flex items-center gap-2">
+                <Users class="w-5 h-5 text-[#1E7A6F]" />
+                <span>Peserta ({{ displayedParticipants.length }})</span>
+              </h3>
 
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button
-              v-if="lobbyRoom.status === 'waiting'"
-              @click="handleStartSession"
-              class="px-5 py-2.5 rounded-2xl bg-[#1E7A6F] hover:bg-[#17635A] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm cursor-pointer transition"
-            >
-              <Play class="w-4 h-4" />
-              <span>Mulai Ujian Sekarang</span>
-            </button>
+              <!-- Pemilih Sesi + Tombol Ubah Nama Sesi -->
+              <div class="flex items-center gap-1.5 pl-2 border-l border-[#8F8575]/25">
+                <select
+                  v-if="availableSessions.length > 1"
+                  v-model.number="selectedSession"
+                  class="px-3 py-1.5 rounded-xl bg-[#FFF8F0] border border-[#8F8575]/25 text-xs font-bold text-[#2B3445] focus:outline-none cursor-pointer"
+                >
+                  <option v-for="sNum in availableSessions" :key="sNum" :value="sNum">
+                    {{ getSessionLabel(sNum) }}{{ sNum === (lobbyRoom.sessionNumber || 1) ? ' (Aktif)' : '' }}
+                  </option>
+                </select>
+                <span v-else class="text-xs font-bold text-[#1E7A6F] px-2">
+                  {{ getSessionLabel(selectedSession) }}
+                </span>
 
-            <button
-              v-if="lobbyRoom.status === 'running'"
-              @click="handleFinishSession"
-              class="px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition"
-            >
-              <Square class="w-4 h-4" />
-              <span>Akhiri Sesi Ujian</span>
-            </button>
+                <button
+                  type="button"
+                  @click="openRenameSessionModal"
+                  class="p-1.5 rounded-lg hover:bg-[#FFF8F0] text-[#5B6474] hover:text-[#1E7A6F] cursor-pointer transition"
+                  title="Beri / ubah nama sesi"
+                >
+                  <Edit3 class="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
 
-            <button
-              v-if="lobbyRoom.status === 'finished'"
-              @click="handleResetSession"
-              class="px-4 py-2.5 rounded-2xl bg-[#FFDE7A]/50 hover:bg-[#FFDE7A]/80 border border-[#FFDE7A] text-[#2B3445] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
-            >
-              <RotateCcw class="w-4 h-4" />
-              <span>Buka Sesi Baru (Kelas Lain)</span>
-            </button>
+            <!-- Aksi Sesi -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-xs font-semibold text-[#5B6474] inline-flex items-center gap-1.5 mr-1">
+                <span
+                  :class="[
+                    'w-2 h-2 rounded-full',
+                    lobbyRoom.status === 'waiting'
+                      ? 'bg-amber-400'
+                      : lobbyRoom.status === 'running'
+                        ? 'bg-emerald-500 animate-pulse'
+                        : 'bg-slate-400'
+                  ]"
+                ></span>
+                {{ lobbyRoom.status === 'waiting' ? 'Menunggu' : lobbyRoom.status === 'running' ? 'Berlangsung' : 'Selesai' }}
+              </span>
 
-            <button
-              v-if="displayedParticipants.length > 0"
-              @click="exportCsv"
-              class="px-4 py-2.5 rounded-2xl bg-[#FFF8F0] hover:bg-[#7FD4C4]/25 border border-[#8F8575]/30 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Download class="w-4 h-4 text-[#1E7A6F]" />
-              <span>Unduh Rekap CSV</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Daftar Siswa yang Sudah Join -->
-        <div class="bg-white rounded-3xl border-2 border-[#8F8575]/20 p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="font-['Baloo_2'] text-lg font-extrabold text-[#2B3445] flex items-center gap-2">
-              <Users class="w-5 h-5 text-[#1E7A6F]" />
-              <span>Daftar Siswa Sesi {{ selectedSession }} ({{ displayedParticipants.length }})</span>
-            </h3>
-
-            <!-- Riwayat Sesi Switcher -->
-            <div v-if="availableSessions.length > 1" class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-xs font-bold text-[#5B6474] mr-1">Riwayat:</span>
               <button
-                v-for="sNum in availableSessions"
-                :key="sNum"
-                @click="selectedSession = sNum"
-                :class="[
-                  'px-3 py-1 rounded-xl text-xs font-bold cursor-pointer transition border',
-                  selectedSession === sNum
-                    ? 'bg-[#1E7A6F] text-white border-[#1E7A6F]'
-                    : 'bg-[#FFF8F0] text-[#5B6474] border-[#8F8575]/25 hover:border-[#1E7A6F]'
-                ]"
+                v-if="lobbyRoom.status === 'waiting'"
+                @click="handleStartSession"
+                class="px-5 py-2.5 rounded-2xl bg-[#1E7A6F] hover:bg-[#17635A] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm cursor-pointer transition"
               >
-                Sesi {{ sNum }}{{ sNum === (lobbyRoom.sessionNumber || 1) ? ' (Aktif)' : '' }}
+                <Play class="w-4 h-4" />
+                <span>Mulai Ujian</span>
+              </button>
+
+              <button
+                v-if="lobbyRoom.status === 'running'"
+                @click="handleFinishSession"
+                class="px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition"
+              >
+                <Square class="w-4 h-4" />
+                <span>Akhiri Ujian</span>
+              </button>
+
+              <button
+                v-if="lobbyRoom.status === 'finished'"
+                @click="handleResetSession"
+                class="px-4 py-2.5 rounded-2xl bg-[#1E7A6F] hover:bg-[#17635A] text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
+              >
+                <RotateCcw class="w-4 h-4" />
+                <span>Buka Sesi Baru</span>
+              </button>
+
+              <button
+                v-if="displayedParticipants.length > 0"
+                @click="exportCsv"
+                class="px-4 py-2.5 rounded-2xl bg-[#FFF8F0] hover:bg-[#7FD4C4]/20 border border-[#8F8575]/25 text-xs font-bold text-[#2B3445] inline-flex items-center gap-1.5 cursor-pointer transition"
+              >
+                <Download class="w-4 h-4 text-[#1E7A6F]" />
+                <span>Unduh Nilai</span>
               </button>
             </div>
-            <span v-else class="text-[11px] font-semibold text-[#5B6474]">Diperbarui otomatis secara langsung</span>
           </div>
 
-          <div v-if="displayedParticipants.length === 0" class="py-10 text-center text-xs sm:text-sm text-[#5B6474] bg-[#FFF8F0] rounded-2xl border border-dashed border-[#8F8575]/30">
-            Belum ada siswa pada Sesi {{ selectedSession }}. Minta siswa membuka tab <strong>Ujian</strong> dan memasukkan kode <strong>{{ lobbyRoom.roomCode }}</strong>.
+          <!-- Daftar Siswa -->
+          <div v-if="displayedParticipants.length === 0" class="py-12 text-center text-xs sm:text-sm text-[#5B6474] bg-[#FFF8F0]/60 rounded-2xl border border-dashed border-[#8F8575]/25">
+            Belum ada siswa di <strong>{{ getSessionLabel(selectedSession) }}</strong>. Bagikan kode <strong>{{ lobbyRoom.roomCode }}</strong> agar siswa dapat bergabung dari tab Ujian.
           </div>
 
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div
               v-for="p in displayedParticipants"
               :key="p.id"
-              class="p-4 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/25 flex items-center justify-between gap-3"
+              class="p-4 rounded-2xl bg-[#FFF8F0]/70 border border-[#8F8575]/20 flex items-center justify-between gap-3"
             >
               <div class="min-w-0">
                 <p class="text-sm font-bold text-[#2B3445] truncate">
                   {{ p.studentName }}
-                  <span v-if="p.studentAbsen" class="text-xs font-semibold text-[#5B6474]">(#{{ p.studentAbsen }})</span>
+                  <span v-if="p.studentAbsen" class="text-xs font-normal text-[#5B6474]">(#{{ p.studentAbsen }})</span>
                 </p>
-                <div class="flex items-center gap-2 mt-1">
+                <p class="text-xs mt-0.5 flex items-center gap-1.5">
                   <span
                     :class="[
-                      'px-2 py-0.5 rounded-full text-[10px] font-bold',
+                      'w-2 h-2 rounded-full shrink-0',
                       p.status === 'submitted'
-                        ? 'bg-emerald-100 text-emerald-700'
+                        ? 'bg-emerald-500'
                         : p.status === 'working'
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-[#7FD4C4]/30 text-[#1E7A6F]'
+                          ? 'bg-amber-500'
+                          : 'bg-[#1E7A6F]'
                     ]"
-                  >
-                    {{ p.status === 'submitted' ? 'Selesai' : p.status === 'working' ? 'Mengerjakan' : 'Siap di Lobby' }}
+                  ></span>
+                  <span v-if="p.status === 'submitted'" class="font-bold text-[#1E7A6F]">
+                    Selesai • Nilai {{ p.score }} ({{ p.correctCount }}/{{ p.totalCount || lobbyRoom.questions.length }})
                   </span>
-                  <span v-if="p.status === 'submitted'" class="text-xs font-extrabold text-[#1E7A6F]">
-                    Nilai: {{ p.score }} ({{ p.correctCount }}/{{ p.totalCount || lobbyRoom.questions.length }})
+                  <span v-else-if="p.status === 'working'" class="font-medium text-amber-700">
+                    Mengerjakan ({{ getParticipantAnsweredCount(p) }}/{{ lobbyRoom.questions.length }})
                   </span>
-                </div>
+                  <span v-else class="font-medium text-[#5B6474]">
+                    Siap di lobby
+                  </span>
+                </p>
               </div>
 
               <button
                 v-if="lobbyRoom.status === 'waiting'"
                 @click="handleKickParticipant(p)"
-                class="p-2 rounded-xl bg-white hover:bg-rose-50 border border-[#8F8575]/20 text-rose-500 cursor-pointer shrink-0"
+                class="p-1.5 rounded-xl hover:bg-rose-50 text-rose-500 cursor-pointer shrink-0 transition"
                 title="Keluarkan dari lobby"
               >
                 <UserX class="w-4 h-4" />
@@ -1285,5 +1358,108 @@ onUnmounted(() => {
         </div>
       </div>
     </template>
+
+    <!-- Modal Konfirmasi Hapus Room -->
+    <div v-if="roomToDelete" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border-2 border-[#8F8575]/25 p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-xl">
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mx-auto">
+          <Trash2 class="w-7 h-7" />
+        </div>
+        <h3 class="font-['Baloo_2'] text-xl font-extrabold text-[#2B3445]">Hapus Room Ujian?</h3>
+        <p class="text-xs sm:text-sm text-[#5B6474]">
+          Room <strong>{{ roomToDelete.title }}</strong> ({{ roomToDelete.roomCode }}) beserta seluruh data peserta akan dihapus permanen.
+        </p>
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            @click="roomToDelete = null"
+            class="px-5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/30 text-xs font-bold cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            @click="confirmDeleteRoom"
+            class="px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+          >
+            Ya, Hapus Room
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Buka Sesi Baru (Kelas Lain) -->
+    <div v-if="showNewSessionModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border-2 border-[#8F8575]/25 p-6 sm:p-8 max-w-md w-full space-y-4 shadow-xl">
+        <div class="space-y-1">
+          <h3 class="font-['Baloo_2'] text-xl font-extrabold text-[#2B3445]">Buka Sesi Baru</h3>
+          <p class="text-xs sm:text-sm text-[#5B6474]">
+            Peserta sesi sebelumnya tetap tersimpan rapi di Riwayat Sesi. Beri label kelas (opsional) agar mudah dibedakan saat rekap.
+          </p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[#2B3445] mb-1.5">Label Sesi / Kelas (Opsional)</label>
+          <input
+            v-model="newSessionLabelInput"
+            type="text"
+            placeholder="Contoh: Kelas 4B"
+            class="w-full px-4 py-3 rounded-2xl bg-[#FFF8F0] border-2 border-[#8F8575]/30 focus:border-[#1E7A6F] focus:outline-none text-sm font-semibold"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            @click="showNewSessionModal = false"
+            class="px-5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/30 text-xs font-bold cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            @click="confirmOpenNewSession"
+            class="px-5 py-2.5 rounded-2xl bg-[#1E7A6F] hover:bg-[#17635A] text-white text-xs font-bold cursor-pointer"
+          >
+            Buka Sesi ke-{{ (lobbyRoom?.sessionNumber || 1) + 1 }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- Modal Ubah Nama Sesi -->
+    <div v-if="showRenameSessionModal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl border-2 border-[#8F8575]/25 p-6 sm:p-8 max-w-md w-full space-y-4 shadow-xl">
+        <div class="space-y-1">
+          <h3 class="font-['Baloo_2'] text-xl font-extrabold text-[#2B3445]">Nama Sesi {{ selectedSession }}</h3>
+          <p class="text-xs sm:text-sm text-[#5B6474]">
+            Beri nama kelas atau gelombang untuk membedakan riwayat peserta pada sesi ini.
+          </p>
+        </div>
+        <form @submit.prevent="confirmRenameSession" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-[#2B3445] mb-1.5">Nama Sesi / Kelas</label>
+            <input
+              v-model="renameSessionInput"
+              type="text"
+              placeholder="Contoh: Kelas 4A / Gelombang Pagi"
+              class="w-full px-4 py-3 rounded-2xl bg-[#FFF8F0] border-2 border-[#8F8575]/30 focus:border-[#1E7A6F] focus:outline-none text-sm font-semibold"
+            />
+          </div>
+          <div class="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              @click="showRenameSessionModal = false"
+              class="px-5 py-2.5 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/30 text-xs font-bold cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-2xl bg-[#1E7A6F] hover:bg-[#17635A] text-white text-xs font-bold cursor-pointer"
+            >
+              Simpan Nama Sesi
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>

@@ -39,6 +39,20 @@ const isSpeaking = ref(false)
 const remainingSeconds = ref(null)
 let timerInterval = null
 let unsubscribeRoom = null
+let progressSyncTimer = null
+
+function scheduleProgressSync() {
+  if (!activeRoom.value || !activeParticipant.value || activeParticipant.value.status === 'submitted') return
+  if (progressSyncTimer) clearTimeout(progressSyncTimer)
+  progressSyncTimer = setTimeout(() => {
+    if (!activeRoom.value || !activeParticipant.value || activeParticipant.value.status === 'submitted') return
+    updateParticipantProgress(activeParticipant.value.id, activeRoom.value.id, {
+      status: 'working',
+      answers: answers.value,
+      sessionNumber: activeParticipant.value.sessionNumber
+    })
+  }, 700)
+}
 
 const phase = computed(() => {
   if (!activeRoom.value || !activeParticipant.value) return 'join'
@@ -86,6 +100,9 @@ function saveLocalSession() {
     participant: activeParticipant.value,
     answers: answers.value
   }))
+  if (phase.value === 'running') {
+    scheduleProgressSync()
+  }
 }
 
 function shuffleArray(arr) {
