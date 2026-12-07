@@ -99,7 +99,7 @@ const handleLogin = async () => {
                 v-model="email"
                 type="email"
                 required
-                placeholder="admin@prisma.id"
+                placeholder="Contoh: admin@prisma.id atau admin1@prisma.id"
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#8F8575]/30 bg-[#FFF8F0] text-xs font-medium text-[#2B3445] focus:border-[#1E7A6F] focus:outline-none transition"
               />
             </div>

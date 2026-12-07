@@ -1015,7 +1015,7 @@ const filteredMateri = computed(() => {
 
             <!-- Form Body -->
             <div class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 sm:pb-8 bg-[#FFF8F0]">
-              <div class="max-w-5xl mx-auto space-y-6">
+              <div class="max-w-7xl mx-auto space-y-6">
 
                 <!-- Tab Pills (3 Langkah Jelas, Muat Tanpa Scroll Horizontal di Mobile) -->
                 <div class="grid grid-cols-3 sm:flex items-center gap-2 sm:gap-2.5">
@@ -1070,15 +1070,23 @@ const filteredMateri = computed(() => {
                       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                           <label class="text-xs font-bold text-[#2B3445] uppercase tracking-wide block mb-1.5">Mata Pelajaran</label>
-                          <select v-model="currentForm.mataPelajaran" class="w-full px-3 py-3 rounded-2xl border-2 border-[#8F8575]/30 bg-[#FFF8F0] text-sm text-[#2B3445] font-semibold focus:bg-white focus:border-[#1E7A6F] focus:outline-none cursor-pointer">
+                          <select v-model="currentForm.mataPelajaran" class="w-full px-3 py-3 rounded-2xl border-2 border-[#8F8575]/30 bg-[#F8FAFC] text-sm text-[#2B3445] font-semibold focus:bg-white focus:border-[#1E7A6F] focus:outline-none cursor-pointer">
+                            <option
+                              v-if="currentForm.mataPelajaran && !['Bahasa Indonesia & Matematika', 'Bahasa Indonesia', 'Matematika', 'IPAS', 'Pendidikan Pancasila', 'PPKn', 'Seni Budaya', 'Bahasa Inggris', 'Agama', 'PJOK'].includes(currentForm.mataPelajaran)"
+                              :value="currentForm.mataPelajaran"
+                            >
+                              {{ currentForm.mataPelajaran }}
+                            </option>
                             <option value="Bahasa Indonesia & Matematika">Bahasa Indonesia & Matematika</option>
                             <option value="Bahasa Indonesia">Bahasa Indonesia</option>
                             <option value="Matematika">Matematika</option>
                             <option value="IPAS">IPAS</option>
                             <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                            <option value="PPKn">PPKn</option>
                             <option value="Seni Budaya">Seni Budaya</option>
                             <option value="Bahasa Inggris">Bahasa Inggris</option>
                             <option value="Agama">Agama</option>
+                            <option value="PJOK">PJOK</option>
                           </select>
                         </div>
                         <div>
@@ -1661,9 +1669,9 @@ const filteredMateri = computed(() => {
                           class="flex items-center gap-2 bg-white p-2.5 rounded-2xl border-2 border-[#8F8575]/20 flex-wrap sm:flex-nowrap"
                         >
                           <span class="text-xs font-bold text-[#5B6474] px-2">{{ pIdx + 1 }}.</span>
-                          <input v-model="pair.left" placeholder="Item kiri (contoh: jam)" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl border border-[#8F8575]/25 bg-[#FFF8F0]/50 text-sm text-[#2B3445]" />
+                          <input v-model="pair.left" placeholder="Item kiri (contoh: Jam)" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl border border-[#8F8575]/25 bg-[#FFF8F0]/50 text-sm text-[#2B3445]" />
                           <span class="text-sm font-bold text-[#1E7A6F]">➔</span>
-                          <input v-model="pair.right" placeholder="Pasangan kanan (contoh: lingkaran)" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl border border-[#8F8575]/25 bg-[#FFF8F0]/50 text-sm text-[#2B3445]" />
+                          <input v-model="pair.right" placeholder="Pasangan kanan (contoh: Lingkaran)" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-xl border border-[#8F8575]/25 bg-[#FFF8F0]/50 text-sm text-[#2B3445]" />
                           <button v-if="(q.pairs || []).length > 1" type="button" @click="removeMatchingPairFromQ(q, pIdx)" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-xl cursor-pointer">
                             <X class="w-4 h-4" />
                           </button>
@@ -2034,7 +2042,7 @@ const filteredMateri = computed(() => {
 <style scoped>
 .rich-editor:empty::before {
   content: attr(data-placeholder);
-  color: rgba(91, 100, 116, 0.55);
+  color: #6B7280;
   pointer-events: none;
   display: block;
 }

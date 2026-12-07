@@ -153,7 +153,7 @@ const resetFilters = () => {
                 <input
                   v-model="localSearch"
                   type="text"
-                  placeholder="Ketik judul bab, topik, atau mata pelajaran (misal: Pecahan, Panjang, Tomat)..."
+                  placeholder="Ketik judul materi, topik, atau mata pelajaran (misal: Pecahan, Panjang, Tomat)..."
                   class="w-full pl-10 pr-10 py-2.5 sm:py-3 rounded-2xl border-2 border-[#8F8575]/25 bg-white text-xs sm:text-sm text-[#2B3445] font-medium focus:border-[#1E7A6F] focus:outline-none transition"
                 />
                 <button

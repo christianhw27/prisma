@@ -51,6 +51,41 @@ textarea:focus,
   box-shadow: 0 0 0 4px rgba(127, 212, 196, 0.35);
 }
 
+/* Warna placeholder yang jelas dan kontras di atas latar krem/putih agar tidak tampak bolong */
+input::placeholder,
+textarea::placeholder {
+  color: #6B7280 !important;
+  opacity: 1 !important;
+}
+
+.theme-dark input::placeholder,
+.theme-dark textarea::placeholder {
+  color: #9CA3AF !important;
+  opacity: 1 !important;
+}
+
+.theme-contrast input::placeholder,
+.theme-contrast textarea::placeholder {
+  color: #4B5563 !important;
+  opacity: 1 !important;
+}
+
+/* Kolom input di dalam kartu putih menggunakan latar #F8FAFC agar tidak menyatu dengan latar krem halaman (#FFF8F0) dan terkesan berlubang */
+:root:not(.theme-dark) .bg-white input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root:not(.theme-dark) .bg-white textarea,
+:root:not(.theme-dark) .bg-white select,
+:root:not(.theme-dark) .bg-white .rich-editor {
+  background-color: #F8FAFC;
+  border-color: rgba(143, 133, 117, 0.35);
+}
+
+:root:not(.theme-dark) .bg-white input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+:root:not(.theme-dark) .bg-white textarea:focus,
+:root:not(.theme-dark) .bg-white select:focus,
+:root:not(.theme-dark) .bg-white .rich-editor:focus {
+  background-color: #FFFFFF;
+}
+
 /* Enforce Lexend as primary interface & reading typeface across all elements */
 html,
 body,

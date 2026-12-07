@@ -767,7 +767,8 @@ onUnmounted(() => {
                 @input="form.roomCode = form.roomCode.toUpperCase()"
                 type="text"
                 maxlength="8"
-                class="flex-1 px-4 py-3 rounded-2xl bg-[#FFF8F0] border-2 border-[#8F8575]/25 focus:border-[#1E7A6F] focus:outline-none text-sm font-extrabold tracking-[0.2em] uppercase text-[#1E7A6F]"
+                placeholder="Contoh: PRM482"
+                class="flex-1 px-4 py-3 rounded-2xl bg-[#FFF8F0] border-2 border-[#8F8575]/25 focus:border-[#1E7A6F] focus:outline-none text-sm font-extrabold tracking-[0.2em] uppercase text-[#1E7A6F] placeholder:tracking-normal placeholder:font-medium"
               />
               <button
                 type="button"
