@@ -12,7 +12,7 @@ import { playButtonPop, playCorrectChime, playFanfare } from '../lib/soundEffect
 import {
   Trophy, KeyRound, User, Hash, ArrowRight, Clock, Volume2, VolumeX,
   CheckCircle2, ChevronLeft, ChevronRight, Send, Sparkles, LogOut,
-  Users, AlertCircle, BookOpen, ShieldCheck
+  Users, AlertCircle, BookOpen, ShieldCheck, HelpCircle, Check, X
 } from '@lucide/vue'
 
 const SESSION_KEY = 'prisma_active_exam_session_v1'
@@ -32,8 +32,27 @@ const questions = ref([])
 const currentIndex = ref(0)
 const answers = ref({})
 const showConfirmSubmit = ref(false)
+const showExamTutorial = ref(false)
 const isSubmitting = ref(false)
 const isSpeaking = ref(false)
+
+const currentExamTutorial = computed(() => {
+  const q = currentQuestion.value
+  const type = q?.type || 'multiple_choice'
+  const hasOptionImages = Array.isArray(q?.options) && q.options.some(o => o?.image)
+  if (hasOptionImages) {
+    return 'Ketuk langsung gambar jawaban yang menurutmu paling tepat (tanpa perlu memilih huruf A/B/C).'
+  }
+  const map = {
+    matching: 'Pilih pasangan yang cocok pada setiap daftar sebelah kanan untuk setiap item di sebelah kiri.',
+    ordering: 'Gunakan tombol panah naik (▲) dan turun (▼) untuk mengurutkan kartu dari nomor 1 sampai akhir.',
+    multi_select: 'Soal ini dapat memiliki lebih dari satu jawaban benar. Ketuk semua pilihan yang sesuai.',
+    true_false: 'Baca pernyataan dengan teliti, lalu pilih Benar atau Salah.',
+    fill_in_blank: 'Ketik jawaban singkat yang tepat di dalam kotak yang tersedia.',
+    multiple_choice: 'Baca soal dengan teliti, lalu ketuk satu pilihan jawaban yang paling benar.'
+  }
+  return map[type] || map.multiple_choice
+})
 
 // Timer state
 const remainingSeconds = ref(null)
@@ -563,32 +582,47 @@ onUnmounted(() => {
     <!-- ==================== FASE 3: MENGERJAKAN UJIAN (RUNNER) ==================== -->
     <div v-else-if="phase === 'running'" class="space-y-5">
       <!-- Top Bar Ujian -->
-      <div class="card-prisma bg-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-[11px] font-bold uppercase tracking-wider text-[#1E7A6F]">
-            {{ activeRoom.mataPelajaran }} • {{ activeRoom.kelas }}
-          </p>
-          <h2 class="font-['Baloo_2'] text-lg sm:text-xl font-extrabold text-[#2B3445]">
-            {{ activeRoom.title }}
-          </h2>
+      <div class="card-prisma bg-white p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-[#1E7A6F]">
+              {{ activeRoom.mataPelajaran }} • {{ activeRoom.kelas }}
+            </p>
+            <h2 class="font-['Baloo_2'] text-xl sm:text-2xl font-extrabold text-[#2B3445] leading-snug">
+              {{ activeRoom.title }}
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/25 text-xs font-bold text-[#2B3445]">
+              Terjawab: <span class="text-[#1E7A6F]">{{ answeredCount }}/{{ questions.length }}</span>
+            </div>
+
+            <div
+              :class="[
+                'px-3.5 py-2 rounded-2xl border text-xs font-bold flex items-center gap-1.5',
+                remainingSeconds !== null && remainingSeconds <= 60
+                  ? 'bg-rose-50 border-rose-300 text-rose-600 animate-pulse'
+                  : 'bg-[#7FD4C4]/25 border-[#7FD4C4] text-[#1E7A6F]'
+              ]"
+            >
+              <Clock class="w-4 h-4" />
+              <span>{{ formattedTimer }}</span>
+            </div>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
-          <div class="px-3.5 py-2 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/25 text-xs font-bold text-[#2B3445]">
-            Terjawab: <span class="text-[#1E7A6F]">{{ answeredCount }}/{{ questions.length }}</span>
+        <!-- Progress Bar Pelangi PRISMA -->
+        <div class="flex items-center gap-3">
+          <div class="w-full h-3 bg-[#E2E8F0]/70 rounded-full overflow-hidden border border-[#8F8575]/15">
+            <div
+              class="h-full prisma-spectrum-bar transition-all duration-500 ease-out rounded-full"
+              :style="{ width: `${questions.length ? Math.round((answeredCount / questions.length) * 100) : 0}%` }"
+            ></div>
           </div>
-
-          <div
-            :class="[
-              'px-3.5 py-2 rounded-2xl border text-xs font-extrabold flex items-center gap-1.5',
-              remainingSeconds !== null && remainingSeconds <= 60
-                ? 'bg-rose-50 border-rose-300 text-rose-600 animate-pulse'
-                : 'bg-[#7FD4C4]/25 border-[#7FD4C4] text-[#1E7A6F]'
-            ]"
-          >
-            <Clock class="w-4 h-4" />
-            <span>{{ formattedTimer }}</span>
-          </div>
+          <span class="text-xs font-extrabold text-[#2B3445] shrink-0 w-9 text-right">
+            {{ questions.length ? Math.round((answeredCount / questions.length) * 100) : 0 }}%
+          </span>
         </div>
       </div>
 
@@ -618,14 +652,38 @@ onUnmounted(() => {
             Soal {{ currentIndex + 1 }} dari {{ questions.length }}
           </span>
 
-          <button
-            @click="speakCurrentQuestion"
-            class="px-3.5 py-1.5 rounded-full bg-[#FFF8F0] hover:bg-[#7FD4C4]/25 border border-[#8F8575]/25 text-xs font-bold text-[#2B3445] inline-flex items-center gap-1.5 cursor-pointer transition"
-          >
-            <VolumeX v-if="isSpeaking" class="w-4 h-4 text-rose-500" />
-            <Volume2 v-else class="w-4 h-4 text-[#1E7A6F]" />
-            <span>{{ isSpeaking ? 'Hentikan Suara' : 'Bacakan Soal' }}</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              @click="showExamTutorial = !showExamTutorial; playButtonPop()"
+              :class="[
+                'px-3 py-1.5 rounded-full border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition',
+                showExamTutorial
+                  ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                  : 'bg-[#FFF8F0] hover:bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/30'
+              ]"
+            >
+              <HelpCircle class="w-3.5 h-3.5" />
+              <span>Tutorial</span>
+            </button>
+
+            <button
+              @click="speakCurrentQuestion"
+              class="px-3.5 py-1.5 rounded-full bg-[#FFF8F0] hover:bg-[#7FD4C4]/25 border border-[#8F8575]/25 text-xs font-bold text-[#2B3445] inline-flex items-center gap-1.5 cursor-pointer transition"
+            >
+              <VolumeX v-if="isSpeaking" class="w-4 h-4 text-rose-500" />
+              <Volume2 v-else class="w-4 h-4 text-[#1E7A6F]" />
+              <span>{{ isSpeaking ? 'Hentikan Suara' : 'Bacakan Soal' }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div
+          v-if="showExamTutorial"
+          class="p-3.5 rounded-2xl bg-[#EFF6FF] border border-[#93C5FD] text-xs sm:text-sm font-medium text-[#1E40AF] flex items-start gap-2"
+        >
+          <HelpCircle class="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+          <span>{{ currentExamTutorial }}</span>
         </div>
 
         <div v-if="currentQuestion.image" class="rounded-2xl overflow-hidden border border-[#8F8575]/20 bg-[#FFF8F0] max-h-64 flex items-center justify-center">
@@ -636,9 +694,63 @@ onUnmounted(() => {
           {{ currentQuestion.question }}
         </h3>
 
-        <!-- Tipe: Pilihan Ganda / Benar-Salah -->
+        <!-- Tipe: Benar / Salah (✓ / ✕) -->
         <div
-          v-if="!currentQuestion.type || currentQuestion.type === 'multiple_choice' || currentQuestion.type === 'true_false'"
+          v-if="currentQuestion.type === 'true_false'"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+        >
+          <button
+            type="button"
+            @click="selectOption(currentIndex, 0)"
+            :class="[
+              'p-5 rounded-2xl border-2 text-left flex items-center gap-4 transition cursor-pointer',
+              answers[currentIndex] === 0
+                ? 'bg-[#7FD4C4]/25 border-[#1E7A6F] text-[#2B3445] shadow-sm'
+                : 'bg-[#FFF8F0] border-[#8F8575]/25 hover:border-[#1E7A6F]/50 text-[#2B3445]'
+            ]"
+          >
+            <span
+              :class="[
+                'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-colors',
+                answers[currentIndex] === 0 ? 'bg-[#1E7A6F] text-white' : 'bg-white text-[#1E7A6F] border border-[#8F8575]/25'
+              ]"
+            >
+              <Check class="w-6 h-6 stroke-[3]" />
+            </span>
+            <div>
+              <p class="font-['Baloo_2'] text-xl font-bold leading-none">Benar</p>
+              <p class="text-xs text-[#5B6474] mt-1">Pernyataan tepat</p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            @click="selectOption(currentIndex, 1)"
+            :class="[
+              'p-5 rounded-2xl border-2 text-left flex items-center gap-4 transition cursor-pointer',
+              answers[currentIndex] === 1
+                ? 'bg-rose-50 border-rose-500 text-[#2B3445] shadow-sm'
+                : 'bg-[#FFF8F0] border-[#8F8575]/25 hover:border-rose-400 text-[#2B3445]'
+            ]"
+          >
+            <span
+              :class="[
+                'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-colors',
+                answers[currentIndex] === 1 ? 'bg-rose-500 text-white' : 'bg-white text-rose-500 border border-[#8F8575]/25'
+              ]"
+            >
+              <X class="w-6 h-6 stroke-[3]" />
+            </span>
+            <div>
+              <p class="font-['Baloo_2'] text-xl font-bold leading-none">Salah</p>
+              <p class="text-xs text-[#5B6474] mt-1">Pernyataan kurang tepat</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Tipe: Pilihan Ganda -->
+        <div
+          v-else-if="!currentQuestion.type || currentQuestion.type === 'multiple_choice'"
           class="grid grid-cols-1 sm:grid-cols-2 gap-3"
         >
           <button
@@ -653,6 +765,7 @@ onUnmounted(() => {
             ]"
           >
             <span
+              v-if="!opt.image"
               :class="[
                 'w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0',
                 answers[currentIndex] === oIdx ? 'bg-[#1E7A6F] text-white' : 'bg-white text-[#5B6474] border border-[#8F8575]/25'
@@ -660,9 +773,9 @@ onUnmounted(() => {
             >
               {{ String.fromCharCode(65 + oIdx) }}
             </span>
-            <div class="flex-1 min-w-0">
-              <img v-if="opt.image" :src="opt.image" alt="" class="w-16 h-16 object-cover rounded-xl mb-2" />
-              <p class="text-sm font-semibold break-words">{{ opt.text }}</p>
+            <div :class="['flex-1 min-w-0', opt.image ? 'flex flex-col items-center text-center' : '']">
+              <img v-if="opt.image" :src="opt.image" alt="Pilihan gambar" class="w-full max-h-40 object-contain rounded-xl mb-2" />
+              <p v-if="opt.text" class="text-sm font-semibold break-words">{{ opt.text }}</p>
             </div>
           </button>
         </div>

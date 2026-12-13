@@ -619,7 +619,7 @@ onMounted(async () => {
           <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
 
           <div>
-            <h1 class="text-2xl sm:text-3xl font-black text-[#0F3261] tracking-tight flex items-center gap-2">
+            <h1 class="font-['Baloo_2'] text-2xl sm:text-3xl font-bold text-[#2B3445] tracking-tight flex items-center gap-2">
               <span>Pengaturan & Akun</span>
               <DoodleOrnament name="burst" color="#3DA5FF" :size="26" class="pointer-events-none animate-pulse-subtle" />
             </h1>
@@ -680,7 +680,7 @@ onMounted(async () => {
               </div>
 
               <!-- Name & Email -->
-              <h2 class="mt-3.5 text-lg font-black text-[#0F3261] truncate max-w-full">
+              <h2 class="mt-3.5 font-['Baloo_2'] text-lg font-bold text-[#2B3445] truncate max-w-full">
                 {{ currentUser?.name || 'Pengguna Prisma' }}
               </h2>
               <p class="text-xs text-slate-500 font-medium truncate max-w-full">
@@ -739,7 +739,7 @@ onMounted(async () => {
 
           <!-- Navigation Menu / Tabs (The options that were in the dropdown) -->
           <div class="bg-white rounded-3xl p-3 border border-slate-200/90 shadow-sm space-y-1">
-            <div class="px-3 py-2 text-[11px] font-black uppercase tracking-wider text-slate-400">
+            <div class="px-3 py-2 text-xs font-semibold text-slate-600">
               Menu Pengaturan
             </div>
 
@@ -815,7 +815,7 @@ onMounted(async () => {
 
             <div class="my-2 border-t border-slate-100"></div>
 
-            <div class="px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-400">
+            <div class="px-3 py-1.5 text-xs font-semibold text-slate-600">
               Navigasi Cepat
             </div>
 
@@ -866,7 +866,7 @@ onMounted(async () => {
               <span class="flex-1">Ulasan Website</span>
               <span
                 v-if="hasExistingReview"
-                class="text-[10px] px-2 py-0.5 rounded-full font-black bg-emerald-100 text-emerald-800"
+                class="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800"
               >
                 Aktif ⭐
               </span>
@@ -944,7 +944,7 @@ onMounted(async () => {
 
                 <!-- Avatar Selection Grid -->
                 <div class="flex-1 text-center sm:text-left">
-                  <h4 class="text-sm font-black text-[#0F3261]">Pilih Karakter Inklusif</h4>
+                  <h4 class="text-sm font-bold text-[#2B3445]">Pilih Karakter Inklusif</h4>
                   <p class="text-xs text-slate-500 mt-0.5">
                     Klik karakter favoritmu untuk menjadikannya ikon profil:
                   </p>
@@ -1037,7 +1037,7 @@ onMounted(async () => {
           >
             <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
               <div>
-                <h3 class="text-lg font-black text-[#0F3261] flex items-center gap-2">
+                <h3 class="font-['Baloo_2'] text-lg font-bold text-[#2B3445] flex items-center gap-2">
                   <Lock class="w-5 h-5 text-[#FF7315]" />
                   <span>Keamanan & Ganti Kata Sandi</span>
                 </h3>
@@ -1238,7 +1238,7 @@ onMounted(async () => {
                   <div class="flex items-center gap-2.5">
                     <span class="text-xl">🔤</span>
                     <div>
-                      <h4 class="text-sm font-black text-[#0F3261]">Skala Ukuran Teks / Huruf</h4>
+                      <h4 class="text-sm font-bold text-[#2B3445]">Skala Ukuran Teks / Huruf</h4>
                       <p class="text-xs text-slate-500">Perbesar teks bacaan untuk kemudahan membaca tanpa zoom browser.</p>
                     </div>
                   </div>
@@ -1292,7 +1292,7 @@ onMounted(async () => {
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-2.5">
                     <span class="text-xl">📖</span>
-                    <h4 class="text-sm font-black text-[#0F3261]">Font Ramah Disleksia (OpenDyslexic)</h4>
+                    <h4 class="text-sm font-bold text-[#2B3445]">Font Ramah Disleksia (OpenDyslexic)</h4>
                   </div>
                   <p class="text-xs text-slate-500">
                     Bentuk huruf berbobot bawah unik dan jarak renggang yang mencegah pembalikan karakter saat membaca.
@@ -1322,7 +1322,7 @@ onMounted(async () => {
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-2.5">
                     <span class="text-xl">🔔</span>
-                    <h4 class="text-sm font-black text-[#0F3261]">Efek Suara Gamifikasi</h4>
+                    <h4 class="text-sm font-bold text-[#2B3445]">Efek Suara Gamifikasi</h4>
                   </div>
                   <p class="text-xs text-slate-500">
                     Umpan balik audio saat menjawab kuis, meraih badge bintang, dan menyelesaikan materi petualangan.
@@ -1353,7 +1353,7 @@ onMounted(async () => {
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-2.5">
                     <span class="text-xl">🧘</span>
-                    <h4 class="text-sm font-black text-[#0F3261]">Kurangi Gerakan Animasi (Reduce Motion)</h4>
+                    <h4 class="text-sm font-bold text-[#2B3445]">Kurangi Gerakan Animasi (Reduce Motion)</h4>
                   </div>
                   <p class="text-xs text-slate-500">
                     Menenangkan transisi dan menonaktifkan getaran floating untuk kenyamanan sensori & vestibular.
@@ -1392,7 +1392,7 @@ onMounted(async () => {
                   <Star class="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                   Testimoni Publik Landing Page
                 </span>
-                <h3 class="text-xl font-black text-[#0F3261] flex items-center gap-2">
+                <h3 class="font-['Baloo_2'] text-xl font-bold text-[#2B3445] flex items-center gap-2">
                   <span>Ulasan Website Anda untuk Prisma</span>
                 </h3>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">
@@ -1440,7 +1440,7 @@ onMounted(async () => {
                     <div class="text-amber-400 text-base tracking-widest flex items-center gap-0.5">
                       <span v-for="star in reviewRating" :key="star">⭐</span>
                     </div>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-100 text-[#FF7315] border border-orange-200">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-[#C2410C] border border-orange-200">
                       Ulasan Kamu
                     </span>
                   </div>
@@ -1590,7 +1590,7 @@ onMounted(async () => {
           </div>
 
           <div>
-            <h3 class="text-lg font-black text-slate-800">Keluar dari Akun?</h3>
+            <h3 class="font-['Baloo_2'] text-lg font-bold text-[#2B3445]">Keluar dari Akun?</h3>
             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
               Anda akan keluar dari sesi akun Prisma. Semua kemajuan belajar tersimpan dengan aman di server.
             </p>
@@ -1629,7 +1629,7 @@ onMounted(async () => {
           </div>
 
           <div>
-            <h3 class="text-lg font-black text-slate-800">Hapus Ulasan Anda?</h3>
+            <h3 class="font-['Baloo_2'] text-lg font-bold text-[#2B3445]">Hapus Ulasan Anda?</h3>
             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
               Ulasan Anda akan dihapus dari database cloud dan tidak akan tampil lagi di halaman depan Prisma. Anda dapat menulis ulasan baru kapan saja.
             </p>
@@ -1668,7 +1668,7 @@ onMounted(async () => {
             <div class="w-14 h-14 rounded-2xl bg-blue-50 text-[#3587CE] flex items-center justify-center text-2xl mx-auto shadow-inner">
               <Mail class="w-7 h-7" />
             </div>
-            <h3 class="text-xl font-black text-[#0F3261]">Ubah Alamat Email Akun</h3>
+            <h3 class="font-['Baloo_2'] text-xl font-bold text-[#2B3445]">Ubah Alamat Email Akun</h3>
             <p class="text-xs text-slate-500 leading-relaxed">
               Email lama Anda: <strong class="text-slate-700">{{ currentUser?.email }}</strong>. Masukkan alamat email baru untuk mendapatkan link verifikasi dari Supabase.
             </p>

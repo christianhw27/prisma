@@ -846,98 +846,134 @@ const filteredMateri = computed(() => {
   <template v-else>
     <div class="fixed inset-0 z-40 flex flex-col bg-[#FFF8F0] overflow-hidden font-['Lexend'] text-[#2B3445]">
 
-      <!-- ==================== TOP HEADER BAR ==================== -->
+      <!-- ==================== FLOATING PILL NAVBAR PANEL GURU (SELARAS DENGAN APP.VUE) ==================== -->
       <div class="h-1 shrink-0 prisma-spectrum-bar"></div>
-      <header class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-white border-b border-[#8F8575]/20 flex-wrap">
-        <!-- Left: Logo & Brand -->
-        <div class="flex items-center gap-3">
-          <img src="/Logo.png" alt="Prisma" class="w-9 h-9 object-contain shrink-0" />
-          <div>
-            <div class="flex items-center gap-2">
-              <p class="font-bold font-['Baloo_2'] text-lg text-[#2B3445] leading-none">Prisma</p>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7FD4C4]/25 text-[#1E7A6F] border border-[#7FD4C4]">
-                Panel Guru
+      <div class="shrink-0 px-3 sm:px-6 lg:px-10 pt-3 sm:pt-3.5 pb-2 bg-[#FFF8F0]">
+        <header class="w-full max-w-[1600px] mx-auto rounded-2xl sm:rounded-full bg-white/95 backdrop-blur-xl border border-[#8F8575]/25 shadow-sm px-3 sm:px-6 py-2 sm:py-2.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+          <!-- Left: Brand + Inline Pill Nav -->
+          <div class="flex items-center gap-3 sm:gap-5 lg:gap-7 min-w-0">
+            <button
+              @click="emit('backToApp')"
+              class="flex items-center gap-2 sm:gap-2.5 group cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-[#7C3AED] rounded-xl transition-transform active:scale-95"
+              title="Kembali ke Halaman Belajar Siswa"
+            >
+              <img
+                src="/Logo.png"
+                alt="Prisma Logo"
+                class="h-8 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+              />
+              <span class="font-['Baloo_2'] text-xl sm:text-2xl font-bold tracking-tight text-[#2B3445] group-hover:text-[#7C3AED] transition-colors leading-none">
+                Prisma
               </span>
-            </div>
-            <p class="text-[11px] text-[#5B6474] font-medium mt-0.5 hidden sm:block">
-              {{ adminSection === 'ujian' ? 'Kelola Room Ujian, Kode Masuk & Pantau Siswa' : (showForm ? (isEditing ? 'Mengedit Materi Pembelajaran' : 'Menambah Materi Baru') : 'Kelola Bacaan, Audio, Video & Kuis Siswa') }}
-            </p>
-          </div>
-        </div>
+            </button>
 
-        <!-- Right: Cloud status, App link, User, Logout -->
-        <div class="flex items-center gap-2 sm:gap-3">
-          <div :class="[
-            'hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2',
-            isSupabaseConfigured
-              ? 'bg-[#7FD4C4]/20 border-[#7FD4C4] text-[#1E7A6F]'
-              : 'bg-[#FFDE7A]/30 border-[#FFDE7A] text-[#2B3445]'
-          ]">
-            <span class="w-2 h-2 rounded-full" :class="isSupabaseConfigured ? 'bg-[#1E7A6F]' : 'bg-[#D97706]'"></span>
-            {{ isSupabaseConfigured ? 'Tersambung ke Cloud' : 'Mode Lokal' }}
-          </div>
+            <!-- Desktop Inline Section Pills (matching App.vue nav pills) -->
+            <nav class="hidden md:flex items-center gap-1.5 lg:gap-2">
+              <button
+                @click="adminSection = 'materi'"
+                :class="[
+                  'h-10 px-4 rounded-full text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 transition-all duration-200 select-none border',
+                  adminSection === 'materi'
+                    ? 'bg-[#2563EB] text-white border-[#2563EB] shadow-sm'
+                    : 'bg-transparent text-[#2B3445] border-transparent hover:bg-[#2563EB]/10 hover:text-[#2563EB]'
+                ]"
+              >
+                <BookOpen :class="['w-4 h-4 shrink-0', adminSection === 'materi' ? 'text-white' : 'text-[#2563EB]']" />
+                <span>Kelola Materi</span>
+              </button>
 
-          <button
-            @click="emit('backToApp')"
-            class="px-3.5 py-2 rounded-2xl bg-[#FFF8F0] hover:bg-[#7FD4C4]/20 border-2 border-[#8F8575]/25 text-[#2B3445] transition cursor-pointer flex items-center gap-1.5 text-xs font-bold active:scale-95"
-            title="Kembali ke Halaman Belajar Siswa"
-          >
-            <ArrowLeft class="w-4 h-4 text-[#1E7A6F]" />
-            <span class="hidden sm:inline">Lihat Aplikasi Belajar</span>
-          </button>
-
-          <!-- User chip -->
-          <div class="hidden sm:flex items-center gap-2 pl-2 border-l-2 border-[#8F8575]/20">
-            <div class="text-right">
-              <p class="text-xs font-bold font-['Baloo_2'] text-[#2B3445] leading-none">{{ currentUser?.name }}</p>
-              <p class="text-[10px] text-[#1E7A6F] font-bold mt-0.5">
-                {{ adminManagedKelas ? `Admin ${adminManagedKelas}` : 'Master Admin (Kelas 1–6)' }}
-              </p>
-            </div>
-            <div class="w-8 h-8 rounded-xl bg-[#1E7A6F] text-[#FFF8F0] border-2 border-[#7FD4C4] flex items-center justify-center shadow-2xs">
-              <GraduationCap class="w-4 h-4" />
-            </div>
+              <button
+                @click="adminSection = 'ujian'; showForm = false"
+                :class="[
+                  'h-10 px-4 rounded-full text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2 transition-all duration-200 select-none border',
+                  adminSection === 'ujian'
+                    ? 'bg-[#EA580C] text-white border-[#EA580C] shadow-sm'
+                    : 'bg-transparent text-[#2B3445] border-transparent hover:bg-[#F97316]/10 hover:text-[#EA580C]'
+                ]"
+              >
+                <Trophy :class="['w-4 h-4 shrink-0', adminSection === 'ujian' ? 'text-white' : 'text-[#EA580C]']" />
+                <span>Ujian & Room</span>
+              </button>
+            </nav>
           </div>
 
-          <button
-            @click="logoutUser(); emit('backToApp')"
-            class="p-2 sm:px-3 sm:py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 transition cursor-pointer flex items-center gap-1.5 text-xs font-bold active:scale-95"
-            title="Keluar dari Panel Guru"
-          >
-            <LogOut class="w-4 h-4" />
-            <span class="hidden lg:inline">Keluar</span>
-          </button>
-        </div>
-      </header>
+          <!-- Right: Quiet Status, Ghost Back Link, Unified Teacher Account Capsule -->
+          <div class="flex items-center gap-1.5 sm:gap-2.5 justify-end shrink-0">
+            <!-- Subtle Cloud Status Indicator -->
+            <span
+              class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-[#5B6474] select-none"
+              :title="isSupabaseConfigured ? 'Tersambung ke Supabase Cloud' : 'Berjalan dalam Mode Lokal'"
+            >
+              <span class="w-2 h-2 rounded-full" :class="isSupabaseConfigured ? 'bg-emerald-500' : 'bg-amber-500'"></span>
+              <span>{{ isSupabaseConfigured ? 'Cloud' : 'Lokal' }}</span>
+            </span>
 
-      <!-- ==================== SUB-NAVIGASI PANEL GURU ==================== -->
-      <div class="shrink-0 bg-white border-b-2 border-[#8F8575]/20 px-4 sm:px-6 shadow-2xs">
-        <div class="max-w-7xl mx-auto flex items-center gap-2">
-          <button
-            @click="adminSection = 'materi'"
-            :class="[
-              'px-4 py-3 text-xs sm:text-sm font-bold inline-flex items-center gap-2 border-b-[3px] cursor-pointer transition -mb-[2px]',
-              adminSection === 'materi'
-                ? 'border-[#2563EB] text-[#2563EB]'
-                : 'border-transparent text-[#5B6474] hover:text-[#2563EB]'
-            ]"
-          >
-            <BookOpen class="w-4 h-4" />
-            <span>Kelola Materi</span>
-          </button>
-          <button
-            @click="adminSection = 'ujian'; showForm = false"
-            :class="[
-              'px-4 py-3 text-xs sm:text-sm font-bold inline-flex items-center gap-2 border-b-[3px] cursor-pointer transition -mb-[2px]',
-              adminSection === 'ujian'
-                ? 'border-[#EA580C] text-[#EA580C]'
-                : 'border-transparent text-[#5B6474] hover:text-[#EA580C]'
-            ]"
-          >
-            <Trophy class="w-4 h-4" />
-            <span>Ujian & Room</span>
-          </button>
-        </div>
+            <!-- Quiet Ghost Action: Lihat Aplikasi Siswa -->
+            <button
+              @click="emit('backToApp')"
+              class="h-10 px-3 sm:px-3.5 rounded-full inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold text-[#2B3445] hover:bg-[#F1F5F9] hover:text-[#1E7A6F] transition-colors cursor-pointer select-none shrink-0"
+              title="Kembali ke Halaman Belajar Siswa"
+            >
+              <ArrowLeft class="w-4 h-4 text-[#5B6474] shrink-0" />
+              <span class="hidden sm:inline">Lihat Web</span>
+            </button>
+
+            <div class="hidden sm:block w-px h-5 bg-[#8F8575]/25 shrink-0"></div>
+
+            <!-- Unified Teacher Account Capsule (exact match with App.vue) -->
+            <div class="flex items-center gap-2 sm:gap-2.5 pl-1 sm:pl-1.5 pr-1 py-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] shrink-0">
+              <div class="w-8 h-8 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <GraduationCap class="w-4 h-4" />
+              </div>
+
+              <div class="hidden sm:block leading-tight pr-0.5">
+                <p class="text-xs font-bold text-[#2B3445] leading-none whitespace-nowrap">
+                  {{ adminManagedKelas ? `Guru ${adminManagedKelas}` : 'Pengajar PRISMA' }}
+                </p>
+                <p class="text-[10px] font-semibold text-[#7C3AED] mt-0.5 leading-none whitespace-nowrap">
+                  {{ adminManagedKelas ? 'Pengajar' : 'Kelas 1–6' }}
+                </p>
+              </div>
+
+              <button
+                @click="logoutUser(); emit('backToApp')"
+                class="w-8 h-8 rounded-full bg-white border border-[#E2E8F0] text-[#64748B] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                title="Keluar dari akun guru"
+                aria-label="Keluar"
+              >
+                <LogOut class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Section Switcher Row -->
+          <nav class="md:hidden w-full grid grid-cols-2 gap-1.5 pt-2 mt-1 border-t border-[#8F8575]/15">
+            <button
+              @click="adminSection = 'materi'"
+              :class="[
+                'h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 transition',
+                adminSection === 'materi'
+                  ? 'bg-[#2563EB] text-white shadow-xs'
+                  : 'bg-[#F8FAFC] text-[#2B3445]'
+              ]"
+            >
+              <BookOpen class="w-3.5 h-3.5" />
+              <span>Kelola Materi</span>
+            </button>
+            <button
+              @click="adminSection = 'ujian'; showForm = false"
+              :class="[
+                'h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 transition',
+                adminSection === 'ujian'
+                  ? 'bg-[#EA580C] text-white shadow-xs'
+                  : 'bg-[#F8FAFC] text-[#2B3445]'
+              ]"
+            >
+              <Trophy class="w-3.5 h-3.5" />
+              <span>Ujian & Room</span>
+            </button>
+          </nav>
+        </header>
       </div>
 
       <!-- ==================== MAIN CONTENT AREA ==================== -->
@@ -1839,7 +1875,7 @@ const filteredMateri = computed(() => {
                     Admin <span :class="getKelasGreetingColor(adminManagedKelas)">{{ adminManagedKelas }}</span>! 👋
                   </template>
                   <template v-else>
-                    <span class="text-[#1E7A6F]">Master Admin</span>! 👋
+                    <span class="text-[#1E7A6F]">Pengajar</span>! 👋
                   </template>
                 </h1>
                 <p class="text-[#2B3445]/60 text-sm mt-0.5">Kelola materi bacaan, suara narasi, video belajar, dan soal kuis siswa PRISMA dalam satu tempat.</p>

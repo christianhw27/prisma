@@ -17,17 +17,17 @@ const DEMO_ACCOUNTS = [
   {
     email: 'admin@prisma.id',
     password: 'admin123',
-    name: 'Master Admin Prisma',
+    name: 'Pengajar Prisma',
     role: 'admin',
-    managedKelas: null, // null = Master Admin (mengelola Kelas 1-6)
+    managedKelas: null, // null = Pengajar (mengelola Kelas 1-6)
     avatar: '🛡️'
   },
-  { email: 'admin1@prisma.id', password: 'admin123', name: 'Admin Kelas 1', role: 'admin', managedKelas: 'Kelas 1', avatar: '👩‍🏫' },
-  { email: 'admin2@prisma.id', password: 'admin123', name: 'Admin Kelas 2', role: 'admin', managedKelas: 'Kelas 2', avatar: '👩‍🏫' },
-  { email: 'admin3@prisma.id', password: 'admin123', name: 'Admin Kelas 3', role: 'admin', managedKelas: 'Kelas 3', avatar: '👩‍🏫' },
-  { email: 'admin4@prisma.id', password: 'admin123', name: 'Admin Kelas 4', role: 'admin', managedKelas: 'Kelas 4', avatar: '👩‍🏫' },
-  { email: 'admin5@prisma.id', password: 'admin123', name: 'Admin Kelas 5', role: 'admin', managedKelas: 'Kelas 5', avatar: '👩‍🏫' },
-  { email: 'admin6@prisma.id', password: 'admin123', name: 'Admin Kelas 6', role: 'admin', managedKelas: 'Kelas 6', avatar: '👩‍🏫' },
+  { email: 'admin1@prisma.id', password: 'admin123', name: 'Guru Kelas 1', role: 'admin', managedKelas: 'Kelas 1', avatar: '👩‍🏫' },
+  { email: 'admin2@prisma.id', password: 'admin123', name: 'Guru Kelas 2', role: 'admin', managedKelas: 'Kelas 2', avatar: '👩‍🏫' },
+  { email: 'admin3@prisma.id', password: 'admin123', name: 'Guru Kelas 3', role: 'admin', managedKelas: 'Kelas 3', avatar: '👩‍🏫' },
+  { email: 'admin4@prisma.id', password: 'admin123', name: 'Guru Kelas 4', role: 'admin', managedKelas: 'Kelas 4', avatar: '👩‍🏫' },
+  { email: 'admin5@prisma.id', password: 'admin123', name: 'Guru Kelas 5', role: 'admin', managedKelas: 'Kelas 5', avatar: '👩‍🏫' },
+  { email: 'admin6@prisma.id', password: 'admin123', name: 'Guru Kelas 6', role: 'admin', managedKelas: 'Kelas 6', avatar: '👩‍🏫' },
   {
     email: 'user@prisma.id',
     password: 'user123',

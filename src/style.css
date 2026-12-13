@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -86,24 +85,68 @@ textarea::placeholder {
   background-color: #FFFFFF;
 }
 
-/* Enforce Lexend as primary interface & reading typeface across all elements */
-html,
-body,
-button,
-input,
-optgroup,
-select,
-textarea {
-  font-family: 'Lexend', var(--font-sans);
-}
+@layer base {
+  /* Enforce Lexend as primary interface & reading typeface across all elements */
+  html,
+  body,
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: 'Lexend', var(--font-sans);
+  }
 
-/* Heading: Baloo 2 (Karakter: Bulat, tebal, ramah anak) */
-h1,
-h2,
-.font-heading {
-  font-family: 'Baloo 2', var(--font-heading);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  /* Headings: Baloo 2 for display (h1, h2) and clear descending hierarchy */
+  h1,
+  h2,
+  .font-heading {
+    font-family: 'Baloo 2', var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.18;
+  }
+
+  h3 {
+    font-family: 'Baloo 2', var(--font-heading);
+    font-weight: 700;
+    line-height: 1.28;
+  }
+
+  h4,
+  h5,
+  h6 {
+    font-family: 'Lexend', var(--font-sans);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  p,
+  li,
+  label {
+    line-height: 1.6;
+  }
+
+  /* Accessible pointer affordance for enabled interactive elements (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* PRISMA Spectrum Colors (dari Logo.png: Merah, Oranye, Hijau, Biru, Ungu) */
@@ -116,19 +159,6 @@ h2,
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-/* Sub-heading & Bodycopy: Lexend */
-h3,
-h4,
-h5,
-h6,
-p,
-span,
-li,
-label,
-a {
-  font-family: 'Lexend', var(--font-sans);
 }
 
 /* ============================================================
@@ -519,10 +549,20 @@ html.theme-contrast {
    ACCESSIBILITY EXTENSIONS
    ============================================================ */
 /* Dyslexic Font Mode */
-html.font-dyslexic {
+html.font-dyslexic,
+html.font-dyslexic body,
+html.font-dyslexic h1,
+html.font-dyslexic h2,
+html.font-dyslexic h3,
+html.font-dyslexic h4,
+html.font-dyslexic button,
+html.font-dyslexic input,
+html.font-dyslexic select,
+html.font-dyslexic textarea,
+html.font-dyslexic .font-heading {
   font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif !important;
-  letter-spacing: 0.04em;
-  word-spacing: 0.08em;
+  letter-spacing: 0.03em;
+  word-spacing: 0.06em;
 }
 
 /* Font Sizing */
@@ -531,16 +571,27 @@ html.font-size-lg {
 }
 
 html.font-size-xl {
-  font-size: 118%;
+  font-size: 120%;
 }
 
-/* Reduced Motion Mode */
+/* Reduced Motion Mode (manual toggle + OS preference) */
 html.reduce-motion *,
 html.reduce-motion *::before,
 html.reduce-motion *::after {
   animation-duration: 0.001s !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.001s !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ============================================================

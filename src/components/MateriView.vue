@@ -217,7 +217,7 @@ const resetFilters = () => {
             </div>
 
             <div class="space-y-1.5 max-w-md mx-auto">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-[#1E7A6F] border border-[#8F8575]/30 uppercase tracking-wider">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#1E7A6F] border border-[#8F8575]/30">
                 Tahap Penyusunan Modul
               </span>
               <h3 class="font-['Baloo_2'] text-lg sm:text-xl font-bold text-[#2B3445] pt-1">
@@ -277,7 +277,7 @@ const resetFilters = () => {
               />
               <!-- Badge Jenjang & Mapel -->
               <span
-                class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold text-[#1E7A6F] bg-white border border-[#8F8575]/30 shadow-xs"
+                class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold text-[#1E7A6F] bg-white border border-[#8F8575]/30 shadow-xs"
               >
                 {{ getKelasFromLevel(item.level) }} • {{ item.mataPelajaran || 'IPAS' }}
               </span>
@@ -299,7 +299,7 @@ const resetFilters = () => {
 
               <!-- Apa yang akan kamu pelajari? (Learning Points) -->
               <div class="space-y-2 pt-1">
-                <h3 class="font-['Baloo_2'] text-xs font-bold text-[#2B3445]">
+                <h3 class="font-['Baloo_2'] text-sm sm:text-base font-bold text-[#2B3445]">
                   Apa yang akan kamu pelajari?
                 </h3>
                 <div class="flex items-center gap-2 flex-wrap">
@@ -319,21 +319,21 @@ const resetFilters = () => {
                 <div class="flex items-center gap-2 text-[#2B3445]">
                   <Clock class="w-4 h-4 text-[#1E7A6F] shrink-0" />
                   <div>
-                    <span class="block text-[10px] text-[#5B6474]">Durasi</span>
+                    <span class="block text-xs text-[#5B6474]">Durasi</span>
                     <span class="font-semibold text-[#2B3445]">{{ item.duration || '± 4 menit' }}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 text-[#2B3445]">
                   <Video class="w-4 h-4 text-[#1E7A6F] shrink-0" />
                   <div>
-                    <span class="block text-[10px] text-[#5B6474]">Aktivitas</span>
+                    <span class="block text-xs text-[#5B6474]">Aktivitas</span>
                     <span class="font-semibold text-[#2B3445]">{{ item.activityType || 'Video + Aktivitas' }}</span>
                   </div>
                 </div>
                 <div class="flex items-center gap-2 text-[#2B3445]">
                   <Sparkles class="w-4 h-4 text-[#1E7A6F] shrink-0" />
                   <div>
-                    <span class="block text-[10px] text-[#5B6474]">Format Belajar</span>
+                    <span class="block text-xs text-[#5B6474]">Format Belajar</span>
                     <span class="font-semibold text-[#2B3445]">{{ item.activityType || 'Video + Aktivitas' }}</span>
                   </div>
                 </div>

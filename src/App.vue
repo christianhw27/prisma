@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick, defineAsyncComponent } from 'vue'
 import {
   Search,
   ArrowRight,
@@ -71,6 +71,7 @@ import {
   currentUser,
   isAuthenticated,
   isAdmin,
+  adminManagedKelas,
   logoutUser
 } from './lib/authService'
 import {
@@ -386,7 +387,16 @@ const initScrollObserver = () => {
   }, 100)
 }
 
+const scrollToTopInstant = () => {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  if (document.documentElement) document.documentElement.scrollTop = 0
+  if (document.body) document.body.scrollTop = 0
+}
+
 onMounted(async () => {
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual'
+  }
   window.addEventListener('scroll', handleWindowScroll, { passive: true })
   window.addEventListener('hashchange', handleHashChange)
   await fetchSiteReviewsFromSupabase()
@@ -400,6 +410,7 @@ onMounted(async () => {
     currentNav.value = 'beranda'
   }
   updateHashAndStorage(currentNav.value)
+  scrollToTopInstant()
   initScrollObserver()
 })
 
@@ -424,7 +435,7 @@ const navigateTo = (tab) => {
   }
 
   currentNav.value = tab
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  scrollToTopInstant()
   return true
 }
 
@@ -492,14 +503,17 @@ watch(activeMateriItem, (newItem) => {
   }
 })
 
-// Selalu reset scroll ke posisi paling atas dan sync URL Hash serta re-trigger observer setiap kali berpindah halaman/rute
-watch(currentNav, (newNav) => {
-  window.scrollTo({ top: 0, behavior: 'instant' })
+// Selalu reset scroll ke posisi paling atas setelah DOM/async view selesai render
+watch(currentNav, async (newNav) => {
   updateHashAndStorage(newNav)
+  scrollToTopInstant()
+  await nextTick()
+  scrollToTopInstant()
+  requestAnimationFrame(() => scrollToTopInstant())
   if (newNav === 'beranda') {
     initScrollObserver()
   }
-}, { immediate: true })
+}, { immediate: true, flush: 'post' })
 
 // Active Admin Guard Watcher
 watch([currentNav, isAdmin], ([newNav, isAdm]) => {
@@ -605,32 +619,46 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
           </nav>
         </div>
 
-        <!-- Right: Actions & Admin State -->
-        <div class="flex items-center gap-1.5 sm:gap-3 justify-end shrink-0">
-          <!-- Accessibility / Theme Settings Button -->
+        <!-- Right: Actions & Teacher Account Capsule -->
+        <div class="flex items-center gap-2 sm:gap-2.5 justify-end shrink-0">
+          <!-- Quiet Utility Trigger: Pengaturan Tampilan -->
           <button
             @click="openSettings('theme')"
-            class="btn-prisma-white flex items-center justify-center gap-2 h-9 sm:h-10 px-2.5 sm:px-4 text-xs font-semibold cursor-pointer select-none shrink-0"
+            class="h-10 px-3 sm:px-3.5 rounded-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-[#2B3445] hover:bg-[#F1F5F9] hover:text-[#1E7A6F] transition-colors cursor-pointer select-none shrink-0"
             title="Pengaturan Tampilan"
           >
-            <Settings class="w-4 h-4 text-[#1E7A6F]" />
+            <Settings class="w-4 h-4 text-[#5B6474] shrink-0" />
             <span class="hidden sm:inline">Tampilan</span>
           </button>
 
-          <!-- Admin Logged In Pill -->
-          <div v-if="isAdmin" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF8F0] border border-[#8F8575]/30 text-[#1E7A6F] text-xs font-semibold">
-              Guru / Pengajar
-            </span>
-            <button
-              @click="handleLogout"
-              class="btn-prisma-white h-9 sm:h-10 px-2.5 sm:px-3.5 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-              title="Keluar dari Panel Guru"
-            >
-              <LogOut class="w-3.5 h-3.5 text-[#5B6474]" />
-              <span class="hidden sm:inline">Keluar</span>
-            </button>
-          </div>
+          <!-- Unified Teacher Account Capsule -->
+          <template v-if="isAdmin">
+            <div class="hidden sm:block w-px h-5 bg-[#8F8575]/25 shrink-0"></div>
+
+            <div class="hidden sm:flex items-center gap-2.5 pl-1.5 pr-1 py-1 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] shrink-0">
+              <div class="w-8 h-8 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <GraduationCap class="w-4 h-4" />
+              </div>
+
+              <div class="leading-tight pr-0.5">
+                <p class="text-xs font-bold text-[#2B3445] leading-none whitespace-nowrap">
+                  {{ adminManagedKelas ? `Guru ${adminManagedKelas}` : 'Pengajar PRISMA' }}
+                </p>
+                <p class="text-[10px] font-semibold text-[#7C3AED] mt-0.5 leading-none whitespace-nowrap">
+                  {{ adminManagedKelas ? 'Pengajar' : 'Kelas 1–6' }}
+                </p>
+              </div>
+
+              <button
+                @click="handleLogout"
+                class="w-8 h-8 rounded-full bg-white border border-[#E2E8F0] text-[#64748B] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                title="Keluar dari akun guru"
+                aria-label="Keluar"
+              >
+                <LogOut class="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </template>
 
           <!-- Mobile Hamburger Toggle Button -->
           <button
@@ -842,7 +870,8 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             
             <!-- Card 1: Multi-Sensori (Oranye Prisma) -->
-            <div class="card-prisma p-6 flex flex-col justify-between group reveal-on-scroll delay-100 border-t-4 border-t-[#F97316]">
+            <div class="card-prisma p-6 flex flex-col justify-between group reveal-on-scroll delay-100 relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-[#F97316]"></div>
               <div class="space-y-4 text-left">
                 <div class="w-14 h-14 rounded-2xl bg-[#F97316]/15 border border-[#F97316]/30 text-[#EA580C] flex items-center justify-center transition-transform group-hover:scale-105">
                   <Headphones class="w-7 h-7 text-[#EA580C]" />
@@ -854,7 +883,7 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
               </div>
 
               <!-- Interactive Audio Sample Demo Button -->
-              <div class="pt-5 mt-4 border-t border-[#8F8575]/20">
+              <div class="pt-4 mt-5 border-t border-[#8F8575]/20 min-h-[60px] flex items-center">
                 <button
                   @click="playAudioNarrationSample"
                   class="btn-prisma-white w-full py-2.5 px-3 text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer"
@@ -866,7 +895,8 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
             </div>
 
             <!-- Card 2: Zero-Pressure Pace (Biru Prisma) -->
-            <div class="card-prisma p-6 flex flex-col justify-between group reveal-on-scroll delay-200 border-t-4 border-t-[#2563EB]">
+            <div class="card-prisma p-6 flex flex-col justify-between group reveal-on-scroll delay-200 relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-[#2563EB]"></div>
               <div class="space-y-4 text-left">
                 <div class="w-14 h-14 rounded-2xl bg-[#2563EB]/15 border border-[#2563EB]/30 text-[#2563EB] flex items-center justify-center transition-transform group-hover:scale-105">
                   <Clock class="w-7 h-7 text-[#2563EB]" />
@@ -876,15 +906,17 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
                   Tidak ada penalti waktu atau suara peringatan yang memicu rasa panik. Anak bebas mengulang materi sesuka hati hingga paham.
                 </p>
               </div>
-              <div class="pt-5 mt-4 border-t border-[#8F8575]/20">
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] bg-[#2563EB]/10 border border-[#2563EB]/25 px-3 py-1.5 rounded-xl w-full justify-center">
-                  Bebas Batas Waktu
-                </span>
+              <div class="pt-4 mt-5 border-t border-[#8F8575]/20 min-h-[60px] flex items-center">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#2563EB]">
+                  <CheckCircle2 class="w-4 h-4 shrink-0" />
+                  <span>Bebas Batas Waktu</span>
+                </div>
               </div>
             </div>
 
             <!-- Card 3: Aman & Bebas Iklan (Hijau Prisma) -->
-            <div class="card-prisma p-6 flex flex-col justify-between group reveal-on-scroll delay-300 border-t-4 border-t-[#22C55E]">
+            <div class="card-prisma p-6 flex flex-col justify-between group reveal-on-scroll delay-300 relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1 bg-[#22C55E]"></div>
               <div class="space-y-4 text-left">
                 <div class="w-14 h-14 rounded-2xl bg-[#22C55E]/15 border border-[#22C55E]/30 text-[#16A34A] flex items-center justify-center transition-transform group-hover:scale-105">
                   <ShieldCheck class="w-7 h-7 text-[#16A34A]" />
@@ -894,10 +926,11 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
                   Ekosistem tertutup tanpa tautan luar berbahaya, tanpa pelacak data komersial, dan bebas dari tayangan iklan.
                 </p>
               </div>
-              <div class="pt-5 mt-4 border-t border-[#8F8575]/20">
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A] bg-[#22C55E]/10 border border-[#22C55E]/25 px-3 py-1.5 rounded-xl w-full justify-center">
-                  100% Terproteksi
-                </span>
+              <div class="pt-4 mt-5 border-t border-[#8F8575]/20 min-h-[60px] flex items-center">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#16A34A]">
+                  <CheckCircle2 class="w-4 h-4 shrink-0" />
+                  <span>100% Terproteksi</span>
+                </div>
               </div>
             </div>
 
@@ -995,12 +1028,12 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
                 
                 <!-- Kelas Badge Overlay -->
                 <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#1E7A6F] text-white">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#1E7A6F] text-white">
                     {{ mod.kelas || 'SD' }}
                   </span>
                 </div>
 
-                <div class="absolute top-3 right-3 bg-white px-3 py-1 rounded-full text-[11px] font-semibold text-[#1E7A6F] border border-[#8F8575]/30 shadow-xs">
+                <div class="absolute top-3 right-3 bg-white px-3 py-1 rounded-full text-xs font-semibold text-[#1E7A6F] border border-[#8F8575]/30 shadow-xs">
                   {{ mod.mataPelajaran }}
                 </div>
               </div>
@@ -1013,7 +1046,7 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
                     <span
                       v-for="(badge, idx) in mod.badges"
                       :key="idx"
-                      class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FFF8F0] text-[#1E7A6F] border border-[#8F8575]/25"
+                      class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#FFF8F0] text-[#1E7A6F] border border-[#8F8575]/25"
                     >
                       {{ badge }}
                     </span>
@@ -1022,13 +1055,13 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
                   <h3 class="font-['Baloo_2'] text-lg font-bold text-[#2B3445] group-hover:text-[#1E7A6F] transition-colors leading-snug">
                     {{ mod.title }}
                   </h3>
-                  <p class="text-xs text-[#5B6474] font-normal leading-relaxed">
+                  <p class="text-xs sm:text-sm text-[#5B6474] font-normal leading-relaxed">
                     {{ mod.summary }}
                   </p>
                 </div>
 
                 <div class="pt-3 border-t border-[#8F8575]/20 flex items-center justify-between">
-                  <span class="text-[11px] font-normal text-[#5B6474]">{{ mod.categoryLabel }}</span>
+                  <span class="text-xs font-normal text-[#5B6474]">{{ mod.categoryLabel }}</span>
                   <button
                     @click="handleModuleClick(mod)"
                     class="btn-prisma-mint px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-sm"
@@ -1102,46 +1135,50 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
 
 
     <!-- ==================== VIEW: KATALOG MATERI ==================== -->
-    <main v-else-if="currentNav === 'materi'" class="w-full flex-1 flex flex-col">
+    <main v-else-if="currentNav === 'materi'" class="w-full min-h-screen flex-1 flex flex-col">
       <MateriView
         :search-query="searchQuery"
         @open-detail="handleOpenDetail"
+        @vue:mounted="scrollToTopInstant"
       />
     </main>
 
     <!-- ==================== VIEW: UJIAN & ULANGAN SISWA ==================== -->
-    <main v-else-if="currentNav === 'ujian'" class="w-full flex-1 flex flex-col">
-      <ExamStudentView />
+    <main v-else-if="currentNav === 'ujian'" class="w-full min-h-screen flex-1 flex flex-col">
+      <ExamStudentView @vue:mounted="scrollToTopInstant" />
     </main>
 
     <!-- ==================== VIEW: DETAIL MATERI (LANGSUNG KE LEARNING PLAYER) ==================== -->
-    <main v-else-if="currentNav === 'materi-detail'" class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pt-24 sm:pt-28 pb-6 flex-1">
+    <main v-else-if="currentNav === 'materi-detail'" class="w-full min-h-screen max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pt-24 sm:pt-28 pb-6 flex-1">
       <LearningPlayerView
         :materi="activeMateriItem || (materiList && materiList.length ? materiList[0] : null)"
         @back="navigateTo('materi')"
         @finish="navigateTo('materi')"
         @open-settings="openSettings"
         @change-materi="handleSwitchMateri"
+        @vue:mounted="scrollToTopInstant"
       />
     </main>
 
     <!-- ==================== VIEW: LEARNING PLAYER ==================== -->
-    <main v-else-if="currentNav === 'learning-player'" class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pt-24 sm:pt-28 pb-6 flex-1">
+    <main v-else-if="currentNav === 'learning-player'" class="w-full min-h-screen max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pt-24 sm:pt-28 pb-6 flex-1">
       <LearningPlayerView
         :materi="activeMateriItem || (materiList && materiList.length ? materiList[0] : null)"
         @back="navigateTo('materi')"
         @finish="navigateTo('materi')"
         @open-settings="openSettings"
         @change-materi="handleSwitchMateri"
+        @vue:mounted="scrollToTopInstant"
       />
     </main>
 
     <!-- ==================== VIEW: DASHBOARD ADMIN ==================== -->
-    <main v-else-if="currentNav === 'admin'" class="w-full flex-1">
+    <main v-else-if="currentNav === 'admin'" class="w-full min-h-screen flex-1">
       <AdminDashboard
         v-if="isAdmin"
         @preview-materi="handlePreviewFromAdmin"
         @back-to-app="navigateTo('materi')"
+        @vue:mounted="scrollToTopInstant"
       />
       <div v-else class="min-h-[70vh] flex items-center justify-center p-4">
         <div class="card-prisma bg-white p-8 sm:p-12 max-w-md w-full text-center space-y-5 animate-soft-pop">
@@ -1218,9 +1255,9 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
               🚀
             </div>
             <div>
-              <h4 class="font-['Baloo_2'] text-lg sm:text-xl font-bold text-white leading-snug">
+              <h3 class="font-['Baloo_2'] text-xl sm:text-2xl font-bold text-white leading-snug">
                 Siap Belajar Seru Bersama Prisma?
-              </h4>
+              </h3>
               <p class="text-xs sm:text-sm text-[#FFF8F0]/90 font-normal mt-1 max-w-xl">
                 Tonton video edukasi, dengarkan cerita bersuara, dan taklukkan kuis interaktif dari Kelas 1 hingga Kelas 6!
               </p>
@@ -1248,7 +1285,7 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
               </div>
               <div>
                 <span class="font-['Baloo_2'] text-2xl font-bold tracking-tight text-white block leading-none">Prisma</span>
-                <span class="text-[11px] font-semibold text-[#FFDE7A] tracking-wider uppercase mt-1 block">Media Belajar Literasi & Numerasi</span>
+                <span class="text-xs font-medium text-[#FFDE7A] mt-1 block">Media Belajar Literasi & Numerasi</span>
               </div>
             </div>
             
@@ -1258,13 +1295,13 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
             
             <!-- Value Badges -->
             <div class="flex items-center gap-2 flex-wrap pt-1">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-[#7FD4C4] border border-[#7FD4C4]/30">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-[#7FD4C4] border border-[#7FD4C4]/30">
                 Ramah Anak
               </span>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-[#FFB899] border border-[#FFB899]/30">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-[#FFB899] border border-[#FFB899]/30">
                 Audio & Visual
               </span>
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-[#94C6FF] border border-[#94C6FF]/30">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-[#94C6FF] border border-[#94C6FF]/30">
                 Kuis Interaktif
               </span>
             </div>
@@ -1272,7 +1309,7 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
 
           <!-- Column 2: Navigasi -->
           <div class="lg:col-span-2 space-y-3.5">
-            <h3 class="font-['Baloo_2'] text-xs font-bold text-[#FFDE7A] uppercase tracking-widest">Navigasi</h3>
+            <h3 class="font-['Baloo_2'] text-base font-bold text-[#FFDE7A]">Navigasi</h3>
             <ul class="space-y-2.5 text-xs sm:text-sm text-[#FFF8F0]/80 font-normal">
               <li>
                 <button @click="navigateTo('beranda')" class="hover:text-[#7FD4C4] hover:translate-x-1 transition-all cursor-pointer inline-flex items-center gap-1.5">
@@ -1299,27 +1336,27 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
 
           <!-- Column 3: Fitur Utama -->
           <div class="lg:col-span-3 space-y-3.5">
-            <h3 class="font-['Baloo_2'] text-xs font-bold text-[#FFDE7A] uppercase tracking-widest">Fitur Pembelajaran</h3>
+            <h3 class="font-['Baloo_2'] text-base font-bold text-[#FFDE7A]">Fitur Pembelajaran</h3>
             <div class="space-y-3">
               <div class="flex items-start gap-2.5">
                 <span class="w-2 h-2 rounded-full bg-[#7FD4C4] mt-1.5 shrink-0"></span>
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold text-white">Video Edukasi</p>
-                  <p class="text-[11px] text-[#FFF8F0]/70 font-normal leading-snug">Penjelasan visual konsep & praktik untuk Kelas 1–6</p>
+                  <p class="text-sm font-semibold text-white">Video Edukasi</p>
+                  <p class="text-xs text-[#FFF8F0]/75 font-normal leading-snug">Penjelasan visual konsep & praktik untuk Kelas 1–6</p>
                 </div>
               </div>
               <div class="flex items-start gap-2.5">
                 <span class="w-2 h-2 rounded-full bg-[#FFB899] mt-1.5 shrink-0"></span>
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold text-white">Kuis Interaktif</p>
-                  <p class="text-[11px] text-[#FFF8F0]/70 font-normal leading-snug">Pilihan ganda, tarik garis, urutkan kartu, & pembahasan instan</p>
+                  <p class="text-sm font-semibold text-white">Kuis Interaktif</p>
+                  <p class="text-xs text-[#FFF8F0]/75 font-normal leading-snug">Pilihan ganda, tarik garis, urutkan kartu, & pembahasan instan</p>
                 </div>
               </div>
               <div class="flex items-start gap-2.5">
                 <span class="w-2 h-2 rounded-full bg-[#94C6FF] mt-1.5 shrink-0"></span>
                 <div class="min-w-0">
-                  <p class="text-xs font-semibold text-white">Bacaan & Suara Narasi</p>
-                  <p class="text-[11px] text-[#FFF8F0]/70 font-normal leading-snug">Cerita edukatif lengkap dengan audio narasi</p>
+                  <p class="text-sm font-semibold text-white">Bacaan & Suara Narasi</p>
+                  <p class="text-xs text-[#FFF8F0]/75 font-normal leading-snug">Cerita edukatif lengkap dengan audio narasi</p>
                 </div>
               </div>
             </div>
@@ -1327,23 +1364,23 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
 
           <!-- Column 4: Bantuan Belajar (Tanpa Email & Jam Buka) -->
           <div class="sm:col-span-2 lg:col-span-3 space-y-3.5">
-            <h3 class="font-['Baloo_2'] text-xs font-bold text-[#FFDE7A] uppercase tracking-widest">Pendamping Belajar</h3>
-            <p class="text-xs text-[#FFF8F0]/80 leading-relaxed font-normal">
+            <h3 class="font-['Baloo_2'] text-base font-bold text-[#FFDE7A]">Pendamping Belajar</h3>
+            <p class="text-xs sm:text-sm text-[#FFF8F0]/80 leading-relaxed font-normal">
               Butuh bantuan memahami materi atau soal? Tanya langsung lewat asisten pintar PRISMA!
             </p>
             <div class="space-y-2.5 pt-1">
               <div class="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3">
                 <span class="text-xl leading-none shrink-0 mt-0.5">🤖</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-bold text-white">Chatbot Kak Defi</p>
-                  <p class="text-[11px] text-[#FFF8F0]/75 leading-snug mt-0.5">Klik ikon robot di pojok kanan bawah kapan saja</p>
+                  <p class="text-sm font-semibold text-white">Chatbot Kak Defi</p>
+                  <p class="text-xs text-[#FFF8F0]/75 leading-snug mt-0.5">Klik ikon robot di pojok kanan bawah kapan saja</p>
                 </div>
               </div>
               <div class="p-3 rounded-2xl bg-white/10 border border-white/15 flex items-start gap-3">
                 <span class="text-xl leading-none shrink-0 mt-0.5">📚</span>
                 <div class="min-w-0">
-                  <p class="text-xs font-bold text-white">Kurikulum SD Lengkap</p>
-                  <p class="text-[11px] text-[#FFF8F0]/75 leading-snug mt-0.5">Materi terstruktur dari Kelas 1 sampai Kelas 6</p>
+                  <p class="text-sm font-semibold text-white">Kurikulum SD Lengkap</p>
+                  <p class="text-xs text-[#FFF8F0]/75 leading-snug mt-0.5">Materi terstruktur dari Kelas 1 sampai Kelas 6</p>
                 </div>
               </div>
             </div>
@@ -1354,7 +1391,7 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
         <!-- Copyright Row -->
         <div class="mt-10 sm:mt-12 pt-6 border-t border-[#8F8575]/30 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-[#FFF8F0]/70 font-normal">
           <p>© 2026 PRISMA. Platform Belajar Literasi & Numerasi SD.</p>
-          <p class="text-[11px] text-[#FFF8F0]/55">Belajar Jadi Mudah, Seru, & Menyenangkan ✨</p>
+          <p class="text-xs text-[#FFF8F0]/65">Belajar Jadi Mudah, Seru, & Menyenangkan</p>
         </div>
 
       </div>

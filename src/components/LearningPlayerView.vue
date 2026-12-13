@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Star,
   Check,
+  X,
   HelpCircle,
   Layers,
   Film,
@@ -195,6 +196,70 @@ const switchVideo = (index) => {
 // Video Player Speed (untuk video MP4)
 const videoPlayerRef = ref(null)
 const currentPlaybackSpeed = ref(1.0)
+
+// Tutorial Kuis kontekstual sesuai tipe soal aktif
+const showQuizTutorial = ref(false)
+const currentQuizTutorial = computed(() => {
+  const q = currentQuestion.value
+  const type = q?.type || 'multiple_choice'
+  const map = {
+    image_choice: {
+      title: 'Cara Menjawab: Pilih Gambar',
+      steps: [
+        'Lihat semua gambar pilihan dengan saksama.',
+        'Ketuk langsung gambar yang menurutmu paling tepat (tidak perlu mencari huruf A/B/C).',
+        'Setelah yakin, tekan tombol Periksa Jawaban atau lanjut ke soal berikutnya.'
+      ]
+    },
+    matching: {
+      title: 'Cara Menjawab: Hubungkan Pasangan',
+      steps: [
+        'Ketuk satu kotak di kolom kiri, lalu ketuk pasangannya di kolom kanan.',
+        'Garis penghubung akan muncul otomatis untuk menandai pasanganmu.',
+        'Jika salah pilih, kamu bisa menekan tombol Ulangi untuk menghubungkan kembali.'
+      ]
+    },
+    ordering: {
+      title: 'Cara Menjawab: Urutkan Kartu',
+      steps: [
+        'Baca setiap kartu yang tersedia dengan teliti.',
+        'Geser atau tekan tombol naik/turun agar urutannya benar dari awal sampai akhir.',
+        'Periksa kembali urutan nomor 1 hingga terakhir sebelum lanjut.'
+      ]
+    },
+    multi_select: {
+      title: 'Cara Menjawab: Pilih Lebih dari Satu',
+      steps: [
+        'Soal ini bisa memiliki lebih dari satu jawaban benar.',
+        'Ketuk semua pilihan yang menurutmu tepat (tanda centang akan menyala).',
+        'Ketuk lagi jika ingin membatalkan salah satu pilihan.'
+      ]
+    },
+    true_false: {
+      title: 'Cara Menjawab: Benar atau Salah',
+      steps: [
+        'Baca kalimat pernyataan pada soal dengan pelan.',
+        'Pilih tombol Benar jika sesuai dengan bacaan, atau Salah jika tidak sesuai.'
+      ]
+    },
+    fill_in_blank: {
+      title: 'Cara Menjawab: Isian Singkat',
+      steps: [
+        'Ketik jawaban singkat yang tepat di kotak isian yang tersedia.',
+        'Pastikan ejaan kata atau angka sudah benar sebelum menekan Periksa Jawaban.'
+      ]
+    },
+    multiple_choice: {
+      title: 'Cara Menjawab: Pilihan Ganda',
+      steps: [
+        'Baca pertanyaan dengan teliti (kamu bisa membuka kembali bacaan di atas).',
+        'Ketuk satu pilihan jawaban yang paling tepat.',
+        'Jika sudah yakin, periksa jawabanmu dan lanjut ke soal berikutnya.'
+      ]
+    }
+  }
+  return map[type] || map.multiple_choice
+})
 const setPlaybackSpeed = (speed) => {
   currentPlaybackSpeed.value = speed
   if (videoPlayerRef.value) {
@@ -1136,7 +1201,7 @@ const formatUserAnswerText = (q, ans) => {
     return q.imageOptions?.[ans]?.label || (ans !== undefined ? `Pilihan ${String.fromCharCode(65 + ans)}` : 'Belum dijawab')
   }
   if (q.type === 'true_false') {
-    return ans === 0 ? 'Benar (B)' : ans === 1 ? 'Salah (S)' : 'Belum dijawab'
+    return ans === 0 ? 'Benar (✓)' : ans === 1 ? 'Salah (✕)' : 'Belum dijawab'
   }
   if (q.type === 'fill_in_blank') {
     return String(ans) || 'Belum dijawab'
@@ -1173,7 +1238,7 @@ const formatCorrectAnswerText = (q) => {
     return q.imageOptions?.[idx]?.label || `Pilihan ${String.fromCharCode(65 + idx)}`
   }
   if (q.type === 'true_false') {
-    return q.correctOptionIndex === 0 ? 'Benar (B)' : 'Salah (S)'
+    return q.correctOptionIndex === 0 ? 'Benar (✓)' : 'Salah (✕)'
   }
   if (q.type === 'fill_in_blank') {
     return (q.expectedAnswers && q.expectedAnswers[0]) || q.options?.[q.correctOptionIndex] || '-'
@@ -1816,26 +1881,64 @@ onBeforeUnmount(() => {
               </span>
             </div>
 
-            <!-- Middle: Mini Progress Bar (sm+) -->
-            <div class="hidden sm:flex items-center gap-2.5 flex-1 max-w-xs mx-2">
-              <div class="w-full h-2.5 bg-[#FFF8F0] rounded-full overflow-hidden border border-[#8F8575]/20">
+            <!-- Middle: Progress Bar Pelangi PRISMA -->
+            <div class="flex items-center gap-2.5 flex-1 min-w-[140px] max-w-xs mx-1 sm:mx-2">
+              <div class="w-full h-3 bg-[#E2E8F0]/70 rounded-full overflow-hidden border border-[#8F8575]/15">
                 <div
-                  class="h-full bg-gradient-to-r from-[#7FD4C4] to-[#1E7A6F] transition-all duration-300 rounded-full"
+                  class="h-full prisma-spectrum-bar transition-all duration-500 ease-out rounded-full"
                   :style="{ width: `${((currentQuestionIndex + 1) / questions.length) * 100}%` }"
                 ></div>
               </div>
-              <span class="text-[11px] font-bold text-[#5B6474] shrink-0">
+              <span class="text-[11px] font-extrabold text-[#2B3445] shrink-0">
                 {{ Math.round(((currentQuestionIndex + 1) / questions.length) * 100) }}%
               </span>
             </div>
 
-            <!-- Right: Points Badge -->
+            <!-- Right: Tutorial Button & Points Badge -->
             <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="showQuizTutorial = !showQuizTutorial; playButtonPop()"
+                :class="[
+                  'px-3 py-1.5 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition',
+                  showQuizTutorial
+                    ? 'bg-[#2563EB] text-white border-[#2563EB]'
+                    : 'bg-white text-[#2563EB] border-[#2563EB]/30 hover:bg-[#2563EB]/10'
+                ]"
+                title="Lihat panduan cara menjawab soal"
+              >
+                <HelpCircle class="w-3.5 h-3.5" />
+                <span>Tutorial</span>
+              </button>
+
               <span class="px-3.5 py-1.5 rounded-xl bg-[#FFDE7A]/60 text-[#2B3445] border border-[#8F8575]/30 text-xs font-bold flex items-center gap-1.5 shadow-2xs">
                 <Sparkles class="w-3.5 h-3.5 text-[#1E7A6F]" />
                 <span>+{{ currentQuestion.points || 50 }} Poin</span>
               </span>
             </div>
+          </div>
+
+          <!-- Panel Tutorial Kuis (Buka/Tutup sesuai kebutuhan siswa) -->
+          <div
+            v-if="showQuizTutorial"
+            class="p-4 sm:p-5 rounded-2xl bg-[#EFF6FF] border border-[#93C5FD] text-[#1E3A8A] space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-['Baloo_2'] text-sm sm:text-base font-bold flex items-center gap-1.5">
+                <HelpCircle class="w-4 h-4 text-[#2563EB] shrink-0" />
+                <span>{{ currentQuizTutorial.title }}</span>
+              </p>
+              <button
+                type="button"
+                @click="showQuizTutorial = false"
+                class="text-xs font-bold text-[#2563EB] hover:underline cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+            <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-[#1E40AF]">
+              <li v-for="(step, sIdx) in currentQuizTutorial.steps" :key="sIdx">{{ step }}</li>
+            </ol>
           </div>
 
           <!-- Main Question Box (Visual yang Menonjol untuk Anak SD) -->
@@ -1965,25 +2068,7 @@ onBeforeUnmount(() => {
                       <span>Dilingkari</span>
                     </div>
 
-                    <!-- Choice Letter Badge -->
-                    <span
-                      :class="[
-                        'absolute top-3 left-3 w-8 h-8 rounded-xl font-bold text-xs flex items-center justify-center transition-colors z-30',
-                        isCurrentQuestionChecked && selectedAnswers[currentQuestionIndex] === optIdx
-                          ? isCurrentQuestionCorrect
-                            ? 'bg-[#1E7A6F] text-white'
-                            : 'bg-[#D97706] text-white'
-                          : isCurrentQuestionChecked && optIdx === currentQuestion.correctOptionIndex && !isCurrentQuestionCorrect
-                          ? 'bg-[#1E7A6F] text-white'
-                          : selectedAnswers[currentQuestionIndex] === optIdx
-                          ? 'bg-[#1E7A6F] text-white'
-                          : 'bg-[#FFF8F0] text-[#2B3445] border border-[#8F8575]/25'
-                      ]"
-                    >
-                      {{ String.fromCharCode(65 + optIdx) }}
-                    </span>
-
-                    <!-- Image Container -->
+                    <!-- Image Container (Langsung ketuk gambar tanpa huruf A/B/C) -->
                     <div class="w-full aspect-square max-h-48 rounded-2xl flex items-center justify-center p-3 my-2 bg-transparent">
                       <img
                         :src="opt.image"
@@ -2299,7 +2384,7 @@ onBeforeUnmount(() => {
                         : 'bg-[#FFF8F0] text-[#1E7A6F] border border-[#8F8575]/25'
                     ]"
                   >
-                    B
+                    <Check class="w-7 h-7 stroke-[3]" />
                   </div>
 
                   <div class="flex-1">
@@ -2357,7 +2442,7 @@ onBeforeUnmount(() => {
                         : 'bg-[#FFF8F0] text-[#D97706] border border-[#8F8575]/25'
                     ]"
                   >
-                    S
+                    <X class="w-7 h-7 stroke-[3]" />
                   </div>
 
                   <div class="flex-1">
@@ -3326,7 +3411,7 @@ onBeforeUnmount(() => {
 
                     <!-- True False Correct -->
                     <span v-else-if="q.type === 'true_false'" class="text-[#2B3445] font-bold text-sm">
-                      {{ q.correctOptionIndex === 0 ? 'Benar (B)' : 'Salah (S)' }}
+                      {{ q.correctOptionIndex === 0 ? 'Benar (✓)' : 'Salah (✕)' }}
                     </span>
 
                     <!-- Fill in the blank Correct -->
