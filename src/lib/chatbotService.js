@@ -1,7 +1,11 @@
 /**
- * PRISMA Chatbot Defi - Client Service
- * Menghubungkan antarmuka frontend dengan otak Defi Web Engine (100% Native Web)
- * serta mendukung server backend FastAPI bila tersedia.
+ * PRISMA Chatbot Defi - Client Service (Native Web Engine)
+ * Menggabungkan:
+ * - Pagar pembatas konteks (guardrail) & perlindungan rahasia sistem
+ * - Panduan teknik bertanya (rumus TANYA)
+ * - Scaffolding / petunjuk bertahap (tingkat 1 -> 2 -> 3)
+ * - Kalkulator matematika dinamis & pencarian dataset (301 materi SD + pengetahuan umum)
+ * - Gemini AI Cloud (teks & OCR foto) bila tersedia
  */
 
 import {
@@ -10,30 +14,96 @@ import {
   askGeminiWeb,
   getClientDataset
 } from './defiWebEngine'
+import {
+  checkContext,
+  parseLlmGuardrail,
+  GUARDRAIL_SYSTEM_RULES,
+  buildRefusalResponse,
+  analyzePrompt,
+  needsScaffolding,
+  getHintLevel,
+  scaffoldingInstruction,
+  hintFromExplanation,
+  offlineConceptHint,
+  PANDUAN_PROMPTING,
+  MAKS_TINGKAT_BANTUAN,
+  createPracticeQuiz,
+  submitPracticeAnswer,
+  requestPracticeHint,
+  getPracticeSummary
+} from './defiPedagogi'
+
+export { PANDUAN_PROMPTING, submitPracticeAnswer, requestPracticeHint, getPracticeSummary }
+
+export async function generatePracticeQuiz(options = {}) {
+  const dataset = await getClientDataset()
+  return createPracticeQuiz({ ...options, dataset })
+}
+
+const SESSION_KEY = 'prisma_defi_session_id'
+
+export function getChatSessionId() {
+  try {
+    let id = sessionStorage.getItem(SESSION_KEY)
+    if (!id) {
+      id = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `defi-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      sessionStorage.setItem(SESSION_KEY, id)
+    }
+    return id
+  } catch {
+    return 'local-session'
+  }
+}
+
+export function checkPromptDraft(text) {
+  return analyzePrompt(text)
+}
+
+function buildScaffoldingMeta(active, level) {
+  if (!active) return null
+  const isHeld = level < MAKS_TINGKAT_BANTUAN
+  return {
+    aktif: true,
+    tingkat: level,
+    jawaban_ditahan: isHeld,
+    tingkat_berikutnya: isHeld ? level + 1 : null
+  }
+}
+
+function buildPromptGuideMeta(analysis) {
+  if (!analysis?.perlu_perbaikan) return null
+  return {
+    jenis: analysis.jenis,
+    tips: analysis.tips,
+    contoh_perbaikan: analysis.contoh_perbaikan
+  }
+}
 
 /**
  * Cek status kesehatan Defi Engine
  */
 export async function checkChatbotStatus() {
-  // Muat dataset ke memori browser
   const dataset = await getClientDataset()
   return {
     isOnline: true,
-    totalMateri: dataset.length || 421,
+    totalMateri: dataset.length || 301,
     mode: 'native_web'
   }
 }
 
 /**
- * Kirim pesan teks ke Chatbot Defi (Hybrid Web Engine)
- * Alur prioritas hemat kuota (Gemini API TIDAK dipakai untuk pertanyaan kacang-kacang):
- * 1. Sapaan Ramah, Basa-basi & Terima Kasih (Lokal - 0 ms, 0 API call)
- * 2. Kalkulator Matematika Dinamis (Lokal - 0 ms, akurat 100%, 0 API call)
- * 3. Pencarian 421 Materi PRISMA Dataset (Lokal Lemmatizer + Sinonim, 0 API call)
- * 4. Filter Pertanyaan Kacang-kacang / Terlalu Pendek (Lokal guide)
- * 5. Gemini AI Cloud (Hanya untuk pertanyaan materi unik/kompleks di luar dataset)
+ * Kirim pesan teks ke Chatbot Defi (Native Web Engine)
  */
-export async function sendChatText({ pertanyaan, kelas = '', kategori = '' }) {
+export async function sendChatText({
+  pertanyaan,
+  kelas = '',
+  kategori = '',
+  mode = 'belajar',
+  tingkatBantuan = null,
+  idSesi = null
+}) {
   if (!pertanyaan || !pertanyaan.trim()) {
     return {
       success: false,
@@ -45,14 +115,21 @@ export async function sendChatText({ pertanyaan, kelas = '', kategori = '' }) {
 
   const clean = pertanyaan.trim()
   const lower = clean.toLowerCase()
+  const sessionId = idSesi || getChatSessionId()
 
-  // ── Jalur 1: Sapaan Ramah & Basa-basi Ringan (Hemat Kuota - 100% Lokal) ───
+  // ── 1. Guardrail (pagar topik & rahasia sistem) ───────────────────────────
+  const blocked = checkContext(clean)
+  if (blocked) {
+    return blocked
+  }
+
+  // ── 2. Sapaan Ramah & Basa-basi Ringan (0 ms, lokal) ──────────────────────
   if (/^(halo|hai|pagi|siang|sore|malam|assalamualaikum|tes|test|hai kak|halo kak|siapa kamu|terima kasih|makasih|makasi|thanks|ok|oke|sip|dadah|bye)\b/.test(lower)) {
-    let sapaan = 'Halo sahabat pintar PRISMA! 👋 Aku **Kak Defi**, teman belajar ceria kamu.\n\nKamu bisa tanya soal matematika (misal: **"100 - 5"** atau **"10 x 10"**), materi cerita/bacaan SD, atau kirim foto soal tulisan tanganmu hari ini! Kak Defi siap bantu! ✨'
+    let sapaan = 'Halo sahabat pintar PRISMA! Aku **Kak Defi**, teman belajarmu. Kamu bisa tanya soal matematika (misal: **"100 - 5"** atau **"10 x 10"**), materi pelajaran SD, pengetahuan umum, atau kirim foto soalmu hari ini.'
     if (/terima kasih|makasih|makasi|thanks/.test(lower)) {
-      sapaan = 'Sama-sama sahabat pintar! 🌟\n\nKak Defi senang sekali bisa membantumu belajar. Tetap semangat dan jangan ragu bertanya lagi ya! 🚀'
+      sapaan = 'Sama-sama sahabat pintar! Kak Defi senang sekali bisa membantumu belajar. Tetap semangat dan jangan ragu bertanya lagi ya!'
     } else if (/siapa kamu/.test(lower)) {
-      sapaan = 'Aku **Kak Defi**, robot teman belajar inklusif di PRISMA! 🤖✨\n\nAku siap membantumu memahami materi literasi, numerasi, langkah berhitung matematika yang seru, dan membaca foto tulisan tanganmu! Yuk belajar bersama! 🌟'
+      sapaan = 'Aku **Kak Defi**, teman belajar dari **PRISMA**. Aku siap membantumu memahami pelajaran SD, berhitung langkah demi langkah, dan belajar dari foto soalmu!'
     }
     return {
       sumber: 'system_greeting',
@@ -61,58 +138,108 @@ export async function sendChatText({ pertanyaan, kelas = '', kategori = '' }) {
     }
   }
 
-  // ── Jalur 2: Kalkulator Matematika Dinamis (Hemat Kuota - 100% Lokal) ──────
+  // ── 3. Analisis Teknik Prompting & Deteksi Scaffolding ────────────────────
+  const analysis = analyzePrompt(clean)
+  const promptGuide = buildPromptGuideMeta(analysis)
+  const useScaffolding = needsScaffolding(clean, mode, analysis)
+  const hintLevel = useScaffolding ? getHintLevel(tingkatBantuan, sessionId, clean) : null
+  const scaffoldingMeta = buildScaffoldingMeta(useScaffolding, hintLevel)
+
+  // ── 4. Kalkulator Matematika Dinamis (0 ms, lokal) ────────────────────────
   const mathResult = solveDynamicMath(clean, kelas)
   if (mathResult) {
-    return mathResult
-  }
-
-  // ── Jalur 3: Pencarian 421 Materi PRISMA Dataset (Hemat Kuota - 100% Lokal) ─
-  const datasetResult = await searchDefiDataset(clean, kelas, kategori)
-  if (datasetResult) {
-    return datasetResult
-  }
-
-  // ── Jalur 4: Filter Pertanyaan Kacang-kacang (Hemat Kuota) ────────────────
-  // Jangan buang kuota Gemini untuk kata 1-2 kata acak seperti "apa", "kenapa", "gimana"
-  const words = lower.split(/\s+/).filter(w => w.length > 1)
-  if (words.length <= 2 && !lower.includes('?') && !lower.includes('hitung') && !lower.includes('cara') && !lower.includes('arti')) {
+    if (useScaffolding && hintLevel < MAKS_TINGKAT_BANTUAN) {
+      return {
+        sumber: 'scaffolding_math',
+        status: 'success',
+        confidence: 1.0,
+        jawaban: hintLevel <= 1
+          ? 'Defi belum kasih hasil akhirnya dulu ya, kita coba pikirkan bersama! Perhatikan angka dan tanda hitungnya, lalu kerjakan langkah pertamanya dulu. Menurutmu operasi apa yang harus dipakai pertama?'
+          : 'Petunjuk kedua dari Defi: pecah angkanya menjadi puluhan dan satuan agar lebih mudah dihitung, lalu selesaikan langkah terakhirnya sendiri. Kamu sudah dekat sekali!',
+        scaffolding: scaffoldingMeta,
+        panduan_prompt: promptGuide,
+        metadata: mathResult.metadata || {}
+      }
+    }
     return {
-      sumber: 'client_fallback',
-      status: 'success',
-      jawaban: `Halo! Kak Defi siap membantumu belajar. Kamu bisa tanyakan materi pelajaran seperti "apa itu ide pokok?", "pecahan 1/2", minta hitung angka seperti "45 x 6", atau jepret foto soal tulisan tanganmu ya! ✨`
+      ...mathResult,
+      scaffolding: scaffoldingMeta,
+      panduan_prompt: promptGuide
     }
   }
 
-  // ── Jalur 5: Gemini AI Cloud (Hanya untuk pertanyaan materi kompleks di luar 421 dataset) ───
-  const geminiAnswer = await askGeminiWeb(clean, null, null, kelas)
-  if (geminiAnswer) {
+  // ── 5. Pencarian Dataset Lokal (301 materi SD + pengetahuan umum) ────────
+  const datasetResult = await searchDefiDataset(clean, kelas, kategori)
+  if (datasetResult && datasetResult.jawaban) {
+    if (useScaffolding && /kunci\s+jawaban|jawaban\s+yang\s+benar|kuis/i.test(datasetResult.jawaban)) {
+      return {
+        ...datasetResult,
+        jawaban: hintFromExplanation(datasetResult.jawaban, hintLevel),
+        scaffolding: scaffoldingMeta,
+        panduan_prompt: promptGuide
+      }
+    }
+    return {
+      ...datasetResult,
+      scaffolding: scaffoldingMeta,
+      panduan_prompt: promptGuide
+    }
+  }
+
+  // ── 6. Pertanyaan Terlalu Pendek Tanpa Gemini ─────────────────────────────
+  const words = lower.split(/\s+/).filter((w) => w.length > 1)
+  if (words.length <= 2 && !clean.includes('?') && !/hitung|cara|arti/.test(lower)) {
+    return {
+      sumber: 'client_fallback',
+      status: 'success',
+      jawaban: 'Halo! Supaya Kak Defi bisa membantu lebih tepat, coba tulis pertanyaanmu lebih lengkap ya. Misalnya "Apa itu fotosintesis?" atau "Bagaimana cara menghitung 24 x 5?".',
+      panduan_prompt: promptGuide
+    }
+  }
+
+  // ── 7. Gemini AI Cloud (dengan Guardrail & Scaffolding) ───────────────────
+  const extraRules = useScaffolding
+    ? `${GUARDRAIL_SYSTEM_RULES}\n\n${scaffoldingInstruction(hintLevel)}`
+    : GUARDRAIL_SYSTEM_RULES
+  const promptForLlm = analysis.perlu_perbaikan ? analysis.pertanyaan_diperjelas : clean
+  const geminiRaw = await askGeminiWeb(promptForLlm, null, null, kelas, extraRules)
+  if (geminiRaw) {
+    const { text: cleanAnswer, isOutOfContext } = parseLlmGuardrail(geminiRaw)
+    if (isOutOfContext) {
+      return buildRefusalResponse('di_luar_konteks', cleanAnswer || 'Maaf ya, pertanyaan itu di luar materi pelajaran SD.', false)
+    }
     return {
       sumber: 'gemini_ai',
       status: 'success',
       confidence: 1.0,
-      jawaban: geminiAnswer,
-      metadata: { model: 'gemini-flash-lite', kelas: kelas || 'Semua Kelas' }
+      jawaban: cleanAnswer,
+      scaffolding: scaffoldingMeta,
+      panduan_prompt: promptGuide,
+      metadata: { kelas: kelas || 'Semua Kelas' }
     }
   }
 
-  // ── Jalur 6: Fallback Ramah Edukatif ─────────────────────────────────────
+  // ── 8. Fallback Scaffolding / Edukatif Lokal ──────────────────────────────
+  if (useScaffolding) {
+    return {
+      sumber: 'scaffolding_offline',
+      status: 'success',
+      jawaban: offlineConceptHint(clean, hintLevel, datasetResult?.jawaban || null, analysis.pilihan_ganda),
+      scaffolding: scaffoldingMeta,
+      panduan_prompt: promptGuide
+    }
+  }
+
   return {
     sumber: 'client_fallback',
     status: 'success',
-    jawaban: `Halo! Kak Defi senang kamu bertanya. Kamu bisa tanyakan konsep materi SD seputar ide pokok, huruf vokal/konsonan, pecahan, bangun datar, atau menghitung angka (seperti "25 x 4"). Kamu juga bisa jepret foto soalmu ya! ✨`
+    jawaban: 'Halo! Kak Defi senang kamu bertanya. Kamu bisa tanyakan materi SD seperti fotosintesis, ide pokok, sila Pancasila, pecahan, atau menghitung angka (misal: "25 x 4"). Kamu juga bisa unggah foto soalmu ya.',
+    panduan_prompt: promptGuide
   }
 }
 
 /**
- * Kirim foto soal ke Chatbot Defi (Menggunakan Gemini Vision untuk membaca jepretan foto tulisan tangan / buku)
- * @param {Object} params
- * @param {File|Blob} params.foto
- * @param {string} [params.pertanyaan]
- * @param {string} [params.kelas]
- */
-/**
- * Kompresi dan resize gambar di browser (maks 1024px, JPEG 80%) agar upload & OCR Gemini Vision cepat
+ * Kompresi dan resize gambar di browser (maks 1024px, JPEG 80%)
  */
 function compressImageForVision(file, maxDim = 1024, quality = 0.8) {
   return new Promise((resolve, reject) => {
@@ -141,7 +268,7 @@ function compressImageForVision(file, maxDim = 1024, quality = 0.8) {
           ctx.drawImage(img, 0, 0, width, height)
           const compressed = canvas.toDataURL('image/jpeg', quality)
           resolve({ base64Data: compressed, mimeType: 'image/jpeg' })
-        } catch (e) {
+        } catch {
           resolve({ base64Data: dataUrl, mimeType: file.type || 'image/jpeg' })
         }
       }
@@ -153,7 +280,14 @@ function compressImageForVision(file, maxDim = 1024, quality = 0.8) {
   })
 }
 
-export async function sendChatPhoto({ foto, pertanyaan = '', kelas = '' }) {
+export async function sendChatPhoto({
+  foto,
+  pertanyaan = '',
+  kelas = '',
+  mode = 'belajar',
+  tingkatBantuan = null,
+  idSesi = null
+}) {
   if (!foto) {
     return {
       success: false,
@@ -163,25 +297,52 @@ export async function sendChatPhoto({ foto, pertanyaan = '', kelas = '' }) {
     }
   }
 
-  try {
-    // Kompresi & resize foto sebelum dikirim ke Gemini Vision
-    const { base64Data, mimeType } = await compressImageForVision(foto)
-    const promptText = pertanyaan || 'Tolong baca tulisan tangan atau teks soal pada foto ini dengan teliti (OCR), lalu jelaskan cara penyelesaiannya langkah demi langkah dengan ramah untuk anak SD ya Kak Defi!'
+  if (pertanyaan && pertanyaan.trim()) {
+    const blocked = checkContext(pertanyaan.trim())
+    if (blocked) {
+      return { success: false, ...blocked }
+    }
+  }
 
-    const visionResult = await askGeminiWeb(promptText, base64Data, mimeType, kelas)
-    if (visionResult) {
+  const sessionId = idSesi || getChatSessionId()
+  const analysis = analyzePrompt(pertanyaan || '')
+  const useScaffolding = needsScaffolding(pertanyaan || '', mode, {
+    ...analysis,
+    terdeteksi_soal: true
+  })
+  const hintLevel = useScaffolding ? getHintLevel(tingkatBantuan, sessionId, pertanyaan || 'foto_soal') : null
+  const scaffoldingMeta = buildScaffoldingMeta(useScaffolding, hintLevel)
+
+  try {
+    const { base64Data, mimeType } = await compressImageForVision(foto)
+    const promptText =
+      pertanyaan ||
+      'Tolong baca tulisan tangan atau teks soal pada foto ini dengan teliti (OCR), lalu pandu siswa SD memahaminya langkah demi langkah!'
+    const extraRules = useScaffolding
+      ? `${GUARDRAIL_SYSTEM_RULES}\n\n${scaffoldingInstruction(hintLevel)}`
+      : GUARDRAIL_SYSTEM_RULES
+
+    const visionRaw = await askGeminiWeb(promptText, base64Data, mimeType, kelas, extraRules)
+    if (visionRaw) {
+      const { text: cleanAnswer, isOutOfContext } = parseLlmGuardrail(visionRaw)
+      if (isOutOfContext) {
+        return {
+          success: false,
+          ...buildRefusalResponse('di_luar_konteks', cleanAnswer || 'Maaf ya, foto ini tampak di luar materi pelajaran SD.', false)
+        }
+      }
       return {
         success: true,
-        jawaban: visionResult,
+        jawaban: cleanAnswer,
         sumber: 'gemini_vision',
         status: 'success',
-        metadata: { model: 'gemini-vision-ocr' }
+        scaffolding: scaffoldingMeta
       }
     }
 
     return {
       success: false,
-      jawaban: 'Kak Defi sudah memeriksa fotomu tapi belum berhasil membaca tulisannya dengan jelas. Pastikan foto tulisan tangan cukup terang, tidak buram, dan coba ambil foto dari jarak yang lebih dekat ya! ✨',
+      jawaban: 'Kak Defi sudah memeriksa fotomu tapi belum berhasil membaca tulisannya dengan jelas. Pastikan foto cukup terang, tidak buram, dan coba ambil dari jarak lebih dekat ya.',
       sumber: 'client_fallback',
       status: 'warning'
     }
@@ -189,7 +350,7 @@ export async function sendChatPhoto({ foto, pertanyaan = '', kelas = '' }) {
     console.error('[Defi Chatbot] Photo processing failed:', err)
     return {
       success: false,
-      jawaban: 'Terjadi sedikit kendala saat memproses foto. Pastikan koneksi internet stabil dan coba unggah kembali fotomu ya sahabat! ✨',
+      jawaban: 'Terjadi kendala saat memproses foto. Pastikan koneksi internet stabil dan coba unggah kembali fotomu ya.',
       sumber: 'client_fallback',
       status: 'error'
     }
@@ -205,7 +366,7 @@ export function speakText(text, onEnd) {
   if (!('speechSynthesis' in window)) return false
   stopSpeech()
 
-  const clean = text.replace(/[*_#`~\[\]\(\)]/g, ' ').replace(/\s+/g, ' ').trim()
+  const clean = text.replace(/[*_#`~[\]()]/g, ' ').replace(/\s+/g, ' ').trim()
   if (!clean) return false
 
   const utter = new SpeechSynthesisUtterance(clean)
@@ -214,7 +375,7 @@ export function speakText(text, onEnd) {
   utter.pitch = 1.05
 
   const voices = window.speechSynthesis.getVoices()
-  const idVoice = voices.find(v => v.lang.includes('id') || v.lang.includes('ID'))
+  const idVoice = voices.find((v) => v.lang.includes('id') || v.lang.includes('ID'))
   if (idVoice) utter.voice = idVoice
 
   utter.onend = () => {

@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pandas
+scikit-learn
+pydantic
+google-genai
+python-dotenv
+python-multipart
+Pillow
+PySastrawi
+httpx
+streamlit

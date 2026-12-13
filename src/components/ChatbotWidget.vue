@@ -25,13 +25,87 @@ import {
   sendChatPhoto,
   speakText,
   stopSpeech,
-  isSpeaking
+  isSpeaking,
+  PANDUAN_PROMPTING,
+  getChatSessionId,
+  checkPromptDraft,
+  generatePracticeQuiz,
+  submitPracticeAnswer,
+  requestPracticeHint,
+  getPracticeSummary
 } from '../lib/chatbotService'
 
 // State widget
 const isOpen = ref(false)
-const isMaximized = ref(false)
+const isMaximized = ref(true)
 const showTooltip = ref(true)
+const activeTab = ref('chat') // 'chat' | 'latihan' | 'panduan'
+const selectedKelas = ref('')
+const isQuizMode = ref(false)
+const kelasOptions = ['', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6']
+
+// State Latihan Soal
+const quizTopik = ref('perkalian')
+const quizKelas = ref('Kelas 3')
+const quizJumlah = ref(5)
+const quizTipe = ref('pilihan_ganda')
+const quizTingkat = ref('sedang')
+const isGeneratingQuiz = ref(false)
+const activeQuiz = ref(null)
+const quizAnswers = ref({})
+const quizFeedback = ref({})
+const quizSummary = ref({ total_soal: 0, selesai: 0, benar: 0 })
+
+// State Pemeriksa Pertanyaan (Tab Cara Bertanya)
+const draftPrompt = ref('')
+const draftCheckResult = ref(null)
+
+const handleCreateQuiz = async () => {
+  if (!quizTopik.value.trim()) return
+  isGeneratingQuiz.value = true
+  try {
+    const q = await generatePracticeQuiz({
+      topik: quizTopik.value.trim(),
+      kelas: quizKelas.value,
+      jumlah: Number(quizJumlah.value) || 5,
+      tipe: quizTipe.value,
+      tingkat: quizTingkat.value
+    })
+    activeQuiz.value = q
+    quizAnswers.value = {}
+    quizFeedback.value = {}
+    quizSummary.value = getPracticeSummary(q)
+  } finally {
+    isGeneratingQuiz.value = false
+  }
+}
+
+const handleCheckQuizAnswer = (nomor) => {
+  if (!activeQuiz.value) return
+  const ans = quizAnswers.value[nomor]
+  if (!ans || !String(ans).trim()) {
+    quizFeedback.value[nomor] = { status: 'kosong', jawaban: 'Isi jawabanmu dulu ya.' }
+    return
+  }
+  const res = submitPracticeAnswer(activeQuiz.value, nomor, ans)
+  quizFeedback.value[nomor] = res
+  quizSummary.value = getPracticeSummary(activeQuiz.value)
+}
+
+const handleQuizHint = (nomor) => {
+  if (!activeQuiz.value) return
+  quizFeedback.value[nomor] = requestPracticeHint(activeQuiz.value, nomor)
+}
+
+const isQuestionDone = (nomor) => {
+  const st = quizFeedback.value[nomor]?.status
+  return st === 'benar' || st === 'dibahas' || st === 'sudah_selesai'
+}
+
+const handleCheckDraftPrompt = () => {
+  draftCheckResult.value = checkPromptDraft(draftPrompt.value || '')
+}
+
 const isServerOnline = ref(false)
 const isHostedWithoutBackend = ref(false)
 const serverDetails = ref(null)
@@ -50,7 +124,7 @@ const messages = ref([
   {
     id: 'msg-welcome',
     sender: 'defi',
-    text: 'Halo sahabat pintar PRISMA! 👋 Aku **Defi**, teman belajarmu yang ramah dan ceria. Kamu bisa tanyakan apa saja tentang pelajaran membaca, cerita, berhitung matematika (misal: *"25 × 4 berapa?"*), atau unggah foto soal yang ingin kamu tanyakan! 📸✨',
+    text: 'Halo sahabat pintar PRISMA! Aku **Kak Defi**, teman belajarmu.\n\nKamu bisa tanya materi SD, berhitung matematika (misal: *"25 x 4 berapa?"*), latihan soal di tab sebelah, atau unggah foto soalmu.',
     timestamp: new Date(),
     sumber: 'system_greeting'
   }
@@ -63,12 +137,12 @@ const photoPreviewUrl = ref('')
 const fileInputRef = ref(null)
 const chatContainerRef = ref(null)
 
-// Quick Chips
+// Quick Chips (istilah konsisten: Materi, tanpa emoji dekoratif)
 const quickChips = [
-  { label: '📚 Materi Kelas 2 Bab 3', text: 'Materi Kelas 2 Bab 3' },
-  { label: '🧮 24 × 5 berapa?', text: '24 x 5 berapa?' },
-  { label: '📖 Apa itu ide pokok?', text: 'Apa itu ide pokok paragraf?' },
-  { label: '📝 Kunci Jawaban Bab 2 Kelas 4', text: 'Kunci jawaban bab 2 kelas 4' }
+  { label: 'Materi Kelas 2 Materi 3', text: 'Materi Kelas 2 Materi 3' },
+  { label: '24 x 5 berapa?', text: '24 x 5 berapa?' },
+  { label: 'Apa itu ide pokok?', text: 'Apa itu ide pokok paragraf?' },
+  { label: 'Apa itu fotosintesis?', text: 'Apa itu fotosintesis?' }
 ]
 
 // Auto dismiss tooltip after 9 seconds
@@ -195,17 +269,22 @@ const handleSend = async () => {
 
   try {
     let result
+    const sessionId = getChatSessionId()
     if (photo) {
       result = await sendChatPhoto({
         foto: photo,
         pertanyaan: text || 'Jelaskan soal pada gambar ini',
-        kelas: ''
+        kelas: selectedKelas.value,
+        mode: isQuizMode.value ? 'kuis' : 'belajar',
+        idSesi: sessionId
       })
     } else {
       result = await sendChatText({
         pertanyaan: text,
-        kelas: '',
-        kategori: ''
+        kelas: selectedKelas.value,
+        kategori: '',
+        mode: isQuizMode.value ? 'kuis' : 'belajar',
+        idSesi: sessionId
       })
     }
 
@@ -215,7 +294,11 @@ const handleSend = async () => {
       sender: 'defi',
       text: result.jawaban,
       sumber: result.sumber,
-      isFallback: !result.success,
+      originalQuestion: text || '',
+      scaffolding: result.scaffolding || null,
+      panduanPrompt: result.panduan_prompt || null,
+      saranPertanyaan: result.metadata?.saran_pertanyaan || null,
+      isFallback: result.status === 'error',
       timestamp: new Date()
     })
 
@@ -228,7 +311,7 @@ const handleSend = async () => {
     messages.value.push({
       id: `defi-err-${Date.now()}`,
       sender: 'defi',
-      text: 'Wah, Kak Defi sedikit kesulitan menghubungi otak server. Coba periksa koneksi atau ulangi sebentar lagi ya! Tetap semangat! ✨',
+      text: 'Wah, Kak Defi sedikit kesulitan memproses pertanyaanmu. Coba ulangi sebentar lagi ya! Tetap semangat!',
       sumber: 'error',
       isFallback: true,
       timestamp: new Date()
@@ -237,6 +320,47 @@ const handleSend = async () => {
     isLoading.value = false
     scrollToBottom()
   }
+}
+
+const requestNextHint = async (msg) => {
+  if (!msg?.originalQuestion || !msg?.scaffolding?.tingkat_berikutnya || isLoading.value) return
+  const nextLevel = msg.scaffolding.tingkat_berikutnya
+  isLoading.value = true
+  scrollToBottom()
+  try {
+    const result = await sendChatText({
+      pertanyaan: msg.originalQuestion,
+      kelas: selectedKelas.value,
+      kategori: '',
+      mode: isQuizMode.value ? 'kuis' : 'belajar',
+      tingkatBantuan: nextLevel,
+      idSesi: getChatSessionId()
+    })
+    const defiMsgId = `defi-hint-${Date.now()}`
+    messages.value.push({
+      id: defiMsgId,
+      sender: 'defi',
+      text: result.jawaban,
+      sumber: result.sumber,
+      originalQuestion: msg.originalQuestion,
+      scaffolding: result.scaffolding || null,
+      panduanPrompt: result.panduan_prompt || null,
+      saranPertanyaan: result.metadata?.saran_pertanyaan || null,
+      timestamp: new Date()
+    })
+    if (isAutoSpeechEnabled.value) {
+      speakMessage(defiMsgId, result.jawaban)
+    }
+  } finally {
+    isLoading.value = false
+    scrollToBottom()
+  }
+}
+
+const applyPromptExample = (exampleText) => {
+  if (!exampleText) return
+  inputText.value = exampleText
+  activeTab.value = 'chat'
 }
 
 const sendChip = (chipText) => {
@@ -267,21 +391,25 @@ const toggleAutoSpeech = () => {
   }
 }
 
-// Helper badge label sumber jawaban
+// Helper badge label ramah siswa (tanpa menampilkan detail teknis internal)
 const getSourceBadge = (sumber) => {
   switch (sumber) {
     case 'kalkulator_matematika':
       return { label: 'Kalkulator Cepat', icon: Calculator, color: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
     case 'lokal_csv':
       return { label: 'Materi PRISMA', icon: BookOpen, color: 'bg-teal-50 text-teal-700 border-teal-200' }
-    case 'ollama_lokal':
-      return { label: 'AI Defi (Offline)', icon: Bot, color: 'bg-amber-50 text-amber-700 border-amber-200' }
+    case 'scaffolding_math':
+    case 'scaffolding_offline':
+      return { label: 'Petunjuk Belajar', icon: HelpCircle, color: 'bg-amber-50 text-amber-800 border-amber-200' }
+    case 'guardrail':
+      return { label: 'Pengingat Defi', icon: AlertCircle, color: 'bg-rose-50 text-rose-700 border-rose-200' }
     case 'gemini_vision':
-      return { label: 'AI Kak Defi', icon: Sparkles, color: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
+    case 'gemini_ai':
+      return { label: 'Kak Defi', icon: Sparkles, color: 'bg-indigo-50 text-indigo-700 border-indigo-200' }
     case 'system_greeting':
       return { label: 'Sapaan Defi', icon: Bot, color: 'bg-[#FFF8F0] text-[#1E7A6F] border-[#1E7A6F]/30' }
     default:
-      return { label: 'Sahabat Belajar', icon: Sparkles, color: 'bg-[#FFF8F0] text-[#8F8575] border-[#8F8575]/25' }
+      return { label: 'Sahabat Belajar', icon: Sparkles, color: 'bg-[#FFF8F0] text-[#5B6474] border-[#8F8575]/25' }
   }
 }
 
@@ -289,63 +417,116 @@ const getSourceBadge = (sumber) => {
 const formatMarkdown = (txt) => {
   if (!txt) return ''
 
+  // Normalisasi teks padat satu baris agar otomatis terpecah jadi blok yang lega & mudah dibaca anak SD
+  let normalized = String(txt)
+    .replace(/\r\n/g, '\n')
+    // Pisahkan header kunci jawaban / pembuka setelah "Yuk kita bahas bersama:"
+    .replace(/(Yuk kita bahas bersama:)\s*/gi, '$1\n\n')
+    // Pisahkan tiap "1️⃣ Soal 1:", "2️⃣ Soal 2:", dst. menjadi blok baru
+    .replace(/\s*([1-9]️⃣\s*(?:Soal\s*\d+\s*:?)?)/g, '\n\n$1')
+    .replace(/\s*(Soal\s+\d+\s*:)/gi, (match, g1, offset, full) => {
+      const prev = full.slice(Math.max(0, offset - 5), offset)
+      return /[1-9]️⃣/.test(prev) ? ` ${g1}` : `\n\n${g1}`
+    })
+    // Pisahkan "👉 Pembahasan:" / "Pembahasan:" menjadi baris baru di dalam kartu
+    .replace(/\s*(👉\s*Pembahasan\s*:|Pembahasan\s*:)/gi, '\n$1')
+    // Pisahkan langkah bernomor inline " 1. ... 2. ... 3. ..." menjadi baris baru
+    .replace(/([.!?:])\s+(\d+\.\s+)(?=[A-Z])/g, '$1\n$2')
+    // Rapikan spasi ganda & enter berlebih
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  const formatInline = (str) => {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#1E7A6F]">$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em class="italic text-[#5B6474]">$1</em>')
+      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded-lg bg-[#1E7A6F]/10 text-[#1E7A6F] font-semibold font-mono text-sm border border-[#1E7A6F]/20">$1</code>')
+      // Sorot kalimat "Kunci jawaban yang benar adalah ..." secara lembut & jelas
+      .replace(/(Kunci jawaban yang benar adalah[^.!?\n]*[.!?]?)/gi, '<span class="inline-block mt-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold text-sm">$1</span>')
+  }
+
   // Pecah teks menjadi blok-blok terpisah berdasarkan 2 enter
-  const paragraphs = txt.split(/\n\s*\n/)
+  const paragraphs = normalized.split(/\n\s*\n/)
 
   const htmlBlocks = paragraphs.map(para => {
-    let p = para.trim()
+    const p = para.trim()
     if (!p) return ''
 
-    // Helper format inline teks
-    const formatInline = (str) => {
-      return str
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-[#1E7A6F]">$1</strong>')
-        .replace(/\*(.*?)\*/g, '<em class="italic text-[#5B6474]">$1</em>')
-        .replace(/`([^`]+)`/g, '<code class="px-2 py-0.5 rounded-lg bg-[#1E7A6F]/10 text-[#1E7A6F] font-bold font-mono text-sm sm:text-base border border-[#1E7A6F]/20">$1</code>')
+    // A. Kartu Soal Terstruktur (mis. "1️⃣ Soal 1: ... \n👉 Pembahasan: ...")
+    const soalMatch = p.match(/^(?:([1-9])️⃣\s*)?(?:Soal\s*(\d+)\s*:\s*)([\s\S]+)$/i)
+    if (soalMatch && (soalMatch[1] || /^Soal\s*\d+\s*:/i.test(p))) {
+      const num = soalMatch[2] || soalMatch[1] || ''
+      const rest = soalMatch[3].trim()
+      const parts = rest.split(/\n+(?=(?:👉\s*)?Pembahasan\s*:)/i)
+      const bodySoal = (parts[0] || '').trim()
+      const bodyPembahasan = parts.slice(1).join('\n').replace(/^(?:👉\s*)?Pembahasan\s*:\s*/i, '').trim()
+
+      return `
+        <div class="my-3 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/20 overflow-hidden shadow-2xs">
+          <div class="px-3.5 py-2.5 flex items-start gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-[#1E7A6F] text-white font-['Baloo_2'] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+              ${num}
+            </span>
+            <div class="min-w-0 flex-1 space-y-1">
+              <p class="font-['Baloo_2'] font-bold text-sm text-[#1E7A6F] leading-none">Soal ${num}</p>
+              <p class="text-sm sm:text-[15px] font-normal text-[#2B3445] leading-[1.65]">
+                ${formatInline(bodySoal)}
+              </p>
+            </div>
+          </div>
+          ${bodyPembahasan ? `
+            <div class="px-3.5 py-2.5 bg-white border-t border-[#8F8575]/15 space-y-1">
+              <p class="text-xs font-bold text-[#2563EB]">Pembahasan</p>
+              <div class="text-sm sm:text-[15px] font-normal text-[#2B3445] leading-[1.65]">
+                ${formatInline(bodyPembahasan)}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `
     }
 
-    // A. Kotak Kesimpulan Emas / Cerah (🎉 Kesimpulan: ...)
+    // B. Kotak Kesimpulan Emas / Cerah (Kesimpulan: ...)
     if (/^(🎉\s*)?\*?\*?kesimpulan:?\*?\*?/i.test(p)) {
       const cleanBody = p.replace(/^(🎉\s*)?\*?\*?kesimpulan:?\*?\*?\s*:?/i, '').trim()
       return `
-        <div class="my-3.5 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#FFF8E6] via-[#FFF3D1] to-[#FFF8E6] border-2 border-[#FFDE7A] text-[#2B3445] shadow-xs">
-          <div class="flex items-center gap-2 font-['Baloo_2'] font-extrabold text-sm sm:text-base text-[#D97706] mb-1.5">
-            <span class="text-xl">🎉</span>
-            <span class="uppercase tracking-wider">Kesimpulan Jawaban</span>
-          </div>
-          <div class="font-['Baloo_2'] text-base sm:text-xl font-extrabold text-[#1E7A6F] tracking-wide leading-relaxed">
+        <div class="my-3 p-3.5 sm:p-4 rounded-2xl bg-[#FFF8E6] border border-[#FFDE7A] text-[#2B3445]">
+          <p class="font-['Baloo_2'] font-bold text-sm text-[#B45309] mb-1">Kesimpulan</p>
+          <div class="text-sm sm:text-[15px] font-semibold text-[#1E7A6F] leading-[1.6]">
             ${formatInline(cleanBody)}
           </div>
         </div>
       `
     }
 
-    // B. Kotak Tips & Cara Mudah (💡 atau ✨ atau 📌)
+    // C. Kotak Tips / Judul Kunci Jawaban (dimulai dengan 💡 atau ✨ atau 📌)
     if (/^[💡✨📌]/.test(p)) {
+      const cleanTitle = p.replace(/^[💡✨📌]\s*/, '').trim()
       return `
-        <div class="my-2.5 p-3.5 sm:p-4 rounded-2xl bg-[#E8F6F3] border-2 border-[#7FD4C4]/60 text-[#165B53] shadow-2xs">
-          <div class="text-sm sm:text-base font-semibold leading-relaxed">
-            ${formatInline(p)}
+        <div class="my-2.5 px-3.5 py-2.5 rounded-2xl bg-[#E8F6F3] border border-[#7FD4C4]/60 text-[#165B53]">
+          <div class="text-sm sm:text-[15px] font-semibold leading-[1.55]">
+            ${formatInline(cleanTitle)}
           </div>
         </div>
       `
     }
 
-    // C. Langkah-langkah Bernomor (1. ..., 2. ...)
+    // D. Langkah-langkah Bernomor (1. ..., 2. ...)
     if (/^\d+\.\s+/.test(p) || p.includes('\n1. ') || p.includes('\n2. ')) {
       const lines = p.split('\n')
       const renderedLines = lines.map(line => {
         const stepMatch = line.trim().match(/^(\d+)\.\s+(.*)$/)
         if (stepMatch) {
-          const stepNum = stepMatch[1]
-          const stepContent = stepMatch[2]
           return `
-            <div class="my-2 p-3 sm:p-3.5 rounded-2xl bg-white border border-[#1E7A6F]/25 shadow-2xs flex items-start gap-3 hover:border-[#1E7A6F] transition-colors">
-              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-tr from-[#1E7A6F] to-[#7FD4C4] text-white flex items-center justify-center font-['Baloo_2'] font-extrabold text-sm sm:text-base shrink-0 shadow-xs">
-                ${stepNum}
+            <div class="my-1.5 p-3 rounded-2xl bg-[#FFF8F0]/80 border border-[#8F8575]/20 flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-[#1E7A6F] text-white flex items-center justify-center font-['Baloo_2'] font-bold text-xs shrink-0 mt-0.5">
+                ${stepMatch[1]}
               </span>
-              <div class="flex-1 font-medium text-sm sm:text-base text-[#2B3445] leading-relaxed pt-0.5">
-                ${formatInline(stepContent)}
+              <div class="flex-1 font-normal text-sm sm:text-[15px] text-[#2B3445] leading-[1.6]">
+                ${formatInline(stepMatch[2])}
               </div>
             </div>
           `
@@ -354,15 +535,15 @@ const formatMarkdown = (txt) => {
         const bulletMatch = line.trim().match(/^[•\-*]\s+(.*)$/)
         if (bulletMatch) {
           return `
-            <div class="flex items-start gap-2.5 pl-3 sm:pl-4 my-1 text-sm sm:text-base text-[#2B3445] font-medium leading-relaxed">
-              <span class="text-[#1E7A6F] font-bold text-base leading-none mt-1">•</span>
+            <div class="flex items-start gap-2 pl-2 my-1 text-sm sm:text-[15px] text-[#2B3445] font-normal leading-[1.6]">
+              <span class="text-[#1E7A6F] font-bold text-base leading-none mt-0.5">•</span>
               <div class="flex-1">${formatInline(bulletMatch[1])}</div>
             </div>
           `
         }
 
         if (line.trim()) {
-          return `<p class="text-sm sm:text-base font-medium text-[#2B3445] leading-relaxed my-1">${formatInline(line)}</p>`
+          return `<p class="text-sm sm:text-[15px] font-normal text-[#2B3445] leading-[1.65] my-1">${formatInline(line)}</p>`
         }
         return ''
       }).join('')
@@ -370,14 +551,14 @@ const formatMarkdown = (txt) => {
       return `<div class="space-y-1 my-2">${renderedLines}</div>`
     }
 
-    // D. Bullet list biasa (• ...)
+    // E. Bullet list biasa (• ...)
     if (/^[•\-*]\s+/.test(p)) {
       const lines = p.split('\n')
       const renderedList = lines.map(line => {
         const item = line.trim().replace(/^[•\-*]\s+/, '')
         return `
-          <div class="flex items-start gap-2.5 pl-2 my-1 text-sm sm:text-base text-[#2B3445] font-medium leading-relaxed">
-            <span class="text-[#1E7A6F] font-bold text-base leading-none mt-1">•</span>
+          <div class="flex items-start gap-2 pl-1.5 my-1 text-sm sm:text-[15px] text-[#2B3445] font-normal leading-[1.6]">
+            <span class="text-[#1E7A6F] font-bold text-base leading-none mt-0.5">•</span>
             <div class="flex-1">${formatInline(item)}</div>
           </div>
         `
@@ -385,10 +566,9 @@ const formatMarkdown = (txt) => {
       return `<div class="my-2">${renderedList}</div>`
     }
 
-    // E. Paragraf Biasa
-    const isEnthusiastic = /[🚀✨👏💪🎉]/.test(p) || /semangat|hebat|luar biasa|pintar sekali|keren/i.test(p)
+    // F. Paragraf Biasa (selalu tinta gelap #2B3445 yang nyaman dibaca, tidak ikut berubah jadi tebal hijau)
     return `
-      <p class="text-sm sm:text-base ${isEnthusiastic ? 'font-semibold text-[#1E7A6F]' : 'font-medium text-[#2B3445]'} leading-relaxed my-1.5">
+      <p class="text-sm sm:text-[15px] font-normal text-[#2B3445] leading-[1.68] my-1.5">
         ${formatInline(p)}
       </p>
     `
@@ -404,28 +584,31 @@ const formatMarkdown = (txt) => {
     <!-- ==================== FLOATING TOOLTIP (MENYAPA SISWA) ==================== -->
     <div
       v-if="!isOpen && showTooltip"
-      class="absolute bottom-20 right-0 mb-1 w-64 p-3 bg-white rounded-2xl shadow-xl border-2 border-[#1E7A6F]/30 text-left transition-all duration-300 animate-bounce"
+      class="absolute bottom-22 right-0 mb-1 w-64 p-3.5 bg-white rounded-2xl shadow-lg border border-[#8F8575]/25 text-left transition-all duration-300"
     >
       <div class="flex items-start gap-2.5">
-        <span class="text-2xl leading-none">🤖</span>
-        <div class="flex-1">
+        <div class="w-8 h-8 rounded-xl bg-[#FFF8F0] border border-[#1E7A6F]/20 flex items-center justify-center shrink-0 text-[#1E7A6F]">
+          <Bot class="w-4.5 h-4.5" />
+        </div>
+        <div class="flex-1 min-w-0">
           <p class="font-['Baloo_2'] text-sm font-bold text-[#1E7A6F] leading-tight">
             Tanya Kak Defi yuk!
           </p>
           <p class="text-xs text-[#5B6474] mt-0.5 leading-snug">
-            Bisa hitung matematika cepat, tanya materi SD, atau kirim foto soal! ✨
+            Hitung cepat, tanya materi SD, latihan soal, atau kirim foto soal.
           </p>
         </div>
         <button
           @click.stop="showTooltip = false"
-          class="text-[#8F8575] hover:text-[#2B3445] p-0.5 rounded-md"
+          class="text-[#8F8575] hover:text-[#2B3445] p-0.5 rounded-md cursor-pointer"
           title="Tutup sapaan"
+          aria-label="Tutup sapaan"
         >
           <X class="w-3.5 h-3.5" />
         </button>
       </div>
       <!-- Segitiga penunjuk tooltip ke arah tombol -->
-      <div class="absolute -bottom-2 right-6 w-3 h-3 bg-white border-r-2 border-b-2 border-[#1E7A6F]/30 rotate-45"></div>
+      <div class="absolute -bottom-1.5 right-6 w-3 h-3 bg-white border-r border-b border-[#8F8575]/25 rotate-45"></div>
     </div>
 
     <!-- ==================== TOMBOL UTAMA CHATBOT (COLLAPSED) ==================== -->
@@ -433,41 +616,41 @@ const formatMarkdown = (txt) => {
       v-if="!isOpen"
       type="button"
       @click="toggleChat"
-      class="group relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-[#1E7A6F] to-[#7FD4C4] text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center border-4 border-white focus:outline-none focus:ring-4 focus:ring-[#7FD4C4]/50 cursor-pointer"
+      class="group relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#1E7A6F] hover:bg-[#23897D] text-white border-[3px] border-white shadow-[0_5px_0_#134E47,0_12px_24px_rgba(30,122,111,0.28)] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_2px_0_#134E47] transition-all duration-150 flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-[#7FD4C4]/60 cursor-pointer"
       aria-label="Buka Chatbot Kak Defi"
     >
-      <!-- Defi Mascot Icon -->
-      <div class="relative flex items-center justify-center">
-        <!-- Smiling Bot Mascot SVG -->
-        <svg class="w-9 h-9 sm:w-11 sm:h-11 group-hover:rotate-6 transition-transform duration-300 drop-shadow-sm" viewBox="0 0 36 36" fill="none">
-          <!-- Antena & Sparkle -->
-          <line x1="18" y1="3" x2="18" y2="7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="18" cy="3" r="2.5" fill="#FFDE7A" stroke="white" stroke-width="1"/>
-          <!-- Head / Body -->
-          <rect x="5" y="7" width="26" height="23" rx="11.5" fill="white" />
-          <rect x="7" y="9" width="22" height="19" rx="9.5" fill="#1E7A6F" />
-          <!-- Big Cute Eyes with shine -->
-          <circle cx="13" cy="17" r="3.5" fill="white" />
-          <circle cx="13.8" cy="16.2" r="1.3" fill="#1E7A6F" />
-          <circle cx="23" cy="17" r="3.5" fill="white" />
-          <circle cx="22.2" cy="16.2" r="1.3" fill="#1E7A6F" />
-          <!-- Cheerful Smile -->
-          <path d="M14 22.5 Q18 26.5 22 22.5" stroke="#FFDE7A" stroke-width="2.2" stroke-linecap="round" fill="none" />
-          <!-- Rosy Cheeks -->
-          <ellipse cx="9.5" cy="21.5" rx="1.5" ry="1" fill="#FF8A8A" opacity="0.9"/>
-          <ellipse cx="26.5" cy="21.5" rx="1.5" ry="1" fill="#FF8A8A" opacity="0.9"/>
-        </svg>
+      <!-- Defi Mascot Icon (proporsional, ceria, ramah anak) -->
+      <svg class="w-10 h-10 sm:w-12 sm:h-12 group-hover:scale-105 transition-transform duration-200" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <!-- Antena -->
+        <line x1="20" y1="4.5" x2="20" y2="10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+        <circle cx="20" cy="4.2" r="2.7" fill="#FFDE7A" stroke="#FFFFFF" stroke-width="1.2" />
+        <!-- Telinga samping / headphone kecil -->
+        <rect x="4" y="17.5" width="4.5" height="9" rx="2.25" fill="#7FD4C4" />
+        <rect x="31.5" y="17.5" width="4.5" height="9" rx="2.25" fill="#7FD4C4" />
+        <!-- Kepala bulat -->
+        <rect x="7.5" y="9.5" width="25" height="23" rx="11" fill="#FFFFFF" />
+        <!-- Layar wajah -->
+        <rect x="10" y="12.5" width="20" height="17" rx="8.5" fill="#1E7A6F" />
+        <!-- Mata ramah menghadap depan -->
+        <circle cx="15.5" cy="19.5" r="2.9" fill="#FFFFFF" />
+        <circle cx="16" cy="19.5" r="1.4" fill="#1E7A6F" />
+        <circle cx="16.6" cy="18.8" r="0.6" fill="#FFFFFF" />
+        <circle cx="24.5" cy="19.5" r="2.9" fill="#FFFFFF" />
+        <circle cx="24" cy="19.5" r="1.4" fill="#1E7A6F" />
+        <circle cx="24.6" cy="18.8" r="0.6" fill="#FFFFFF" />
+        <!-- Pipi merona -->
+        <ellipse cx="12.6" cy="23.4" rx="1.6" ry="0.95" fill="#FFB899" />
+        <ellipse cx="27.4" cy="23.4" rx="1.6" ry="0.95" fill="#FFB899" />
+        <!-- Senyum ceria -->
+        <path d="M16 24.4 Q20 27.6 24 24.4" stroke="#FFDE7A" stroke-width="2.2" stroke-linecap="round" fill="none" />
+      </svg>
 
-        <!-- Status Dot (Hijau bila server online, oranye standby) -->
-        <span
-          class="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full border-2 border-white flex items-center justify-center shadow-xs bg-emerald-500"
-          title="Kak Defi Siap Membantu"
-        >
-          <span
-            class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"
-          ></span>
-        </span>
-      </div>
+      <!-- Titik status online di tepi luar kanan bawah (tidak menabrak wajah robot) -->
+      <span
+        class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white shadow-xs"
+        title="Kak Defi Siap Membantu"
+        aria-hidden="true"
+      ></span>
     </button>
 
     <!-- ==================== JENDELA CHAT LENGKAP (EXPANDED) ==================== -->
@@ -481,48 +664,50 @@ const formatMarkdown = (txt) => {
       ]"
     >
       
+      <!-- Garis spektrum PRISMA di tepi paling atas -->
+      <div class="h-1 w-full prisma-spectrum-bar shrink-0"></div>
+
       <!-- HEADER JENDELA CHAT -->
-      <header class="bg-gradient-to-r from-[#1E7A6F] to-[#165B53] text-white px-3.5 py-3 sm:px-6 sm:py-4.5 flex items-center justify-between gap-2 shadow-md shrink-0">
+      <header class="bg-[#1E7A6F] text-white px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-3 shrink-0">
         <!-- Profil Kak Defi -->
-        <div class="flex items-center gap-2.5 sm:gap-3.5 flex-1 min-w-0">
-          <div class="relative w-10 h-10 sm:w-13 sm:h-13 rounded-2xl bg-white/15 backdrop-blur-xs flex items-center justify-center border border-white/20 shadow-xs shrink-0">
-            <!-- Smiling Mini Bot SVG -->
-            <svg class="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" viewBox="0 0 36 36" fill="none">
-              <line x1="18" y1="4" x2="18" y2="8" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="18" cy="3.5" r="2" fill="#FFDE7A"/>
-              <rect x="5" y="8" width="26" height="22" rx="10" fill="white" />
-              <rect x="7" y="10" width="22" height="18" rx="8" fill="#1E7A6F" />
-              <circle cx="13" cy="17" r="3" fill="white" />
-              <circle cx="13.7" cy="16.3" r="1.2" fill="#1E7A6F" />
-              <circle cx="23" cy="17" r="3" fill="white" />
-              <circle cx="22.3" cy="16.3" r="1.2" fill="#1E7A6F" />
-              <path d="M14 22 Q18 25.5 22 22" stroke="#FFDE7A" stroke-width="2" stroke-linecap="round" fill="none" />
-              <circle cx="9.5" cy="21" r="1.2" fill="#FF8A8A" />
-              <circle cx="26.5" cy="21" r="1.2" fill="#FF8A8A" />
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#165B53] flex items-center justify-center border border-white/20 shrink-0">
+            <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <line x1="20" y1="4.5" x2="20" y2="10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="20" cy="4.2" r="2.7" fill="#FFDE7A" stroke="#FFFFFF" stroke-width="1.2" />
+              <rect x="4" y="17.5" width="4.5" height="9" rx="2.25" fill="#7FD4C4" />
+              <rect x="31.5" y="17.5" width="4.5" height="9" rx="2.25" fill="#7FD4C4" />
+              <rect x="7.5" y="9.5" width="25" height="23" rx="11" fill="#FFFFFF" />
+              <rect x="10" y="12.5" width="20" height="17" rx="8.5" fill="#1E7A6F" />
+              <circle cx="15.5" cy="19.5" r="2.9" fill="#FFFFFF" />
+              <circle cx="16" cy="19.5" r="1.4" fill="#1E7A6F" />
+              <circle cx="16.6" cy="18.8" r="0.6" fill="#FFFFFF" />
+              <circle cx="24.5" cy="19.5" r="2.9" fill="#FFFFFF" />
+              <circle cx="24" cy="19.5" r="1.4" fill="#1E7A6F" />
+              <circle cx="24.6" cy="18.8" r="0.6" fill="#FFFFFF" />
+              <ellipse cx="12.6" cy="23.4" rx="1.6" ry="0.95" fill="#FFB899" />
+              <ellipse cx="27.4" cy="23.4" rx="1.6" ry="0.95" fill="#FFB899" />
+              <path d="M16 24.4 Q20 27.6 24 24.4" stroke="#FFDE7A" stroke-width="2.2" stroke-linecap="round" fill="none" />
             </svg>
-            <span
-              class="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border-2 border-[#1E7A6F] bg-emerald-400"
-            ></span>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 sm:gap-2">
-              <h2 class="font-['Baloo_2'] font-extrabold text-base sm:text-xl leading-tight tracking-wide text-white truncate">
+            <div class="flex items-center gap-2">
+              <h2 class="font-['Baloo_2'] font-bold text-lg sm:text-xl leading-tight text-white truncate">
                 Kak Defi
               </h2>
-              <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#FFDE7A] text-[#2B3445] leading-none shrink-0">
-                AI SD
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#FFDE7A] text-[#2B3445] leading-none shrink-0">
+                SD
               </span>
             </div>
-            <div class="flex items-center gap-1 text-[11px] sm:text-sm text-white/80 leading-tight mt-0.5 truncate">
-              <span class="shrink-0">🟢 Siap Membantu</span>
-              <span class="hidden sm:inline text-white/50">•</span>
-              <span class="hidden sm:inline text-white/95 font-medium truncate">Teman Belajar PRISMA</span>
+            <div class="flex items-center gap-1.5 text-xs text-white/85 leading-tight mt-0.5 truncate">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+              <span class="truncate">Siap Membantu • Teman Belajar PRISMA</span>
             </div>
           </div>
         </div>
 
         <!-- Tombol Aksi Header -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <!-- Tombol Auto-Voice (Membaca Jawaban) -->
           <button
             type="button"
@@ -535,32 +720,11 @@ const formatMarkdown = (txt) => {
             <VolumeX v-else class="w-4.5 h-4.5 opacity-75" />
           </button>
 
-          <!-- Tombol Segarkan Obrolan -->
-          <button
-            type="button"
-            @click="resetChat"
-            class="p-2 sm:p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
-            title="Mulai Percakapan Baru"
-          >
-            <RotateCcw class="w-4.5 h-4.5" />
-          </button>
-
-          <!-- Tombol Perbesar / Perkecil Ukuran Jendela Chat -->
-          <button
-            type="button"
-            @click="toggleMaximize"
-            class="hidden sm:flex p-2 sm:p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
-            :title="isMaximized ? 'Perkecil Ukuran Jendela' : 'Perbesar Ukuran Jendela Chat'"
-          >
-            <Minimize2 v-if="isMaximized" class="w-4.5 h-4.5" />
-            <Maximize2 v-else class="w-4.5 h-4.5" />
-          </button>
-
-          <!-- Tombol Tutup / Minimize -->
+          <!-- Tombol Tutup -->
           <button
             type="button"
             @click="toggleChat"
-            class="p-2 sm:p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition cursor-pointer ml-0.5"
+            class="p-2 sm:p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
             title="Tutup Chat"
           >
             <X class="w-4.5 h-4.5" />
@@ -568,8 +732,321 @@ const formatMarkdown = (txt) => {
         </div>
       </header>
 
+      <!-- BAR NAVIGASI 3 TAB: TANYA DEFI / LATIHAN SOAL / CARA BERTANYA -->
+      <nav class="bg-white border-b border-[#8F8575]/20 px-3 py-2 flex items-center gap-1.5 shrink-0" aria-label="Menu Defi">
+        <button
+          type="button"
+          @click="activeTab = 'chat'"
+          class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+          :class="activeTab === 'chat' ? 'bg-[#1E7A6F] text-white shadow-2xs' : 'text-[#5B6474] hover:bg-[#FFF8F0]'"
+        >
+          <MessageCircle class="w-3.5 h-3.5 shrink-0" />
+          <span class="truncate">Tanya Defi</span>
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'latihan'"
+          class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+          :class="activeTab === 'latihan' ? 'bg-[#2563EB] text-white shadow-2xs' : 'text-[#5B6474] hover:bg-[#FFF8F0]'"
+        >
+          <BookOpen class="w-3.5 h-3.5 shrink-0" />
+          <span class="truncate">Latihan Soal</span>
+        </button>
+        <button
+          type="button"
+          @click="activeTab = 'panduan'"
+          class="flex-1 py-2 px-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+          :class="activeTab === 'panduan' ? 'bg-[#D97706] text-white shadow-2xs' : 'text-[#5B6474] hover:bg-[#FFF8F0]'"
+        >
+          <HelpCircle class="w-3.5 h-3.5 shrink-0" />
+          <span class="truncate">Cara Bertanya</span>
+        </button>
+      </nav>
+
+      <!-- PENGATURAN CEPAT KELAS & MODE LATIHAN (KHUSUS TAB CHAT) -->
+      <div
+        v-if="activeTab === 'chat'"
+        class="bg-[#FFF8F0] border-b border-[#8F8575]/15 px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0"
+      >
+        <div class="inline-flex items-center gap-2 bg-white border border-[#8F8575]/25 rounded-xl px-2.5 py-1.5">
+          <label for="defi-kelas-select" class="text-xs font-semibold text-[#5B6474] whitespace-nowrap">Kelas</label>
+          <select
+            id="defi-kelas-select"
+            v-model="selectedKelas"
+            class="text-xs font-bold text-[#2B3445] bg-transparent pr-1 focus:outline-none cursor-pointer"
+          >
+            <option v-for="k in kelasOptions" :key="k || 'all'" :value="k">
+              {{ k || 'Semua Kelas' }}
+            </option>
+          </select>
+        </div>
+
+        <button
+          type="button"
+          role="switch"
+          :aria-checked="isQuizMode"
+          @click="isQuizMode = !isQuizMode"
+          class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer"
+          :class="isQuizMode ? 'bg-[#E8F6F3] border-[#1E7A6F]/40 text-[#1E7A6F]' : 'bg-white border-[#8F8575]/25 text-[#5B6474] hover:border-[#1E7A6F]/30'"
+        >
+          <span
+            class="relative inline-flex h-4.5 w-8 items-center rounded-full transition-colors shrink-0"
+            :class="isQuizMode ? 'bg-[#1E7A6F]' : 'bg-[#8F8575]/35'"
+            aria-hidden="true"
+          >
+            <span
+              class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform"
+              :class="isQuizMode ? 'translate-x-4' : 'translate-x-0.5'"
+            ></span>
+          </span>
+          <span>Mode Latihan</span>
+          <span class="hidden sm:inline text-xs font-normal opacity-80">• {{ isQuizMode ? 'Kunci ditahan' : 'Jawab langsung' }}</span>
+        </button>
+      </div>
+
+      <!-- TAB 2: LATIHAN SOAL (BANK SOAL + PETUNJUK BERTAHAP) -->
+      <div
+        v-if="activeTab === 'latihan'"
+        class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4 bg-[#FFF8F0]/60"
+      >
+        <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-3">
+          <p class="text-xs text-[#5B6474] leading-relaxed">
+            Buat soal latihan otomatis. Jika jawabanmu belum tepat, Defi memberi <strong>petunjuk bertahap</strong> sebelum pembahasan.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Topik Latihan</label>
+              <input
+                v-model="quizTopik"
+                type="text"
+                placeholder="Contoh: perkalian, penjumlahan, pembagian, fotosintesis"
+                class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445] focus:outline-none focus:border-[#1E7A6F]"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Kelas</label>
+              <select v-model="quizKelas" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+                <option v-for="k in kelasOptions.slice(1)" :key="k" :value="k">{{ k }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Jumlah Soal</label>
+              <select v-model.number="quizJumlah" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+                <option :value="3">3 Soal</option>
+                <option :value="5">5 Soal</option>
+                <option :value="8">8 Soal</option>
+                <option :value="10">10 Soal</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Bentuk Soal</label>
+              <select v-model="quizTipe" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+                <option value="pilihan_ganda">Pilihan Ganda</option>
+                <option value="isian">Isian Angka</option>
+                <option value="campuran">Campuran</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Tingkat Kesulitan</label>
+              <select v-model="quizTingkat" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+                <option value="mudah">Mudah</option>
+                <option value="sedang">Sedang</option>
+                <option value="sulit">Sulit</option>
+              </select>
+            </div>
+          </div>
+          <button
+            type="button"
+            @click="handleCreateQuiz"
+            :disabled="!quizTopik.trim() || isGeneratingQuiz"
+            class="w-full py-2.5 px-4 rounded-xl bg-[#1E7A6F] hover:bg-[#165B53] text-white text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-50"
+          >
+            {{ isGeneratingQuiz ? 'Menyiapkan Soal...' : 'Buat Soal Latihan' }}
+          </button>
+        </div>
+
+        <!-- Daftar Soal Latihan Aktif -->
+        <div v-if="activeQuiz" class="space-y-3">
+          <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#2B3445]">
+              <span>Latihan: {{ activeQuiz.info.topik }} ({{ activeQuiz.info.kelas }})</span>
+              <span class="text-[#1E7A6F]">Benar {{ quizSummary.benar }}/{{ quizSummary.total_soal }}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#FFF8F0] overflow-hidden border border-[#8F8575]/15">
+              <div
+                class="h-full prisma-spectrum-bar transition-all duration-300"
+                :style="{ width: `${quizSummary.total_soal ? (quizSummary.selesai / quizSummary.total_soal) * 100 : 0}%` }"
+              ></div>
+            </div>
+          </div>
+
+          <div
+            v-for="soal in activeQuiz.soal"
+            :key="soal.nomor"
+            class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-3"
+          >
+            <p class="text-sm font-bold text-[#2B3445] leading-snug">
+              {{ soal.nomor }}. {{ soal.pertanyaan }}
+            </p>
+
+            <!-- Pilihan Ganda -->
+            <div v-if="soal.pilihan" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                v-for="(val, key) in soal.pilihan"
+                :key="key"
+                type="button"
+                :disabled="isQuestionDone(soal.nomor)"
+                @click="quizAnswers[soal.nomor] = key"
+                class="px-3 py-2 rounded-xl border text-left text-xs font-semibold transition cursor-pointer disabled:cursor-default"
+                :class="quizAnswers[soal.nomor] === key ? 'bg-[#1E7A6F] border-[#1E7A6F] text-white' : 'bg-[#FFF8F0]/70 border-[#8F8575]/25 text-[#2B3445] hover:border-[#1E7A6F]'"
+              >
+                {{ key }}. {{ val }}
+              </button>
+            </div>
+
+            <!-- Isian / Uraian -->
+            <textarea
+              v-else-if="soal.tipe === 'uraian'"
+              v-model="quizAnswers[soal.nomor]"
+              :disabled="isQuestionDone(soal.nomor)"
+              rows="2"
+              placeholder="Tulis jawabanmu di sini..."
+              class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445]"
+            ></textarea>
+            <input
+              v-else
+              v-model="quizAnswers[soal.nomor]"
+              :disabled="isQuestionDone(soal.nomor)"
+              type="text"
+              placeholder="Tulis jawaban angka di sini..."
+              class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445]"
+            />
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                :disabled="isQuestionDone(soal.nomor)"
+                @click="handleCheckQuizAnswer(soal.nomor)"
+                class="px-3.5 py-2 rounded-xl bg-[#1E7A6F] text-white text-xs font-bold hover:bg-[#165B53] transition cursor-pointer disabled:opacity-40"
+              >
+                Cek Jawaban
+              </button>
+              <button
+                type="button"
+                :disabled="isQuestionDone(soal.nomor)"
+                @click="handleQuizHint(soal.nomor)"
+                class="px-3.5 py-2 rounded-xl bg-[#FFDE7A] text-[#2B3445] text-xs font-bold hover:bg-[#F5CE5E] transition cursor-pointer disabled:opacity-40"
+              >
+                Petunjuk
+              </button>
+            </div>
+
+            <div
+              v-if="quizFeedback[soal.nomor]"
+              class="p-3 rounded-xl text-xs leading-relaxed border"
+              :class="{
+                'bg-emerald-50 border-emerald-200 text-emerald-900': quizFeedback[soal.nomor].status === 'benar',
+                'bg-amber-50 border-amber-200 text-amber-900': quizFeedback[soal.nomor].status === 'coba_lagi' || quizFeedback[soal.nomor].status === 'kosong',
+                'bg-sky-50 border-sky-200 text-sky-900': quizFeedback[soal.nomor].status === 'petunjuk' || quizFeedback[soal.nomor].status === 'dibahas' || quizFeedback[soal.nomor].status === 'sudah_selesai'
+              }"
+            >
+              <p>{{ quizFeedback[soal.nomor].jawaban }}</p>
+              <p v-if="quizFeedback[soal.nomor].sisa_kesempatan !== undefined" class="mt-1 font-semibold">
+                Sisa kesempatan sebelum pembahasan: {{ quizFeedback[soal.nomor].sisa_kesempatan }}
+              </p>
+            </div>
+          </div>
+
+          <div
+            v-if="quizSummary.total_soal > 0 && quizSummary.selesai === quizSummary.total_soal"
+            class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-bold text-center"
+          >
+            Hebat! Kamu menyelesaikan semua soal dengan {{ quizSummary.benar }} jawaban benar dari {{ quizSummary.total_soal }} soal.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PANDUAN CARA BERTANYA (RUMUS TANYA + PEMERIKSA) -->
+      <div
+        v-else-if="activeTab === 'panduan'"
+        class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4 bg-[#FFF8F0]/60"
+      >
+        <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-3">
+          <h3 class="font-['Baloo_2'] font-bold text-base sm:text-lg text-[#1E7A6F]">
+            {{ PANDUAN_PROMPTING.judul }}
+          </h3>
+          <p class="text-xs text-[#5B6474] leading-relaxed">
+            {{ PANDUAN_PROMPTING.ringkas }}
+          </p>
+          <div class="space-y-1.5">
+            <div
+              v-for="(item, idx) in PANDUAN_PROMPTING.rumus_tanya"
+              :key="idx"
+              class="flex items-start gap-2.5 bg-[#FFF8F0] rounded-xl border border-[#8F8575]/15 px-3 py-2 text-xs"
+            >
+              <span class="w-6 h-6 rounded-lg bg-[#1E7A6F] text-white font-bold flex items-center justify-center shrink-0">
+                {{ item.huruf }}
+              </span>
+              <div class="min-w-0">
+                <p class="font-bold text-[#2B3445]">{{ item.arti }}</p>
+                <p class="text-[#5B6474]">{{ item.contoh }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-2.5">
+          <h4 class="text-xs font-bold text-[#2B3445]">Contoh Pertanyaan</h4>
+          <div v-for="(c, idx) in PANDUAN_PROMPTING.contoh" :key="idx" class="space-y-1.5 text-xs">
+            <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+              <span class="font-bold">Kurang tepat:</span> {{ c.kurang_tepat }}
+            </div>
+            <button
+              type="button"
+              @click="applyPromptExample(c.lebih_tepat)"
+              class="w-full text-left p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 transition cursor-pointer"
+            >
+              <span class="font-bold">Lebih tepat (klik untuk pakai):</span> {{ c.lebih_tepat }}
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-2.5">
+          <h4 class="text-xs font-bold text-[#2B3445]">Cek Pertanyaanmu Sebelum Dikirim</h4>
+          <textarea
+            v-model="draftPrompt"
+            rows="2"
+            placeholder="Tempel soal atau tulis pertanyaanmu di sini..."
+            class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445]"
+          ></textarea>
+          <button
+            type="button"
+            @click="handleCheckDraftPrompt"
+            class="px-4 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-bold transition cursor-pointer"
+          >
+            Periksa Pertanyaan
+          </button>
+          <div
+            v-if="draftCheckResult"
+            class="p-3 rounded-xl text-xs leading-relaxed border"
+            :class="draftCheckResult.perlu_perbaikan ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'"
+          >
+            <p>{{ draftCheckResult.perlu_perbaikan ? draftCheckResult.tips : 'Pertanyaanmu sudah jelas. Defi pasti lebih mudah membantumu!' }}</p>
+            <button
+              v-if="draftCheckResult.contoh_perbaikan"
+              type="button"
+              @click="applyPromptExample(draftCheckResult.contoh_perbaikan)"
+              class="mt-1.5 font-bold text-[#1E7A6F] hover:underline cursor-pointer"
+            >
+              Pakai contoh: "{{ draftCheckResult.contoh_perbaikan }}"
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- AREA DAFTAR PESAN (CHAT BODY) -->
       <div
+        v-else
         ref="chatContainerRef"
         class="flex-1 overflow-y-auto overflow-x-hidden p-3.5 sm:p-6 space-y-4 sm:space-y-5 bg-gradient-to-b from-[#FFF8F0] via-white to-[#FFF8F0]/50"
       >
@@ -600,9 +1077,23 @@ const formatMarkdown = (txt) => {
             v-else
             class="w-full max-w-full sm:max-w-[92%] flex items-start gap-2.5 sm:gap-3 min-w-0"
           >
-            <!-- Defi Avatar Bubble -->
-            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-[#1E7A6F] to-[#7FD4C4] text-white flex items-center justify-center shrink-0 shadow-xs border-2 border-white mt-1">
-              <Bot class="w-5 h-5 sm:w-5.5 sm:h-5.5" />
+            <!-- Defi Avatar Bubble (maskot konsisten dengan header & launcher) -->
+            <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#1E7A6F] flex items-center justify-center shrink-0 border-2 border-white shadow-xs mt-1">
+              <svg class="w-7 h-7 sm:w-8.5 sm:h-8.5" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <line x1="20" y1="4.5" x2="20" y2="10" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="20" cy="4.2" r="2.7" fill="#FFDE7A" stroke="#FFFFFF" stroke-width="1.2" />
+                <rect x="4" y="17.5" width="4.5" height="9" rx="2.25" fill="#7FD4C4" />
+                <rect x="31.5" y="17.5" width="4.5" height="9" rx="2.25" fill="#7FD4C4" />
+                <rect x="7.5" y="9.5" width="25" height="23" rx="11" fill="#FFFFFF" />
+                <rect x="10" y="12.5" width="20" height="17" rx="8.5" fill="#1E7A6F" />
+                <circle cx="15.5" cy="19.5" r="2.9" fill="#FFFFFF" />
+                <circle cx="16" cy="19.5" r="1.4" fill="#1E7A6F" />
+                <circle cx="24.5" cy="19.5" r="2.9" fill="#FFFFFF" />
+                <circle cx="24" cy="19.5" r="1.4" fill="#1E7A6F" />
+                <ellipse cx="12.6" cy="23.4" rx="1.6" ry="0.95" fill="#FFB899" />
+                <ellipse cx="27.4" cy="23.4" rx="1.6" ry="0.95" fill="#FFB899" />
+                <path d="M16 24.4 Q20 27.6 24 24.4" stroke="#FFDE7A" stroke-width="2.2" stroke-linecap="round" fill="none" />
+              </svg>
             </div>
 
             <!-- Kartu Jawaban Super Ramah Anak -->
@@ -635,15 +1126,64 @@ const formatMarkdown = (txt) => {
                 class="text-base sm:text-lg leading-relaxed font-normal text-[#2B3445]"
                 v-html="formatMarkdown(msg.text)"
               ></div>
+
+              <!-- Tombol Petunjuk Bertahap (Scaffolding) -->
+              <div
+                v-if="msg.scaffolding?.jawaban_ditahan && msg.originalQuestion"
+                class="pt-2 border-t border-[#8F8575]/15 flex flex-wrap items-center justify-between gap-2"
+              >
+                <span class="text-xs font-medium text-[#5B6474]">
+                  Petunjuk {{ msg.scaffolding.tingkat }} dari 3
+                </span>
+                <button
+                  type="button"
+                  @click="requestNextHint(msg)"
+                  :disabled="isLoading"
+                  class="px-3.5 py-2 rounded-xl bg-[#FFDE7A] hover:bg-[#F5CE5E] text-[#2B3445] text-xs font-bold transition cursor-pointer disabled:opacity-50"
+                >
+                  {{ msg.scaffolding.tingkat_berikutnya === 3 ? 'Lihat Pembahasan Lengkap' : 'Beri Petunjuk Lagi' }}
+                </button>
+              </div>
+
+              <!-- Kotak Tips Cara Bertanya -->
+              <div
+                v-if="msg.panduanPrompt?.tips"
+                class="p-3 rounded-2xl bg-[#FFF8F0] border border-[#8F8575]/25 space-y-1.5 text-xs text-[#2B3445]"
+              >
+                <p class="leading-relaxed text-[#5B6474]">{{ msg.panduanPrompt.tips }}</p>
+                <button
+                  v-if="msg.panduanPrompt.contoh_perbaikan"
+                  type="button"
+                  @click="applyPromptExample(msg.panduanPrompt.contoh_perbaikan)"
+                  class="text-left font-semibold text-[#1E7A6F] hover:underline cursor-pointer"
+                >
+                  Coba contoh: "{{ msg.panduanPrompt.contoh_perbaikan }}"
+                </button>
+              </div>
+
+              <!-- Tombol Saran Cepat Saat Pertanyaan Di Luar Topik -->
+              <div
+                v-if="msg.saranPertanyaan?.length"
+                class="pt-1 flex flex-wrap gap-2"
+              >
+                <button
+                  v-for="(saran, sIdx) in msg.saranPertanyaan"
+                  :key="sIdx"
+                  type="button"
+                  @click="sendChip(saran)"
+                  class="px-3 py-1.5 rounded-xl bg-[#FFF8F0] border border-[#1E7A6F]/30 hover:bg-[#7FD4C4]/20 text-[#1E7A6F] text-xs font-semibold transition cursor-pointer"
+                >
+                  {{ saran }}
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- QUICK CHIPS SUGGESTIONS (Hanya muncul jika baru mulai) -->
-        <div v-if="messages.length <= 2" class="pt-2 space-y-2">
-          <p class="text-xs sm:text-sm font-bold text-[#5B6474] uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles class="w-4 h-4 text-[#1E7A6F]" />
-            <span>Coba tanyakan contoh ini:</span>
+        <div v-if="messages.length <= 2" class="pt-2 space-y-2.5 pl-11 sm:pl-14">
+          <p class="text-xs font-semibold text-[#5B6474]">
+            Coba tanyakan contoh ini:
           </p>
           <div class="flex flex-wrap gap-2">
             <button
@@ -651,7 +1191,7 @@ const formatMarkdown = (txt) => {
               :key="idx"
               type="button"
               @click="sendChip(chip.text)"
-              class="px-3.5 py-2 rounded-2xl bg-white border border-[#8F8575]/25 hover:border-[#1E7A6F] hover:bg-[#7FD4C4]/15 text-[#2B3445] text-xs sm:text-sm font-medium transition cursor-pointer text-left shadow-2xs active:scale-95"
+              class="px-3.5 py-2 rounded-2xl bg-white border border-[#8F8575]/25 hover:border-[#1E7A6F] hover:bg-[#FFF8F0] text-[#2B3445] text-xs sm:text-sm font-medium transition cursor-pointer text-left"
             >
               {{ chip.label }}
             </button>
@@ -676,7 +1216,7 @@ const formatMarkdown = (txt) => {
       </div>
 
       <!-- PRATINJAU FOTO TERPILIH (JIKA ADA FOTO YANG AKAN DIUNGGAH) -->
-      <div v-if="photoPreviewUrl" class="px-4 py-3 bg-white border-t border-[#8F8575]/20 flex items-center justify-between gap-3 shrink-0">
+      <div v-if="activeTab === 'chat' && photoPreviewUrl" class="px-4 py-3 bg-white border-t border-[#8F8575]/20 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-3 overflow-hidden">
           <img :src="photoPreviewUrl" alt="Thumbnail foto" class="w-12 h-12 object-cover rounded-xl border-2 border-[#1E7A6F]" />
           <div class="truncate text-xs sm:text-sm">
@@ -695,7 +1235,7 @@ const formatMarkdown = (txt) => {
       </div>
 
       <!-- FOOTER FORM INPUT PESAN -->
-      <footer class="p-3.5 sm:p-4 bg-white border-t border-[#8F8575]/20 shrink-0">
+      <footer v-if="activeTab === 'chat'" class="p-3.5 sm:p-4 bg-white border-t border-[#8F8575]/20 shrink-0">
         <form @submit.prevent="handleSend" class="flex items-center gap-2.5">
           
           <!-- Hidden Input Foto -->
@@ -733,7 +1273,7 @@ const formatMarkdown = (txt) => {
           <button
             type="submit"
             :disabled="(!inputText.trim() && !selectedPhoto) || isLoading"
-            class="p-3 sm:p-3.5 rounded-2xl bg-gradient-to-tr from-[#1E7A6F] to-[#7FD4C4] text-white shadow-xs hover:shadow-md transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 active:scale-95"
+            class="p-3 sm:p-3.5 rounded-2xl bg-[#1E7A6F] hover:bg-[#165B53] text-white shadow-xs transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed shrink-0 active:scale-95"
             title="Kirim Pesan"
           >
             <Send class="w-5 h-5 sm:w-6 sm:h-6" />

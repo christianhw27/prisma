@@ -696,7 +696,7 @@ let chapterIndexCache = null
 export async function getClientDataset() {
   if (datasetCache && datasetCache.length) return datasetCache
   try {
-    const res = await fetch('/chatbot-dataset.json?v=20261123')
+    const res = await fetch('/chatbot-dataset.json?v=20261213')
     if (res.ok) {
       datasetCache = await res.json()
     }
@@ -1023,7 +1023,7 @@ export async function searchDefiDataset(query, filterKelas = null, filterKategor
 }
 
 // ── 9. Integrasi Gemini Vision & AI Langsung dari Browser ──────────────────
-export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image/jpeg', kelas = '') {
+export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image/jpeg', kelas = '', extraSystemRules = '') {
   const apiKey = DEFAULT_GEMINI_KEY
   if (!apiKey) {
     console.warn('[Gemini Web] API Key belum disetel di VITE_GEMINI_API_KEY')
@@ -1033,8 +1033,9 @@ export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image
   try {
     const parts = []
 
-    // Tambahkan persona sistem
-    const systemPrompt = base64Photo ? DEFI_VISION_PROMPT : DEFI_SYSTEM_PROMPT
+    // Tambahkan persona sistem + aturan guardrail / scaffolding bila ada
+    const baseSystem = base64Photo ? DEFI_VISION_PROMPT : DEFI_SYSTEM_PROMPT
+    const systemPrompt = extraSystemRules ? `${baseSystem}\n\n${extraSystemRules}` : baseSystem
     const contextualPrompt = `Konteks siswa: ${kelas || 'Siswa SD umum'}.\nPertanyaan: ${prompt || 'Jawab pertanyaan ini ya Kak Defi!'}`
 
     parts.push({ text: `${systemPrompt}\n\nPertanyaan siswa: ${contextualPrompt}` })
