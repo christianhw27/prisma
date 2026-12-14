@@ -1,0 +1,1310 @@
+{
+  "1": {
+    "mudah": [
+      [
+        "Sebutkan anggota keluarga inti yang tinggal di rumah!",
+        "Ayah, ibu, dan anak.",
+        "ayah, ibu, anak",
+        "Orang terdekat yang tinggal satu rumah.",
+        "Termasuk kakak atau adik jika ada."
+      ],
+      [
+        "Di mana tempat kita membeli sayur dan buah segar?",
+        "Pasar tradisional atau supermarket.",
+        "pasar, toko, swalayan",
+        "Tempat bertemunya penjual dan pembeli.",
+        "Ada banyak pedagang di sana."
+      ],
+      [
+        "Apa nama hari libur di akhir pekan setelah hari Sabtu?",
+        "Hari Minggu.",
+        "minggu",
+        "Hari ketujuh dalam seminggu.",
+        "Biasa dipakai beristirahat bersama keluarga."
+      ],
+      [
+        "Siapa yang bertugas mengajar siswa di sekolah?",
+        "Guru.",
+        "guru",
+        "Membantu kita belajar membaca dan berhitung.",
+        "Ada di setiap ruang kelas."
+      ],
+      [
+        "Apa sebutan bagi saudara laki-laki atau perempuan yang lahir lebih dulu dari kita?",
+        "Kakak.",
+        "kakak",
+        "Anggota keluarga yang usianya lebih tua daripada kita.",
+        "Kita sebaiknya menghormati dan rukun dengannya."
+      ],
+      [
+        "Apa sebutan bagi orang yang tinggal di dekat rumah kita?",
+        "Tetangga.",
+        "tetangga",
+        "Orang yang rumahnya bersebelahan atau berada di satu RT dengan kita.",
+        "Kita sering bertemu saat keluar rumah."
+      ],
+      [
+        "Di mana tempat kita meminjam dan membaca banyak buku di sekolah?",
+        "Perpustakaan sekolah.",
+        "perpustakaan",
+        "Ruangan tenang di sekolah yang penuh rak buku bacaan.",
+        "Di sana ada petugas yang mencatat buku pinjaman."
+      ],
+      [
+        "Siapa yang bertugas menjaga keamanan di gerbang sekolah atau lingkungan perumahan?",
+        "Satpam atau petugas keamanan.",
+        "satpam, keamanan",
+        "Biasa memakai seragam khusus di pos penjagaan dekat pintu masuk.",
+        "Membantu mengatur ketertiban tamu dan siswa yang datang."
+      ],
+      [
+        "Sebutkan dua benda yang berguna untuk membersihkan dan merapikan rumah!",
+        "Sapu, kemoceng, pel, atau pengki.",
+        "sapu, kemoceng, pel, pengki",
+        "Alat-alat yang dipakai saat membantu orang tua bersih-bersih.",
+        "Ada yang dipakai untuk menyapu lantai dan ada yang untuk mengelap debu."
+      ],
+      [
+        "Apa yang sebaiknya kita ucapkan saat bertemu guru atau tetangga di jalan?",
+        "Salam atau sapaan ramah, misalnya selamat pagi.",
+        "salam, sapa, selamat pagi",
+        "Ucapan sopan sebagai tanda ramah dan hormat.",
+        "Bisa sambil tersenyum ketika berpapasan."
+      ]
+    ],
+    "sedang": [
+      [
+        "Sebutkan dua aturan sederhana yang harus dipatuhi di rumah!",
+        "Merapikan tempat tidur, membantu orang tua, dan tidur tepat waktu.",
+        "rapikan, bantu, tidur, tepat waktu",
+        "Membuat rumah bersih dan nyaman.",
+        "Dilakukan setiap hari dengan tertib."
+      ],
+      [
+        "Mengapa kita harus mengenal nama tetangga di sekitar rumah?",
+        "Agar hidup rukun dan bisa saling membantu bila membutuhkan pertolongan.",
+        "rukun, bantu, tolong, tetangga",
+        "Tetangga adalah orang yang tinggal paling dekat.",
+        "Bisa menyapa dengan ramah saat bertemu."
+      ],
+      [
+        "Apa manfaat bekerja sama membersihkan rumah bersama keluarga?",
+        "Rumah cepat bersih, pekerjaan ringan, dan keluarga semakin akrab.",
+        "cepat, bersih, ringan, akrab",
+        "Bandingkan dikerjakan sendiri vs bersama.",
+        "Semua anggota keluarga ikut berbagi tugas."
+      ],
+      [
+        "Sebutkan dua contoh sikap rukun dengan kakak atau adik di rumah!",
+        "Berbagi mainan, saling membantu, dan tidak berebut barang.",
+        "berbagi, bantu, tidak berebut",
+        "Sikap yang membuat suasana rumah damai tanpa pertengkaran.",
+        "Menunjukkan rasa sayang kepada saudara sendiri."
+      ],
+      [
+        "Mengapa setiap anggota keluarga sebaiknya memiliki pembagian tugas di rumah?",
+        "Agar pekerjaan rumah cepat selesai dan tidak hanya membebani satu orang saja.",
+        "cepat, selesai, ringan, adil",
+        "Bayangkan jika semua tugas hanya dikerjakan oleh ibu seorang diri.",
+        "Berbagi tugas melatih tanggung jawab sejak kecil."
+      ],
+      [
+        "Sebutkan dua contoh sikap tertib saat berada di ruang kelas!",
+        "Mendengarkan guru saat menjelaskan, duduk rapi, dan tidak berisik.",
+        "dengar, rapi, tidak berisik",
+        "Sikap yang membantu semua teman bisa belajar dengan tenang.",
+        "Dilakukan selama pelajaran berlangsung."
+      ],
+      [
+        "Apa akibatnya jika kita membuang sampah sembarangan di halaman rumah?",
+        "Rumah menjadi kotor, berbau tidak sedap, dan mengundang lalat atau penyakit.",
+        "kotor, bau, penyakit, lalat",
+        "Lingkungan tidak nyaman lagi untuk bermain.",
+        "Sampah seharusnya selalu dibuang ke tempat sampah."
+      ],
+      [
+        "Berikan dua contoh kegiatan menyenangkan bersama keluarga di hari libur!",
+        "Membersihkan rumah bersama, piknik ke taman, atau makan bersama.",
+        "bersih, taman, makan, bersama",
+        "Kegiatan yang dilakukan seluruh anggota keluarga saat tidak bekerja atau sekolah.",
+        "Membuat hubungan keluarga semakin hangat."
+      ],
+      [
+        "Mengapa kita harus meminta izin kepada orang tua sebelum pergi bermain ke rumah teman?",
+        "Agar orang tua mengetahui keberadaan kita dan tidak merasa khawatir.",
+        "tahu, keberadaan, tidak khawatir",
+        "Bentuk tanggung jawab dan sopan santun anak kepada ayah dan ibu.",
+        "Orang tua juga mudah mencari kita jika sudah waktunya pulang."
+      ],
+      [
+        "Sebutkan dua contoh cara berhemat air saat berada di rumah!",
+        "Mematikan keran setelah selesai dipakai dan tidak membuang-buang air saat mandi.",
+        "matikan keran, tidak boros, mandi",
+        "Air bersih sangat berharga dan tidak boleh terbuang percuma.",
+        "Lakukan setiap kali selesai mencuci tangan atau menggosok gigi."
+      ]
+    ],
+    "sulit": [
+      [
+        "Mengapa setiap anak memiliki hobi atau kesukaan yang berbeda?",
+        "Karena setiap orang itu unik dan punya minat serta bakat yang berbeda-beda.",
+        "unik, minat, bakat, berbeda",
+        "Ada yang suka menggambar, ada yang suka olahraga.",
+        "Kita harus saling menghargai perbedaan itu."
+      ],
+      [
+        "Bagaimana cara menunjukkan sikap sopan saat berbicara dengan orang yang lebih tua?",
+        "Menggunakan bahasa yang halus, tidak berteriak, dan mendengarkan saat mereka berbicara.",
+        "halus, sopan, dengar, hormat",
+        "Menjaga nada suara agar ramah.",
+        "Mengucapkan permisi atau terima kasih."
+      ],
+      [
+        "Apa perbedaan rumah di kota dan rumah di desa secara umum?",
+        "Di desa biasanya lebih banyak sawah/halaman luas dan udara segar; di kota bangunan lebih rapat dan ramai.",
+        "desa, sawah, segar, kota, ramai",
+        "Bandingkan suasana lingkungan sekitarnya.",
+        "Keduanya tetap memiliki masyarakat yang bekerja."
+      ],
+      [
+        "Mengapa kita perlu tetap berteman baik dengan teman yang memiliki hobi berbeda?",
+        "Karena perbedaan hobi membuat kita bisa saling belajar hal baru dan tetap hidup rukun.",
+        "belajar, baru, rukun, hargai",
+        "Teman yang suka menggambar dan teman yang suka bola tetap bisa bersahabat.",
+        "Persahabatan tidak harus selalu menyukai hal yang sama."
+      ],
+      [
+        "Bagaimana sikapmu yang tepat jika tidak sengaja menjatuhkan mainan milik adik?",
+        "Segera meminta maaf, mengambilkannya, dan membantu merapikannya kembali.",
+        "maaf, ambil, rapikan",
+        "Tunjukkan rasa tanggung jawab walaupun dilakukan tanpa sengaja.",
+        "Jangan langsung lari atau menyalahkan orang lain."
+      ],
+      [
+        "Jelaskan perbedaan suasana lingkungan rumah di dekat pasar dengan di dekat sawah!",
+        "Dekat pasar suasananya ramai oleh penjual dan pembeli; dekat sawah lebih tenang, luas, dan berudara sejuk.",
+        "ramai, pasar, tenang, sejuk, sawah",
+        "Bandingkan suara, kepadatan bangunan, dan kesegaran udaranya.",
+        "Lingkungan memengaruhi suasana tempat tinggal."
+      ],
+      [
+        "Mengapa aturan di rumah dan di sekolah dibuat untuk ditaati oleh semua orang?",
+        "Supaya kehidupan bersama berjalan tertib, aman, dan semua orang merasa nyaman.",
+        "tertib, aman, nyaman",
+        "Bayangkan apa yang terjadi jika tidak ada aturan jam masuk kelas atau tempat membuang sampah.",
+        "Aturan menjaga hak setiap orang."
+      ],
+      [
+        "Apa yang terjadi jika warga di satu lingkungan tidak pernah saling menyapa?",
+        "Hubungan antarwarga menjadi kaku dan akan sulit mendapat bantuan saat mengalami kesusahan.",
+        "kaku, sulit, bantuan, rukun",
+        "Kita membutuhkan orang lain dalam kehidupan bermasyarakat.",
+        "Sapaan sederhana menumbuhkan keakraban."
+      ],
+      [
+        "Bandingkan cara menjaga kebersihan di rumah dan di ruang kelas!",
+        "Di rumah membersihkan kamar dan ruang tamu bersama keluarga; di kelas melakukan piket menyapu dan menghapus papan tulis bersama teman.",
+        "keluarga, kamar, piket, teman",
+        "Perhatikan siapa yang bekerja sama dan bagian mana yang dibersihkan.",
+        "Keduanya sama-sama membutuhkan kerja sama."
+      ],
+      [
+        "Mengapa kita harus mengucapkan terima kasih setelah dibantu oleh petugas sekolah atau orang tua?",
+        "Sebagai tanda menghargai kebaikan dan kerja keras orang lain.",
+        "hargai, kebaikan, kerja keras",
+        "Ucapan sederhana yang membuat orang yang membantu merasa senang.",
+        "Menunjukkan sikap anak yang berbudi pekerti baik."
+      ]
+    ]
+  },
+  "2": {
+    "mudah": [
+      [
+        "Sebutkan dua jenis pekerjaan yang sering ditemui di sekolah!",
+        "Guru, kepala sekolah, petugas perpustakaan, atau penjaga sekolah.",
+        "guru, kepala, penjaga, perpustakaan",
+        "Orang-orang yang membantu kelancaran belajar.",
+        "Ada yang mengajar, ada yang menjaga kebersihan."
+      ],
+      [
+        "Apa yang dimaksud dengan peta atau denah sederhana?",
+        "Gambar yang menunjukkan letak suatu tempat atau arah jalan.",
+        "gambar, letak, tempat, arah",
+        "Membantu kita menemukan lokasi bangunan.",
+        "Biasanya mencantumkan arah utara."
+      ],
+      [
+        "Sebutkan empat arah mata angin utama!",
+        "Utara, selatan, timur, dan barat.",
+        "utara, selatan, timur, barat",
+        "Matahari terbit dari arah timur.",
+        "Matahari terbenam di arah barat."
+      ],
+      [
+        "Di mana tempat kita menabung uang dengan aman?",
+        "Bank atau koperasi sekolah.",
+        "bank, koperasi, celengan",
+        "Tempat menyimpan uang agar tidak hilang.",
+        "Menabung melatih hidup hemat."
+      ],
+      [
+        "Sebutkan dua jenis pekerjaan di bidang kesehatan yang membantu orang sakit!",
+        "Dokter, perawat, atau apoteker.",
+        "dokter, perawat, apoteker",
+        "Mereka biasanya bekerja di rumah sakit, puskesmas, atau klinik.",
+        "Ada yang memeriksa pasien dan ada yang merawat serta menyiapkan obat."
+      ],
+      [
+        "Dari arah mana matahari terbit setiap pagi?",
+        "Arah timur.",
+        "timur",
+        "Salah satu dari empat arah mata angin utama.",
+        "Kebalikan dari arah terbenamnya matahari pada sore hari."
+      ],
+      [
+        "Sebutkan dua jenis pekerjaan yang menghasilkan makanan untuk masyarakat!",
+        "Petani, nelayan, peternak, atau pembuat roti.",
+        "petani, nelayan, peternak, roti",
+        "Pekerjaan yang mengolah sawah, laut, atau hewan ternak.",
+        "Tanpa mereka, bahan makanan sehari-hari sulit tersedia."
+      ],
+      [
+        "Apa alat yang digunakan untuk menunjukkan arah mata angin agar tidak tersesat?",
+        "Kompas.",
+        "kompas",
+        "Alat kecil berbentuk bulat dengan jarum penunjuk arah utara.",
+        "Sering dibawa oleh pendaki gunung atau pelaut."
+      ],
+      [
+        "Sebutkan dua contoh barang yang merupakan kebutuhan pokok manusia!",
+        "Makanan, minuman, pakaian, atau rumah.",
+        "makanan, minuman, pakaian, rumah",
+        "Hal-hal utama yang wajib ada agar manusia dapat bertahan hidup dengan layak.",
+        "Tanpa makanan dan pakaian, manusia akan kesulitan hidup."
+      ],
+      [
+        "Apa nama tempat umum untuk mengirim surat dan paket?",
+        "Kantor pos.",
+        "kantor pos",
+        "Gedung layanan pengiriman surat yang identik dengan warna oranye.",
+        "Petugasnya biasa mengantarkan kiriman ke rumah-rumah warga."
+      ]
+    ],
+    "sedang": [
+      [
+        "Sebutkan dua contoh kerja bakti yang dilakukan di lingkungan rumah!",
+        "Membersihkan selokan, menyapu jalan, atau menanam pohon bersama.",
+        "selokan, jalan, pohon, bersih",
+        "Kegiatan bersama warga sekitar.",
+        "Membuat lingkungan sehat dan nyaman."
+      ],
+      [
+        "Apa perbedaan kebutuhan dan keinginan dalam kehidupan sehari-hari?",
+        "Kebutuhan wajib dipenuhi untuk hidup (makan/baju); keinginan boleh ditunda (mainan mahal).",
+        "wajib, hidup, tunda, mainan",
+        "Contoh kebutuhan: nasi dan air minum.",
+        "Keinginan sebaiknya dibeli jika uang cukup."
+      ],
+      [
+        "Bagaimana cara menggunakan uang saku secara bijak?",
+        "Mengutamakan membeli kebutuhan sekolah/makan sehat dan menyisihkan sebagian untuk ditabung.",
+        "nabung, hemat, butuh, sehat",
+        "Jangan langsung menghabiskan semuanya untuk jajan.",
+        "Menabung berguna untuk keperluan mendatang."
+      ],
+      [
+        "Berikan dua contoh cara memelihara fasilitas umum seperti taman bermain!",
+        "Tidak mencoret-coret bangku taman, tidak merusak tanaman, dan membuang sampah pada tempatnya.",
+        "tidak mencoret, tanaman, sampah",
+        "Fasilitas umum dipakai bersama oleh banyak warga.",
+        "Menjaganya membuat taman tetap indah dan aman dipakai anak-anak."
+      ],
+      [
+        "Mengapa kita harus mengutamakan membeli buku pelajaran daripada mainan baru saat uang terbatas?",
+        "Karena buku pelajaran adalah kebutuhan penting untuk belajar, sedangkan mainan hanyalah keinginan.",
+        "kebutuhan, belajar, keinginan",
+        "Bedakan mana yang mendesak untuk sekolah dan mana yang sekadar hiburan.",
+        "Kebutuhan harus selalu didahulukan."
+      ],
+      [
+        "Sebutkan dua contoh sikap saling menolong saat ada tetangga yang terkena musibah!",
+        "Membantu membersihkan rumah, memberi bantuan makanan, atau ikut mendoakan.",
+        "bantu, makanan, doa",
+        "Bentuk kepedulian sosial di lingkungan tempat tinggal.",
+        "Meringankan beban orang yang sedang kesusahan."
+      ],
+      [
+        "Bagaimana cara menentukan arah barat jika kamu berdiri menghadap ke arah matahari terbit?",
+        "Arah barat berada tepat di belakang punggungmu.",
+        "belakang, punggung",
+        "Matahari terbit dari arah timur, dan barat adalah kebalikannya.",
+        "Rentangkan tanganmu jika perlu menentukan utara dan selatan."
+      ],
+      [
+        "Sebutkan dua keuntungan membiasakan diri menabung sejak kecil!",
+        "Melatih hidup hemat dan memiliki simpanan uang untuk keperluan mendesak atau masa depan.",
+        "hemat, simpanan, masa depan",
+        "Uang saku yang disisihkan sedikit demi sedikit akan terkumpul banyak.",
+        "Tidak perlu panik saat tiba-tiba butuh membeli perlengkapan sekolah."
+      ],
+      [
+        "Sebutkan dua peran penting petugas kebersihan bagi kenyamanan kota!",
+        "Menyapu jalanan dan mengangkut sampah agar lingkungan tetap bersih dan sehat.",
+        "menyapu, angkut sampah, bersih, sehat",
+        "Mereka bekerja sejak pagi hari sebelum jalanan ramai.",
+        "Berkat mereka, saluran air tidak mudah tersumbat sampah."
+      ],
+      [
+        "Berikan dua contoh aturan sopan saat menggunakan kendaraan umum seperti bus!",
+        "Mengantre saat naik, duduk tertib, dan memberikan kursi kepada lansia atau ibu hamil.",
+        "antre, tertib, kursi, lansia",
+        "Menjaga kenyamanan bersama seluruh penumpang di dalam kendaraan.",
+        "Jangan berdesakan atau membuang sampah di dalam bus."
+      ]
+    ],
+    "sulit": [
+      [
+        "Mengapa masyarakat di daerah pantai banyak yang bekerja sebagai nelayan?",
+        "Karena mereka tinggal dekat laut yang kaya akan ikan sebagai sumber penghasilan.",
+        "laut, ikan, pantai, penghasilan",
+        "Pekerjaan dipengaruhi oleh lingkungan alam.",
+        "Berbeda dengan daerah pegunungan yang bertani."
+      ],
+      [
+        "Apa manfaat memiliki denah sekolah bagi siswa baru?",
+        "Membantu siswa baru menemukan ruang kelas, perpustakaan, kantin, dan toilet dengan mudah.",
+        "temu, ruang, mudah, baru",
+        "Denah menunjukkan posisi tiap ruangan.",
+        "Siswa tidak mudah tersesat."
+      ],
+      [
+        "Bagaimana cara menghargai teman yang berbeda asal daerah atau suku?",
+        "Tidak mengejek bahasanya, mau bermain bersama, dan menghormati adatnya.",
+        "tidak mengejek, main, hormat, adat",
+        "Indonesia punya banyak suku bangsa.",
+        "Keberagaman memperkaya persahabatan."
+      ],
+      [
+        "Mengapa jenis pekerjaan masyarakat di desa dan di kota sering kali berbeda?",
+        "Karena dipengaruhi kondisi lingkungan dan kebutuhan; desa memiliki lahan luas untuk bertani, sedangkan kota banyak perkantoran, toko, dan pabrik.",
+        "lingkungan, lahan, tani, kota, pabrik",
+        "Bandingkan bentang alam pedesaan yang hijau dengan pusat bisnis perkotaan.",
+        "Pekerjaan manusia menyesuaikan sumber daya di sekitarnya."
+      ],
+      [
+        "Bagaimana cara membedakan barang yang termasuk kebutuhan mendesak dan keinginan semata sebelum membeli?",
+        "Tanyakan apakah barang itu benar-benar diperlukan untuk hidup, belajar, atau kesehatan; jika hanya untuk kesenangan sesaat, berarti itu keinginan.",
+        "perlu, hidup, belajar, kesenangan",
+        "Lakukan pertimbangan sebelum mengeluarkan uang jajan.",
+        "Jangan mudah tergoda membeli hanya karena melihat iklan."
+      ],
+      [
+        "Apa yang terjadi jika tidak ada warga yang mau ikut kerja bakti membersihkan selokan sebelum musim hujan?",
+        "Selokan akan tersumbat sampah sehingga air hujan meluap dan bisa menyebabkan banjir.",
+        "tersumbat, meluap, banjir",
+        "Aliran air membutuhkan saluran yang bersih dan lancar.",
+        "Kebersihan lingkungan adalah tanggung jawab seluruh warga."
+      ],
+      [
+        "Jelaskan mengapa berbagai profesi seperti petani, guru, dan sopir sama-sama berjasa bagi masyarakat!",
+        "Karena setiap pekerjaan saling melengkapi memenuhi kebutuhan pangan, pendidikan, dan transportasi masyarakat.",
+        "melengkapi, pangan, pendidikan, transportasi",
+        "Coba bayangkan jika salah satu profesi itu tidak ada di kota kita.",
+        "Semua pekerjaan halal layak dihormati."
+      ],
+      [
+        "Bagaimana cara menggunakan denah lingkungan untuk menjelaskan rute dari rumah ke pasar?",
+        "Sebutkan arah mata angin yang harus ditempuh, nama jalan utama, dan patokan bangunan terkenal di sepanjang rute.",
+        "mata angin, jalan, patokan, bangunan",
+        "Berikan petunjuk yang jelas agar pembaca denah tidak salah belok.",
+        "Gunakan tanda panah atau arah kiri-kanan sesuai gambar denah."
+      ],
+      [
+        "Mengapa sikap boros dalam menggunakan uang saku dapat merugikan diri sendiri di kemudian hari?",
+        "Karena uang cepat habis untuk hal yang kurang penting sehingga tidak memiliki cadangan saat ada kebutuhan mendadak.",
+        "habis, tidak ada cadangan, mendadak",
+        "Kebiasaan jajan berlebihan membuat tabungan tidak bertambah.",
+        "Belajar mengatur uang membantu masa depan lebih siap."
+      ],
+      [
+        "Bandingkan cara berkomunikasi jarak jauh masyarakat zaman dahulu yang memakai surat pos dengan zaman sekarang!",
+        "Zaman dahulu surat kertas membutuhkan waktu berhari-hari untuk sampai, sedangkan sekarang pesan lewat ponsel terkirim dalam hitungan detik.",
+        "surat, hari, ponsel, detik",
+        "Bandingkan kecepatan dan alat yang digunakan antar dua masa.",
+        "Kemajuan teknologi memudahkan orang saling memberi kabar."
+      ]
+    ]
+  },
+  "3": {
+    "mudah": [
+      [
+        "Apa yang dimaksud dengan kerja sama dalam masyarakat?",
+        "Kegiatan yang dilakukan bersama-sama untuk mencapai tujuan bersama.",
+        "bersama, tujuan, gotong royong",
+        "Contohnya membersihkan lingkungan desa.",
+        "Pekerjaan terasa lebih ringan."
+      ],
+      [
+        "Sebutkan dua contoh kenampakan alam di Indonesia!",
+        "Gunung, sungai, danau, laut, atau pantai.",
+        "gunung, sungai, danau, laut, pantai",
+        "Terbentuk secara alami oleh alam.",
+        "Berbeda dengan jembatan atau bendungan."
+      ],
+      [
+        "Sebutkan dua contoh kenampakan buatan manusia!",
+        "Jembatan, waduk, pelabuhan, bandara, atau jalan raya.",
+        "jembatan, waduk, pelabuhan, jalan",
+        "Dibuat oleh manusia untuk memudahkan hidup.",
+        "Banyak ditemui di kota maupun desa."
+      ],
+      [
+        "Apa sebutan bagi penduduk asli suatu daerah yang memiliki adat dan bahasa khas?",
+        "Suku bangsa.",
+        "suku, bangsa",
+        "Contohnya suku Jawa, Sunda, Batak, dan Papua.",
+        "Indonesia memiliki ratusan suku bangsa."
+      ],
+      [
+        "Sebutkan dua contoh suku bangsa yang berasal dari Pulau Jawa!",
+        "Suku Jawa, Suku Sunda, atau Suku Betawi.",
+        "jawa, sunda, betawi",
+        "Suku yang tinggal di Jawa Tengah, Jawa Timur, Jawa Barat, dan Jakarta.",
+        "Masing-masing memiliki bahasa daerah dan kesenian khas."
+      ],
+      [
+        "Apa nama alat musik tradisional dari Jawa Barat yang terbuat dari bambu dan dimainkan dengan cara digoyangkan?",
+        "Angklung.",
+        "angklung",
+        "Alat musik ini menghasilkan bunyi merdu jika dimainkan bersama-sama.",
+        "Sudah diakui dunia sebagai warisan budaya Indonesia."
+      ],
+      [
+        "Sebutkan dua contoh hasil laut yang dimanfaatkan masyarakat Indonesia!",
+        "Ikan, udang, rumput laut, atau garam.",
+        "ikan, udang, rumput laut, garam",
+        "Sumber daya yang diperoleh nelayan dan petani pesisir dari perairan laut.",
+        "Sangat bermanfaat untuk bahan makanan dan industri."
+      ],
+      [
+        "Apa sebutan bagi kegiatan menukar barang dengan barang secara langsung sebelum adanya uang?",
+        "Barter.",
+        "barter",
+        "Cara bertransaksi masyarakat zaman dahulu ketika alat tukar resmi belum dibuat.",
+        "Contohnya menukar sekarung beras dengan beberapa ekor ikan."
+      ],
+      [
+        "Sebutkan dua contoh tarian tradisional yang berasal dari Indonesia!",
+        "Tari Saman, Tari Pendet, Tari Piring, atau Tari Jaipong.",
+        "saman, pendet, piring, jaipong",
+        "Tarian daerah dari Aceh, Bali, Sumatra Barat, atau Jawa Barat.",
+        "Sering dipentaskan pada acara budaya dan hari besar nasional."
+      ],
+      [
+        "Apa nama gunung berapi aktif yang terkenal di perbatasan Jawa Tengah dan Yogyakarta?",
+        "Gunung Merapi.",
+        "merapi",
+        "Salah satu gunung berapi paling terkenal di Pulau Jawa.",
+        "Namanya berkaitan dengan kata \"api\"."
+      ]
+    ],
+    "sedang": [
+      [
+        "Mengapa Indonesia dikenal sebagai negara kepulauan?",
+        "Karena wilayah Indonesia terdiri dari ribuan pulau besar dan kecil yang dipisahkan laut.",
+        "ribuan, pulau, laut",
+        "Contoh pulau besar: Sumatra, Jawa, Kalimantan.",
+        "Dikenal juga sebagai negara maritim."
+      ],
+      [
+        "Sebutkan dua tradisi atau budaya khas yang kamu ketahui di Indonesia!",
+        "Batik, wayang, gamelan, upacara adat, atau tarian daerah.",
+        "batik, wayang, gamelan, adat, tari",
+        "Warisan budaya yang harus dilestarikan.",
+        "Setiap daerah punya ciri khas masing-masing."
+      ],
+      [
+        "Apa peran pasar dalam kehidupan ekonomi masyarakat?",
+        "Tempat jual beli untuk memenuhi kebutuhan barang dan jasa masyarakat.",
+        "jual, beli, barang, jasa, butuh",
+        "Ada penjual yang menawarkan dan pembeli yang membayar.",
+        "Menghubungkan produsen dan konsumen."
+      ],
+      [
+        "Sebutkan dua manfaat waduk atau bendungan sebagai kenampakan buatan bagi petani!",
+        "Menyimpan cadangan air untuk pengairan sawah saat kemarau dan membantu mencegah banjir.",
+        "pengairan, sawah, kemarau, banjir",
+        "Waduk menampung aliran air sungai dalam jumlah besar.",
+        "Sangat berguna bagi pertanian di sekitar daerah aliran sungai."
+      ],
+      [
+        "Berikan satu contoh kegiatan ekonomi di bidang jasa yang ada di lingkungan sekitarmu!",
+        "Dokter mengobati pasien, tukang cukur memotong rambut, atau guru mengajar siswa.",
+        "dokter, cukur, guru, jasa",
+        "Kegiatan jasa tidak menghasilkan barang fisik, melainkan memberikan pelayanan.",
+        "Penerimanya merasakan manfaat keahlian secara langsung."
+      ],
+      [
+        "Mengapa bahasa Indonesia disebut sebagai bahasa persatuan?",
+        "Karena digunakan sebagai alat komunikasi bersama antarsuku bangsa yang memiliki bahasa daerah berbeda-beda.",
+        "komunikasi, antarsuku, berbeda",
+        "Tanpa bahasa bersama, penduduk dari daerah berbeda akan kesulitan saling memahami.",
+        "Disepakati oleh para pemuda sejak tahun 1928."
+      ],
+      [
+        "Sebutkan dua contoh pakaian adat beserta daerah asalnya di Indonesia!",
+        "Kebaya dari Jawa, Ulos dari Sumatra Utara, atau Baju Bodo dari Sulawesi Selatan.",
+        "kebaya, ulos, baju bodo",
+        "Pakaian tradisional yang biasa dipakai pada upacara adat atau perayaan budaya.",
+        "Pastikan pasangan nama pakaian dan daerahnya tepat."
+      ],
+      [
+        "Apa perbedaan antara sungai dan danau sebagai kenampakan alam perairan?",
+        "Sungai adalah aliran air memanjang yang terus mengalir menuju laut; danau adalah cekungan daratan luas yang menampung air tenang.",
+        "mengalir, memanjang, cekungan, tenang",
+        "Bandingkan gerakan air dan bentuk wadah alaminya.",
+        "Keduanya merupakan sumber air tawar di daratan."
+      ],
+      [
+        "Sebutkan dua contoh kegiatan gotong royong yang masih sering dilakukan masyarakat desa!",
+        "Membangun rumah warga bersama, membersihkan saluran irigasi, atau menyiapkan acara adat.",
+        "bangun rumah, irigasi, acara adat",
+        "Tradisi bekerja bersama secara sukarela demi kepentingan bersama.",
+        "Membuat pekerjaan berat terasa jauh lebih ringan."
+      ],
+      [
+        "Berikan tiga contoh barang konsumsi yang dihasilkan dari kegiatan pertanian!",
+        "Beras, jagung, dan sayuran.",
+        "beras, jagung, sayuran, buah",
+        "Hasil panen petani yang langsung diolah dan dimakan masyarakat.",
+        "Menjadi sumber pangan utama setiap hari."
+      ]
+    ],
+    "sulit": [
+      [
+        "Bagaimana hubungan antara kondisi alam pegunungan dengan mata pencaharian penduduknya?",
+        "Tanah subur dan udara sejuk membuat banyak penduduk bertani sayur, teh, atau berkebun buah.",
+        "subur, sejuk, tani, sayur, teh",
+        "Iklim pegunungan berbeda dari pantai.",
+        "Jenis tanaman menyesuaikan suhu udara."
+      ],
+      [
+        "Mengapa kita harus melestarikan tradisi lokal di tengah kemajuan zaman?",
+        "Agar identitas bangsa tidak hilang dan generasi berikutnya tetap mengenal akar budayanya.",
+        "identitas, hilang, akar, budaya",
+        "Tradisi mengajarkan nilai sopan santun dan gotong royong.",
+        "Modernisasi tidak harus menghapus tradisi."
+      ],
+      [
+        "Jelaskan perbedaan kegiatan produksi, distribusi, dan konsumsi secara sederhana!",
+        "Produksi membuat barang, distribusi menyalurkan barang, konsumsi memakai/menghabiskan barang.",
+        "buat, salur, pakai",
+        "Contoh: petani menanam padi (produksi), pedagang menjual beras (distribusi), kita makan nasi (konsumsi).",
+        "Ketiganya saling terhubung."
+      ],
+      [
+        "Jelaskan mengapa pelabuhan dan bandara sangat penting bagi negara kepulauan seperti Indonesia!",
+        "Karena menghubungkan antarpulau yang dipisahkan lautan sehingga memperlancar perjalanan penduduk dan pengiriman barang.",
+        "menghubungkan, antarpulau, perjalanan, barang",
+        "Ingat kembali bahwa wilayah Indonesia terdiri atas ribuan pulau.",
+        "Kapal laut dan pesawat udara memerlukan tempat bersandar dan mendarat."
+      ],
+      [
+        "Analisislah apa yang terjadi pada kegiatan ekonomi jika jalur distribusi barang dari desa ke kota terputus!",
+        "Hasil panen di desa sulit terjual sehingga pendapatan petani turun, sementara penduduk kota kekurangan bahan makanan dan harga barang naik.",
+        "panen, sulit, kurang, harga naik",
+        "Pikirkan hubungan antara penghasil pangan di desa dan pembeli di kota.",
+        "Distribusi adalah jembatan antara produsen dan konsumen."
+      ],
+      [
+        "Bagaimana cara menjaga kelestarian kenampakan alam pantai agar tetap bersih dan menarik bagi wisatawan?",
+        "Tidak membuang sampah plastik di pantai, tidak merusak terumbu karang, dan ikut menanam pohon bakau.",
+        "sampah, terumbu karang, bakau",
+        "Keindahan pantai mudah rusak jika pengunjung tidak peduli kebersihan.",
+        "Pohon pesisir juga melindungi pantai dari abrasi ombak."
+      ],
+      [
+        "Mengapa rumah adat di berbagai daerah Indonesia memiliki bentuk atap dan bahan bangunan yang berbeda-beda?",
+        "Karena menyesuaikan kondisi iklim, ketersediaan bahan alam setempat, serta nilai budaya suku masing-masing.",
+        "iklim, bahan, budaya, daerah",
+        "Contohnya rumah panggung untuk menghindari banjir atau binatang buas.",
+        "Arsitektur tradisional selalu selaras dengan alam sekitarnya."
+      ],
+      [
+        "Bandingkan peran produsen dan distributor dalam perjalanan sepotong baju hingga sampai ke tangan pembeli!",
+        "Produsen menjahit kain menjadi baju jadi, sedangkan distributor menyalurkan baju tersebut dari pabrik ke toko-toko untuk dijual.",
+        "menjahit, membuat, menyalurkan, toko",
+        "Satu pihak menciptakan barang, pihak lainnya mengantarkan barang agar sampai ke pasar.",
+        "Keduanya bekerja sebelum konsumen membeli barang."
+      ],
+      [
+        "Mengapa mengubah kenampakan alam secara berlebihan, seperti menebang habis hutan di lereng gunung, berbahaya bagi warga?",
+        "Karena hilangnya akar pohon membuat tanah tidak mampu menyerap air hujan sehingga memicu banjir bandang dan tanah longsor.",
+        "serap, air, banjir, longsor",
+        "Akar tumbuhan berfungsi menahan tanah dan menyimpan cadangan air.",
+        "Kerusakan alam di hulu berdampak pada pemukiman di bawahnya."
+      ],
+      [
+        "Bagaimana cara generasi muda mengenalkan budaya daerah Indonesia agar tetap diminati di masa kini?",
+        "Mempelajari tarian atau musik daerah, bangga memakainya saat acara sekolah, dan membagikannya lewat karya kreatif.",
+        "pelajari, bangga, acara, kreatif",
+        "Generasi muda berperan sebagai penerus warisan budaya.",
+        "Budaya lokal bisa tampil menarik jika terus dipraktikkan."
+      ]
+    ]
+  },
+  "4": {
+    "mudah": [
+      [
+        "Apa yang dimaksud dengan sumber daya alam yang dapat diperbarui?",
+        "Sumber daya alam yang dapat pulih atau tersedia kembali, seperti air, tumbuhan, dan hewan.",
+        "pulih, kembali, air, tumbuhan, hewan",
+        "Tidak cepat habis jika dijaga dengan baik.",
+        "Contohnya hutan dan ikan."
+      ],
+      [
+        "Sebutkan dua contoh sumber daya alam yang tidak dapat diperbarui!",
+        "Minyak bumi, batu bara, gas alam, atau emas.",
+        "minyak, batu bara, gas, emas",
+        "Butuh waktu jutaan tahun untuk terbentuk.",
+        "Harus digunakan secara hemat."
+      ],
+      [
+        "Siapa pahlawan wanita Indonesia yang memperjuangkan pendidikan perempuan?",
+        "R.A. Kartini.",
+        "kartini, raden ajeng",
+        "Lahir di Jepara tanggal 21 April.",
+        "Buku suratnya berjudul Habis Gelap Terbitlah Terang."
+      ],
+      [
+        "Sebutkan ibu kota negara Indonesia dan satu pulau terbesar di Indonesia!",
+        "Jakarta (ibu kota); pulau terbesar antara lain Kalimantan atau Papua.",
+        "jakarta, kalimantan, papua, sumatra",
+        "Pusat pemerintahan berada di ibu kota.",
+        "Pulau besar ada di barat, tengah, dan timur."
+      ],
+      [
+        "Siapa raja terkenal dari Kerajaan Majapahit yang didampingi oleh Mahapatih Gajah Mada?",
+        "Raja Hayam Wuruk.",
+        "hayam wuruk",
+        "Di bawah kepemimpinannya, Kerajaan Majapahit mencapai puncak kejayaan.",
+        "Namanya sering dipasangkan dengan sang mahapatih pengucap Sumpah Palapa."
+      ],
+      [
+        "Apa nama candi Buddha terbesar di Indonesia yang terletak di Magelang, Jawa Tengah?",
+        "Candi Borobudur.",
+        "borobudur",
+        "Bangunan bersejarah yang memiliki banyak stupa dan relief.",
+        "Menjadi salah satu tujuan wisata sejarah terkenal di dunia."
+      ],
+      [
+        "Sebutkan dua contoh kerajaan bercorak Islam yang pernah berdiri di Indonesia!",
+        "Kerajaan Samudera Pasai, Demak, Mataram Islam, atau Gowa-Tallo.",
+        "samudera pasai, demak, mataram, gowa",
+        "Salah satunya terletak di Aceh sebagai kerajaan Islam pertama, lainnya di Jawa dan Sulawesi.",
+        "Berkembang pesat seiring jalur perdagangan laut."
+      ],
+      [
+        "Apa nama selat yang memisahkan Pulau Jawa dan Pulau Sumatra?",
+        "Selat Sunda.",
+        "selat sunda",
+        "Perairan sempit tempat penyeberangan kapal feri antara Pelabuhan Merak dan Bakauheni.",
+        "Namanya sama dengan nama salah satu suku besar di Jawa Barat."
+      ],
+      [
+        "Sebutkan dua contoh hasil tambang mineral logam atau energi yang banyak dimanfaatkan di Indonesia!",
+        "Batu bara, timah, nikel, tembaga, atau bauksit.",
+        "batu bara, timah, nikel, tembaga, bauksit",
+        "Diambil dari dalam perut bumi untuk bahan bakar maupun bahan pembuat mesin serta kabel.",
+        "Termasuk sumber daya alam yang tidak dapat diperbarui."
+      ],
+      [
+        "Siapa pahlawan nasional dari Maluku yang memimpin perlawanan bersenjata melawan Belanda?",
+        "Kapitan Pattimura (Thomas Matulessy).",
+        "pattimura, thomas matulessy",
+        "Beliau memimpin rakyat Maluku merebut Benteng Duurstede.",
+        "Wajahnya pernah diabadikan pada uang kertas seribu rupiah."
+      ]
+    ],
+    "sedang": [
+      [
+        "Sebutkan dua contoh kerajaan Hindu-Buddha terkenal dalam sejarah Indonesia!",
+        "Kerajaan Kutai, Tarumanegara, Sriwijaya, atau Majapahit.",
+        "kutai, sriwijaya, majapahit, tarumanegara",
+        "Majapahit berpusat di Jawa Timur.",
+        "Sriwijaya terkenal sebagai kerajaan maritim."
+      ],
+      [
+        "Apa yang dimaksud dengan keragaman ekonomi di masyarakat?",
+        "Berbagai jenis pekerjaan atau usaha yang dilakukan masyarakat untuk memenuhi kebutuhan hidup.",
+        "pekerjaan, usaha, butuh, ragam",
+        "Ada petani, guru, pedagang, dokter, dan pengrajin.",
+        "Dipengaruhi kondisi alam dan keterampilan."
+      ],
+      [
+        "Mengapa kita harus menggunakan bahan bakar minyak secara hemat?",
+        "Karena termasuk sumber daya alam yang tidak dapat diperbarui dan bisa habis.",
+        "habis, terbatas, hemat, tidak diperbarui",
+        "Terbentuk dari proses alam jutaan tahun.",
+        "Bisa dibantu dengan naik sepeda atau transportasi umum."
+      ],
+      [
+        "Sebutkan dua contoh pekerjaan masyarakat yang tinggal di daerah dataran rendah!",
+        "Petani padi, pedagang, pekerja kantor, atau pegawai pabrik.",
+        "petani, pedagang, kantor, pabrik",
+        "Dataran rendah memiliki tanah yang relatif rata dan mudah diakses jalan raya.",
+        "Mendukung pertumbuhan pertanian sawah maupun pusat perdagangan."
+      ],
+      [
+        "Apa peran penting Sungai Musi dan Selat Malaka bagi kejayaan Kerajaan Sriwijaya?",
+        "Menjadi jalur pelayaran dan perdagangan internasional yang ramai sehingga Sriwijaya berkembang menjadi kerajaan maritim yang makmur.",
+        "pelayaran, perdagangan, maritim",
+        "Banyak kapal dagang dari India dan Tiongkok melintasinya.",
+        "Letak di tepi perairan strategis memudahkan pengawasan perdagangan."
+      ],
+      [
+        "Berikan dua contoh upaya pelestarian sumber daya air di lingkungan sekitar!",
+        "Menghemat pemakaian air bersih, menanam pohon di daerah resapan, dan tidak membuang limbah ke sungai.",
+        "hemat, pohon, resapan, limbah",
+        "Air termasuk sumber daya yang dapat diperbarui, tetapi kualitasnya bisa tercemar.",
+        "Menjaga kebersihan sungai menjaga ketersediaan air bersih."
+      ],
+      [
+        "Sebutkan dua cara meneladani sikap kepahlawanan tokoh sejarah dalam kehidupan di sekolah!",
+        "Berani membela kebenaran, rajin belajar, dan rela membantu teman yang kesulitan.",
+        "berani, belajar, membantu, rela",
+        "Semangat pahlawan diwujudkan tanpa kekerasan di lingkungan belajar.",
+        "Menghargai jasa pahlawan dilakukan melalui perilaku sehari-hari."
+      ],
+      [
+        "Apa perbedaan antara pekerjaan di sektor agraris dan sektor industri?",
+        "Sektor agraris mengolah sumber daya alam seperti bertani dan beternak; sektor industri mengolah bahan mentah menjadi barang jadi di pabrik.",
+        "mengolah alam, bertani, pabrik, barang jadi",
+        "Bandingkan pekerjaan di sawah atau kebun dengan pekerjaan manufaktur.",
+        "Keduanya saling mendukung karena hasil agraris sering menjadi bahan baku industri."
+      ],
+      [
+        "Sebutkan dua contoh warisan budaya Indonesia yang telah diakui oleh UNESCO!",
+        "Batik, wayang kulit, angklung, keris, atau pencak silat.",
+        "batik, wayang, angklung, keris, pencak silat",
+        "Karya seni kain, pertunjukan bayangan, alat musik bambu, dan seni bela diri tradisional.",
+        "Pengakuan dunia mendorong kita semakin bangga melestarikannya."
+      ],
+      [
+        "Bagaimana pengaruh kondisi geografis terhadap keragaman makanan pokok di Indonesia?",
+        "Daerah dataran subur banyak menanam dan mengonsumsi beras, sedangkan daerah tertentu yang lebih kering atau berawa mengonsumsi jagung atau sagu.",
+        "subur, beras, kering, jagung, sagu",
+        "Tanaman pangan tumbuh baik sesuai jenis tanah dan curah hujan daerahnya.",
+        "Masyarakat memanfaatkan tanaman lokal sebagai sumber karbohidrat utama."
+      ]
+    ],
+    "sulit": [
+      [
+        "Jelaskan dampak positif dan negatif penangkapan ikan menggunakan pukat harimau!",
+        "Dampak sesaat: hasil banyak; dampak negatif: merusak terumbu karang dan menghabiskan ikan kecil.",
+        "terumbu, karang, rusak, kecil, punah",
+        "Cara ini tidak ramah lingkungan.",
+        "Mengancam kelestarian laut di masa depan."
+      ],
+      [
+        "Bagaimana cara menjaga persatuan di tengah keragaman rumah adat, pakaian adat, dan bahasa daerah?",
+        "Saling menghargai, mempelajarinya sebagai kekayaan bersama, dan tidak merendahkan budaya lain.",
+        "hargai, kaya, tidak merendahkan, satu",
+        "Ingat semboyan Bhinneka Tunggal Ika.",
+        "Keragaman justru menjadi keunggulan bangsa."
+      ],
+      [
+        "Mengapa peninggalan sejarah seperti candi dan prasasti harus dilindungi?",
+        "Sebagai bukti sejarah perjuangan masa lalu sekaligus sumber belajar dan daya tarik wisata budaya.",
+        "bukti, sejarah, belajar, wisata, jaga",
+        "Jika rusak, informasi sejarah bisa hilang.",
+        "Tidak boleh mencoret-coret bangunan bersejarah."
+      ],
+      [
+        "Mengapa Indonesia memiliki keragaman suku dan budaya yang sangat kaya dibandingkan banyak negara lain?",
+        "Karena wilayahnya berupa kepulauan yang luas sehingga tiap kelompok masyarakat berkembang secara unik sesuai lingkungan alamnya masing-masing.",
+        "kepulauan, luas, lingkungan, berkembang",
+        "Lautan dan pegunungan memisahkan kelompok penduduk di masa lalu.",
+        "Perbedaan kondisi alam melahirkan adat, bahasa, dan kesenian yang beragam."
+      ],
+      [
+        "Analisislah dampak penebangan hutan secara liar terhadap ketersediaan sumber daya air dan kehidupan warga!",
+        "Hutan yang gundul tidak mampu menahan air hujan sehingga mata air mengering saat kemarau dan terjadi banjir saat musim hujan.",
+        "gundul, kering, kemarau, banjir",
+        "Pikirkan fungsi hutan sebagai spons alami penyimpan air tanah.",
+        "Dampaknya merugikan pertanian dan kesehatan masyarakat."
+      ],
+      [
+        "Bandingkan corak kehidupan ekonomi Kerajaan Sriwijaya dan Kerajaan Majapahit!",
+        "Sriwijaya sangat bertumpu pada perdagangan maritim dan pelayaran, sedangkan Majapahit kuat di bidang pertanian agraris sekaligus perdagangan antarpulau.",
+        "maritim, pelayaran, pertanian, agraris",
+        "Perhatikan letak pusat kedua kerajaan tersebut di Sumatra dan Jawa Timur.",
+        "Sungai besar di Jawa Timur sangat mendukung pertanian sawah."
+      ],
+      [
+        "Mengapa Sumpah Palapa yang diucapkan Gajah Mada dianggap penting dalam sejarah Nusantara?",
+        "Karena menunjukkan tekad dan cita-cita besar untuk mempersatukan wilayah-wilayah di Nusantara di bawah satu persatuan.",
+        "tekad, mempersatukan, nusantara",
+        "Sumpah ini diucapkan saat beliau diangkat menjadi mahapatih.",
+        "Menjadi inspirasi semangat persatuan bangsa Indonesia di masa modern."
+      ],
+      [
+        "Bagaimana hubungan antara ketersediaan sumber daya alam di suatu provinsi dengan jenis mata pencaharian penduduknya?",
+        "Penduduk cenderung memanfaatkan potensi alam terdekat, misalnya daerah kaya tambang memiliki banyak pekerja tambang dan daerah subur banyak petani.",
+        "potensi, alam, tambang, petani",
+        "Pekerjaan manusia bergantung pada kekayaan alam yang ada di wilayah tempat tinggalnya.",
+        "Sumber daya laut juga mendorong lahirnya pekerjaan nelayan."
+      ],
+      [
+        "Mengapa penggunaan energi alternatif seperti tenaga surya perlu dikembangkan untuk masa depan Indonesia?",
+        "Karena energi matahari tersedia melimpah tanpa habis dan lebih ramah lingkungan dibandingkan bahan bakar fosil.",
+        "melimpah, tidak habis, ramah lingkungan",
+        "Bandingkan dengan minyak bumi dan batu bara yang cadangannya terus menipis.",
+        "Energi terbarukan membantu mengurangi polusi udara."
+      ],
+      [
+        "Apa akibatnya jika masyarakat hanya mau membeli produk luar negeri dan melupakan hasil karya pengrajin lokal?",
+        "Usaha pengrajin lokal akan sepi pembeli, pendapatan warga menurun, dan keahlian kerajinan tradisional daerah terancam punah.",
+        "sepi, pendapatan, punah, lokal",
+        "Keberlangsungan usaha kecil bergantung pada dukungan pembeli di dalam negeri.",
+        "Mencintai produk lokal membantu ekonomi keluarga pengrajin tetap hidup."
+      ]
+    ]
+  },
+  "5": {
+    "mudah": [
+      [
+        "Apa letak geografis Indonesia secara umum?",
+        "Di antara dua benua (Asia dan Australia) serta dua samudra (Hindia dan Pasifik).",
+        "asia, australia, hindia, pasifik",
+        "Posisi ini disebut posisi silang yang strategis.",
+        "Membuat Indonesia ramai jalur perdagangan."
+      ],
+      [
+        "Kapan Indonesia memproklamasikan kemerdekaannya?",
+        "17 Agustus 1945.",
+        "17, agustus, 1945",
+        "Dibacakan oleh Ir. Soekarno dan Drs. Moh. Hatta.",
+        "Diperingati setiap tahun sebagai HUT RI."
+      ],
+      [
+        "Siapa tokoh yang menjahit bendera Merah Putih saat Proklamasi?",
+        "Ibu Fatmawati.",
+        "fatmawati",
+        "Istri Presiden pertama Indonesia, Ir. Soekarno.",
+        "Bendera tersebut disebut Sang Saka Merah Putih."
+      ],
+      [
+        "Apa sebutan bagi Indonesia karena sebagian besar wilayahnya berupa perairan laut?",
+        "Negara maritim.",
+        "maritim, laut",
+        "Perhatikan luas lautan dibanding daratan Indonesia.",
+        "Banyak hasil laut seperti ikan dan rumput laut."
+      ],
+      [
+        "Apa nama garis khayal yang membelah Bumi menjadi belahan utara dan selatan serta melintasi wilayah Indonesia?",
+        "Garis khatulistiwa atau garis ekuator.",
+        "khatulistiwa, ekuator",
+        "Garis lintang nol derajat yang membuat Indonesia beriklim tropis.",
+        "Kota Pontianak dilintasi tepat oleh garis ini."
+      ],
+      [
+        "Sebutkan tiga pembagian zona waktu yang berlaku di Indonesia!",
+        "WIB (Waktu Indonesia Barat), WITA (Waktu Indonesia Tengah), dan WIT (Waktu Indonesia Timur).",
+        "wib, wita, wit",
+        "Masing-masing memiliki selisih satu jam dari barat ke timur.",
+        "Pulau Jawa termasuk zona barat, Bali zona tengah, dan Papua zona timur."
+      ],
+      [
+        "Siapa tokoh pahlawan wanita dari Aceh yang berjuang gigih melawan penjajah Belanda?",
+        "Cut Nyak Dien.",
+        "cut nyak dien",
+        "Beliau memimpin perang gerilya di hutan Aceh setelah suaminya gugur.",
+        "Namanya diabadikan sebagai nama jalan dan bandara di Aceh."
+      ],
+      [
+        "Apa nama sistem tanam wajib pada masa penjajahan Belanda yang sangat menyengsarakan rakyat?",
+        "Tanam paksa atau Cultuurstelsel.",
+        "tanam paksa, cultuurstelsel",
+        "Kebijakan yang memaksa petani menanam tanaman ekspor seperti kopi dan tebu.",
+        "Dipelopori oleh Gubernur Jenderal Van den Bosch."
+      ],
+      [
+        "Sebutkan dua contoh jenis usaha ekonomi kelompok selain koperasi!",
+        "Firma, CV (Persekutuan Komanditer), atau PT (Perseroan Terbatas).",
+        "firma, cv, pt",
+        "Badan usaha yang didirikan dan dimiliki oleh lebih dari satu orang.",
+        "Modalnya berasal dari gabungan para pendiri atau pemegang saham."
+      ],
+      [
+        "Apa ciri utama iklim tropis yang dimiliki oleh Indonesia?",
+        "Memiliki dua musim utama, yaitu musim hujan dan musim kemarau, dengan penyinaran matahari sepanjang tahun.",
+        "dua musim, hujan, kemarau, matahari",
+        "Berbeda dengan negara empat musim yang mengalami salju.",
+        "Suhu udaranya cenderung hangat sepanjang tahun."
+      ]
+    ],
+    "sedang": [
+      [
+        "Mengapa posisi geografis Indonesia disebut strategis bagi perdagangan dunia?",
+        "Karena berada di jalur pelayaran dan perdagangan internasional antara Asia dan Australia.",
+        "jalur, dagang, pelayaran, internasional",
+        "Banyak kapal melintasi perairan Indonesia.",
+        "Membuat pertukaran budaya dan ekonomi berkembang."
+      ],
+      [
+        "Sebutkan dua faktor penyebab kedatangan bangsa Eropa ke Indonesia di masa lalu!",
+        "Mencari rempah-rempah (emas, kekayaan), menyebarkan agama, dan mencari kejayaan (3G: Gold, Glory, Gospel).",
+        "rempah, kekayaan, gold, glory, gospel",
+        "Rempah Indonesia seperti pala dan cengkeh sangat berharga.",
+        "Awalnya berdagang lalu berkembang menjadi penjajahan."
+      ],
+      [
+        "Sebutkan dua bentuk interaksi sosial yang positif di lingkungan masyarakat!",
+        "Gotong royong memperbaiki jalan, musyawarah warga, atau kerja sama menjaga keamanan.",
+        "gotong royong, musyawarah, kerja sama",
+        "Interaksi yang mempererat kerukunan.",
+        "Lawannya adalah konflik atau pertengkaran."
+      ],
+      [
+        "Sebutkan dua dampak negatif sistem tanam paksa (Cultuurstelsel) bagi rakyat Indonesia!",
+        "Rakyat mengalami kelaparan karena sawah dipakai untuk tanaman ekspor dan menderita akibat kerja berat tanpa upah layak.",
+        "kelaparan, kerja berat, upah",
+        "Petani tidak punya cukup waktu dan lahan untuk menanam padi.",
+        "Banyak rakyat jatuh sakit dan meninggal karena kemiskinan."
+      ],
+      [
+        "Bagaimana pengaruh letak geografis Indonesia terhadap keragaman budaya dan agama di Nusantara?",
+        "Posisi silang membuat pedagang dari India, Arab, Tiongkok, dan Eropa singgah serta membawa pengaruh budaya, bahasa, dan agama baru.",
+        "singgah, pedagang, budaya, agama",
+        "Indonesia berada di jalur pelayaran internasional yang ramai sejak dahulu.",
+        "Terjadi percampuran budaya yang memperkaya tradisi Nusantara."
+      ],
+      [
+        "Sebutkan dua contoh interaksi manusia dengan lingkungan alam yang saling menguntungkan!",
+        "Menanam pohon bakau di pesisir pantai dan melakukan tebang pilih lalu menanam kembali pohon di hutan.",
+        "bakau, tebang pilih, tanam kembali",
+        "Manusia memperoleh manfaat alam tanpa merusak kelestariannya.",
+        "Hutan dan pantai tetap terjaga untuk masa depan."
+      ],
+      [
+        "Apa perbedaan cara perjuangan organisasi Budi Utomo (1908) dibanding perlawanan daerah sebelumnya?",
+        "Budi Utomo berjuang melalui pendidikan dan organisasi modern yang teratur, bukan lagi peperangan bersenjata yang bersifat kedaerahan.",
+        "pendidikan, organisasi, modern, bukan senjata",
+        "Menandai dimulainya masa Kebangkitan Nasional.",
+        "Para pelajar dan cendekiawan berperan besar menyadarkan rakyat."
+      ],
+      [
+        "Sebutkan dua contoh kegiatan ekonomi di bidang pariwisata yang memanfaatkan keindahan alam Indonesia!",
+        "Pengelolaan penginapan atau hotel, jasa pemandu wisata, penjualan cenderamata lokal, dan penyewaan perahu.",
+        "hotel, pemandu, cenderamata, perahu",
+        "Usaha jasa dan perdagangan yang berkembang di sekitar pantai, gunung, atau danau.",
+        "Membuka banyak lapangan pekerjaan bagi warga setempat."
+      ],
+      [
+        "Mengapa peristiwa Rengasdengklok terjadi menjelang Proklamasi Kemerdekaan Indonesia?",
+        "Karena golongan muda mendesak Soekarno dan Hatta agar segera memproklamasikan kemerdekaan tanpa campur tangan Jepang.",
+        "golongan muda, desak, jepang, proklamasi",
+        "Jepang baru saja menyerah kepada Sekutu pada pertengahan Agustus 1945.",
+        "Perbedaan pendapat mengenai waktu pengumuman kemerdekaan akhirnya disepakati bersama."
+      ],
+      [
+        "Apa perbedaan antara peta umum dan peta tematik?",
+        "Peta umum menggambarkan kenampakan wilayah secara menyeluruh, sedangkan peta tematik hanya menampilkan satu tema khusus seperti peta curah hujan atau persebaran penduduk.",
+        "menyeluruh, khusus, tema",
+        "Perhatikan jenis informasi yang ditonjolkan pada peta tersebut.",
+        "Peta jalan atau atlas provinsi termasuk peta umum."
+      ]
+    ],
+    "sulit": [
+      [
+        "Jelaskan peran peristiwa Sumpah Pemuda (28 Oktober 1928) bagi perjuangan kemerdekaan!",
+        "Menyatukan pemuda dari berbagai daerah dalam satu tanah air, satu bangsa, dan satu bahasa Indonesia.",
+        "satu, tanah air, bangsa, bahasa, pemuda",
+        "Perjuangan sebelumnya masih bersifat kedaerahan.",
+        "Persatuan membuat perjuangan semakin kuat."
+      ],
+      [
+        "Apa perbedaan usaha ekonomi perorangan dan usaha ekonomi kelompok (seperti koperasi)?",
+        "Perorangan dimiliki dan dikelola satu orang; koperasi dimiliki bersama oleh anggota untuk kesejahteraan bersama.",
+        "sendiri, kelompok, anggota, koperasi",
+        "Contoh perorangan: warung kecil atau tukang cukur.",
+        "Koperasi berlandaskan asas kekeluargaan."
+      ],
+      [
+        "Mengapa Indonesia juga disebut negara agraris dan apa tantangannya saat ini?",
+        "Karena banyak penduduk bertani dan tanahnya subur; tantangannya seperti alih fungsi lahan dan perubahan iklim.",
+        "agraris, tani, subur, lahan, iklim",
+        "Menghasilkan padi, jagung, kopi, dan rempah.",
+        "Perlu menjaga kelestarian sawah dan petani muda."
+      ],
+      [
+        "Mengapa perlawanan rakyat Indonesia terhadap penjajah sebelum tahun 1908 sering mengalami kegagalan?",
+        "Karena perjuangan masih bersifat kedaerahan, belum ada persatuan nasional, serta kalah dalam persenjataan dan mudah diadu domba.",
+        "kedaerahan, persatuan, senjata, adu domba",
+        "Perlawanan di satu pulau tidak dibantu daerah lainnya.",
+        "Penjajah memanfaatkan perpecahan untuk melemahkan rakyat."
+      ],
+      [
+        "Jelaskan bagaimana perbedaan zona waktu (WIB, WITA, WIT) memengaruhi aktivitas komunikasi dan transportasi di Indonesia!",
+        "Jadwal penerbangan, siaran televisi nasional, dan rapat daring antarpulau harus menyesuaikan selisih waktu satu hingga dua jam.",
+        "jadwal, penerbangan, siaran, selisih",
+        "Jika di Jakarta pukul 08.00 pagi, di Papua sudah pukul 10.00 pagi.",
+        "Penyesuaian waktu mencegah keterlambatan dan salah paham."
+      ],
+      [
+        "Analisislah mengapa kerja paksa (romusha) pada masa pendudukan Jepang membuat perekonomian rakyat sangat merosot!",
+        "Karena tenaga muda yang seharusnya bertani dipaksa bekerja membangun fasilitas perang Jepang tanpa jaminan makan dan kesehatan.",
+        "tenaga, bertani, paksa, kesehatan",
+        "Banyak sawah terbengkalai sehingga hasil pangan menurun drastis.",
+        "Rakyat menderita kelaparan dan kemiskinan berat."
+      ],
+      [
+        "Bagaimana peran koperasi sekolah dalam membantu kebutuhan belajar sekaligus melatih siswa?",
+        "Menyediakan alat tulis dengan harga terjangkau sekaligus melatih siswa berwirausaha, jujur, dan bergotong royong.",
+        "alat tulis, terjangkau, wirausaha, gotong royong",
+        "Koperasi dikelola bersama untuk kepentingan seluruh anggotanya.",
+        "Menumbuhkan jiwa kemandirian ekonomi sejak sekolah dasar."
+      ],
+      [
+        "Bandingkan dampak interaksi manusia dengan alam saat membuka lahan dengan membakar hutan dibanding membuat terasering!",
+        "Membakar hutan menimbulkan kabut asap dan merusak ekosistem, sedangkan terasering mencegah erosi tanah dan menjaga kesuburan di lereng miring.",
+        "asap, rusak, erosi, lereng",
+        "Satunya merusak lingkungan secara cepat, satunya teknik bertani ramah lingkungan.",
+        "Asap pembakaran lahan juga mengganggu kesehatan pernapasan warga."
+      ],
+      [
+        "Mengapa rempah-rempah dari Maluku seperti pala dan cengkeh dahulu nilainya sangat tinggi di pasar Eropa?",
+        "Karena tanaman itu tidak dapat tumbuh di iklim dingin Eropa dan sangat dibutuhkan sebagai pengawet makanan, bumbu, serta obat-obatan.",
+        "iklim dingin, pengawet, bumbu, obat",
+        "Masyarakat Eropa mencari sumber langsungnya lewat pelayaran samudra.",
+        "Hal inilah yang memicu kedatangan bangsa Eropa ke Nusantara."
+      ],
+      [
+        "Jelaskan peran pers dan surat kabar pada masa pergerakan nasional dalam menumbuhkan semangat merdeka!",
+        "Surat kabar menyebarkan gagasan persatuan dan kesadaran kebangsaan ke berbagai daerah sehingga rakyat berani menuntut kemerdekaan.",
+        "gagasan, persatuan, kesadaran, menyebarkan",
+        "Tulisan para tokoh dibaca oleh masyarakat terpelajar di seluruh Nusantara.",
+        "Menjadi sarana komunikasi penting sebelum adanya internet dan televisi."
+      ]
+    ]
+  },
+  "6": {
+    "mudah": [
+      [
+        "Apa kepanjangan dari ASEAN?",
+        "Association of Southeast Asian Nations (Perhimpunan Bangsa-Bangsa Asia Tenggara).",
+        "asia tenggara, association, nations",
+        "Organisasi kerja sama negara-negara di kawasan Indonesia.",
+        "Didirikan pada 8 Agustus 1967 di Bangkok."
+      ],
+      [
+        "Sebutkan lima negara pendiri ASEAN!",
+        "Indonesia, Malaysia, Singapura, Thailand, dan Filipina.",
+        "indonesia, malaysia, singapura, thailand, filipina",
+        "Lima negara pelopor kerja sama Asia Tenggara.",
+        "Indonesia diwakili oleh Adam Malik."
+      ],
+      [
+        "Siapa tokoh yang mengetik naskah Proklamasi Kemerdekaan Indonesia?",
+        "Sayuti Melik.",
+        "sayuti, melik",
+        "Mengetik dari tulisan tangan Ir. Soekarno.",
+        "Disaksikan tokoh pergerakan nasional."
+      ],
+      [
+        "Apa arti globalisasi secara singkat?",
+        "Proses mendunia di mana informasi, budaya, dan ekonomi antarnegara saling terhubung cepat.",
+        "mendunia, informasi, budaya, terhubung",
+        "Didorong kemajuan internet dan transportasi.",
+        "Membuat jarak antarnegara terasa dekat."
+      ],
+      [
+        "Sebutkan negara anggota ASEAN yang wilayahnya berupa negara pulau kecil dan sangat maju di bidang perdagangan!",
+        "Singapura.",
+        "singapura",
+        "Terletak tepat di sebelah selatan Semenanjung Malaya dan dekat Pulau Batam.",
+        "Pelabuhannya menjadi salah satu pusat perdagangan tersibuk di dunia."
+      ],
+      [
+        "Di negara manakah letak kantor Sekretariat ASEAN saat ini?",
+        "Indonesia (di Jakarta).",
+        "indonesia, jakarta",
+        "Berada di ibu kota salah satu negara pendiri ASEAN.",
+        "Negara tersebut merupakan negara kepulauan terbesar di Asia Tenggara."
+      ],
+      [
+        "Siapa dua tokoh yang dijuluki sebagai Bapak Proklamator Indonesia?",
+        "Ir. Soekarno dan Drs. Mohammad Hatta.",
+        "soekarno, hatta",
+        "Dua pemimpin bangsa yang menandatangani naskah proklamasi atas nama bangsa Indonesia.",
+        "Mereka kemudian menjadi presiden dan wakil presiden pertama."
+      ],
+      [
+        "Sebutkan dua contoh negara anggota ASEAN yang bergabung setelah lima negara pendiri!",
+        "Brunei Darussalam, Vietnam, Laos, Myanmar, atau Kamboja.",
+        "brunei, vietnam, laos, myanmar, kamboja",
+        "ASEAN kini memiliki sepuluh negara anggota termasuk Timor Leste sebagai pengamat/anggota baru.",
+        "Sebutkan dua negara di luar Indonesia, Malaysia, Singapura, Thailand, dan Filipina."
+      ],
+      [
+        "Apa nama konferensi antara Indonesia dan Belanda pada tahun 1949 yang menghasilkan pengakuan kedaulatan Indonesia?",
+        "Konferensi Meja Bundar (KMB).",
+        "konferensi meja bundar, kmb",
+        "Diselenggarakan di Kota Den Haag, Belanda.",
+        "Menjadi salah satu jalur diplomasi penting mempertahankan kemerdekaan."
+      ],
+      [
+        "Sebutkan dua produk ekspor unggulan Indonesia ke negara-negara ASEAN atau dunia!",
+        "Minyak kelapa sawit, batu bara, tekstil, kopi, atau hasil laut.",
+        "sawit, batu bara, tekstil, kopi, laut",
+        "Barang yang dijual dari dalam negeri ke luar negeri untuk menambah devisa.",
+        "Berupa hasil perkebunan, tambang, maupun kerajinan industri."
+      ]
+    ],
+    "sedang": [
+      [
+        "Sebutkan dua contoh kerja sama negara-negara ASEAN di bidang ekonomi atau pendidikan!",
+        "Ekspor-impor barang, pertukaran pelajar/beasiswa, dan pembangunan kawasan perdagangan bebas (AFTA).",
+        "ekspor, impor, pelajar, beasiswa, afta",
+        "Membantu kemajuan ekonomi dan pengetahuan kawasan.",
+        "Meningkatkan kualitas sumber daya manusia."
+      ],
+      [
+        "Apa dampak positif globalisasi bagi pelajar SD?",
+        "Memudahkan mencari sumber belajar dari seluruh dunia lewat internet dan teknologi pendidikan.",
+        "belajar, internet, teknologi, mudah",
+        "Kita bisa mengakses kamus, video edukasi, dan buku digital.",
+        "Harus tetap didampingi dan digunakan bijak."
+      ],
+      [
+        "Sebutkan dua cara mempertahankan kemerdekaan yang bisa dilakukan pelajar masa kini!",
+        "Belajar dengan giat, mematuhi aturan, menjaga persatuan, dan mencintai produk dalam negeri.",
+        "belajar, persatuan, produk, aturan",
+        "Tidak harus berperang dengan senjata lagi.",
+        "Mengisi kemerdekaan lewat prestasi."
+      ],
+      [
+        "Sebutkan dua contoh kerja sama negara-negara ASEAN di bidang sosial budaya!",
+        "Penyelenggaraan pesta olahraga SEA Games, pertukaran seni budaya, dan bantuan penanggulangan bencana alam.",
+        "sea games, seni, budaya, bencana",
+        "Kerja sama ini mempererat persahabatan antarmasyarakat Asia Tenggara.",
+        "Melibatkan atlet, seniman, hingga tim kemanusiaan."
+      ],
+      [
+        "Mengapa Indonesia aktif mengirimkan pasukan perdamaian (Kontingen Garuda) ke negara lain yang berkonflik?",
+        "Untuk melaksanakan amanat Pembukaan UUD 1945 dalam ikut menjaga ketertiban dan perdamaian dunia.",
+        "uud 1945, ketertiban, perdamaian dunia",
+        "Bentuk tanggung jawab Indonesia sebagai anggota Perserikatan Bangsa-Bangsa.",
+        "Pasukan ini bertugas menjaga keamanan warga sipil dan perdamaian."
+      ],
+      [
+        "Berikan dua contoh kemajuan teknologi transportasi akibat globalisasi dan manfaatnya!",
+        "Pesawat terbang dan kereta cepat yang mempercepat perjalanan jarak jauh serta pengiriman barang antarnegara.",
+        "pesawat, kereta cepat, cepat, barang",
+        "Jarak antarkota dan antarnegara kini dapat ditempuh dalam waktu singkat.",
+        "Mendukung pertumbuhan wisata dan perdagangan dunia."
+      ],
+      [
+        "Apa perbedaan antara kegiatan ekspor dan impor dalam perdagangan antarnegara?",
+        "Ekspor adalah kegiatan menjual atau mengirim barang ke luar negeri; impor adalah kegiatan membeli atau memasukkan barang dari luar negeri.",
+        "menjual, membeli, luar negeri",
+        "Satu mendatangkan devisa, satunya memenuhi kebutuhan barang yang belum diproduksi di dalam negeri.",
+        "Keduanya sering dilakukan melalui pelabuhan dan bandara internasional."
+      ],
+      [
+        "Sebutkan dua pertempuran bersejarah rakyat Indonesia setelah Proklamasi untuk mempertahankan kemerdekaan!",
+        "Pertempuran 10 November di Surabaya, Bandung Lautan Api, atau Pertempuran Ambarawa.",
+        "surabaya, bandung, ambarawa",
+        "Rakyat berjuang melawan pasukan sekutu dan Belanda yang ingin kembali berkuasa.",
+        "Terjadi antara tahun 1945 hingga 1949 di berbagai kota."
+      ],
+      [
+        "Mengapa mencintai dan membeli produk buatan dalam negeri merupakan bentuk bela negara di era globalisasi?",
+        "Karena membantu usaha lokal bertahan, membuka lapangan kerja warga, dan memperkuat perekonomian nasional.",
+        "usaha lokal, lapangan kerja, ekonomi nasional",
+        "Jika produk sendiri laku, pabrik dan pengrajin Indonesia akan terus berkembang.",
+        "Tidak harus selalu mengangkat senjata untuk membela negara."
+      ],
+      [
+        "Sebutkan dua contoh sikap bijak pelajar dalam menyaring informasi dari internet dan media sosial!",
+        "Memeriksa kebenaran berita sebelum membagikan dan tidak mudah percaya pada berita bohong (hoaks).",
+        "periksa, kebenaran, hoaks, bagikan",
+        "Informasi di dunia maya menyebar sangat cepat dan tidak semuanya benar.",
+        "Bertanyalah kepada guru atau orang tua jika menemukan berita meragukan."
+      ]
+    ],
+    "sulit": [
+      [
+        "Analisislah dampak negatif globalisasi terhadap budaya lokal dan cara mengatasinya!",
+        "Budaya asing dapat menggeser budaya lokal; diatasi dengan tetap mempelajari seni daerah dan menyaring budaya luar.",
+        "geser, asing, lokal, saring, pelajari",
+        "Generasi muda kadang lebih mengenal budaya luar.",
+        "Sikap bangga terhadap budaya sendiri sangat penting."
+      ],
+      [
+        "Jelaskan mengapa makna Proklamasi Kemerdekaan menjadi titik balik sejarah bangsa Indonesia!",
+        "Karena menandai berakhirnya masa penjajahan dan lahirnya bangsa Indonesia yang merdeka, berdaulat, serta menentukan nasib sendiri.",
+        "merdeka, berdaulat, penjajahan, nasib",
+        "Menjadi dasar berdirinya negara hukum Indonesia.",
+        "Diikuti pengesahan UUD 1945 keesokan harinya."
+      ],
+      [
+        "Mengapa negara-negara di Asia Tenggara perlu bekerja sama menjaga perdamaian kawasan?",
+        "Karena stabilitas dan perdamaian mendukung pertumbuhan ekonomi, keamanan warga, serta kelancaran perdagangan antarnegara.",
+        "damai, stabilitas, ekonomi, aman",
+        "Konflik merugikan semua negara tetangga.",
+        "ASEAN mengutamakan dialog dan saling menghormati."
+      ],
+      [
+        "Analisislah mengapa peristiwa Pertempuran 10 November 1945 di Surabaya diperingati sebagai Hari Pahlawan!",
+        "Karena rakyat dan pejuang Surabaya menunjukkan keberanian serta pengorbanan luar biasa mempertahankan kemerdekaan melawan tentara Sekutu meski bersenjata sederhana.",
+        "keberanian, pengorbanan, sekutu, mempertahankan",
+        "Semangat Arek-Arek Suroboyo menjadi simbol keteguhan bangsa Indonesia.",
+        "Mereka memilih merdeka daripada kembali dijajah."
+      ],
+      [
+        "Bagaimana peran penting Indonesia dalam berdirinya ASEAN dan menjaga stabilitas kawasan hingga kini?",
+        "Indonesia menjadi salah satu pemrakarsa berdirinya ASEAN, tuan rumah KTT ASEAN pertama di Bali, dan aktif memediasi perdamaian konflik kawasan.",
+        "pemrakarsa, bali, mediasi, damai",
+        "Peran aktif ini berlandaskan politik luar negeri bebas aktif.",
+        "Stabilitas kawasan membantu seluruh negara tetangga berkembang aman."
+      ],
+      [
+        "Jelaskan dampak negatif perilaku konsumtif akibat kemudahan belanja daring di era globalisasi!",
+        "Masyarakat mudah tergoda membeli barang yang sebenarnya tidak dibutuhkan sehingga menjadi boros, menumpuk sampah barang, dan lupa menabung.",
+        "boros, tidak butuh, sampah, menabung",
+        "Diskon dan iklan daring sering memicu pembelian tanpa rencana.",
+        "Perlu mengendalikan diri dengan membedakan kebutuhan dan keinginan."
+      ],
+      [
+        "Mengapa perbedaan sistem pemerintahan dan budaya di antara negara-negara ASEAN tidak menghalangi kerja sama?",
+        "Karena ASEAN berpegang pada prinsip saling menghormati kedaulatan dan tidak mencampuri urusan dalam negeri masing-masing anggota.",
+        "menghormati, kedaulatan, tidak mencampuri",
+        "Setiap negara memiliki sejarah dan aturan internal yang berbeda.",
+        "Fokus kerja sama diarahkan pada kemajuan ekonomi, keamanan, dan kesejahteraan bersama."
+      ],
+      [
+        "Analisislah bagaimana perkembangan teknologi komunikasi mengubah cara masyarakat bekerja dan belajar saat ini!",
+        "Banyak pekerjaan dan kegiatan belajar kini dapat dilakukan jarak jauh secara daring dengan pertukaran data dan informasi yang sangat cepat.",
+        "jarak jauh, daring, cepat, informasi",
+        "Rapat dan kelas virtual bisa berlangsung tanpa harus berkumpul di satu ruangan fisik.",
+        "Namun tetap dibutuhkan disiplin dan etika berkomunikasi yang baik."
+      ],
+      [
+        "Jelaskan hubungan antara kemerdekaan politik yang diraih tahun 1945 dengan perjuangan kemerdekaan ekonomi di masa sekarang!",
+        "Merdeka politik memberi hak bagi bangsa mengatur negaranya sendiri, sedangkan kemerdekaan ekonomi memastikan rakyat sejahtera tanpa bergantung pada produk asing.",
+        "mengatur, sejahtera, tidak bergantung",
+        "Proklamasi adalah pintu gerbang untuk membangun kemakmuran bersama.",
+        "Bangsa yang mandiri mampu mengolah sumber dayanya demi rakyat."
+      ],
+      [
+        "Apa yang harus dilakukan negara berkembang seperti Indonesia agar tidak hanya menjadi pasar bagi produk negara maju di era pasar bebas?",
+        "Meningkatkan mutu pendidikan, menguasai ilmu pengetahuan dan teknologi, serta menghasilkan produk lokal berkualitas tinggi yang berdaya saing.",
+        "pendidikan, teknologi, produk lokal, berdaya saing",
+        "Kualitas sumber daya manusia menjadi kunci utama menghadapi persaingan global.",
+        "Dengan inovasi, produk Indonesia juga mampu menembus pasar ekspor dunia."
+      ]
+    ]
+  }
+}

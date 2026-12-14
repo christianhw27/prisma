@@ -14,6 +14,7 @@ import {
   askGeminiWeb,
   getClientDataset
 } from './defiWebEngine'
+import { loadPracticeTopicBank } from './practiceQuestionBank'
 import {
   checkContext,
   parseLlmGuardrail,
@@ -38,29 +39,33 @@ import {
 export { PANDUAN_PROMPTING, submitPracticeAnswer, requestPracticeHint, getPracticeSummary }
 
 export async function generatePracticeQuiz(options = {}) {
-  const dataset = await getClientDataset()
-  const baseResult = createPracticeQuiz({ ...options, dataset })
-  if (baseResult?.blocked) return baseResult
-
   const cleanTopik = String(options.topik || '').trim()
   const targetCount = Math.max(1, Math.min(10, Number(options.jumlah) || 5))
   const isMathTopic = Boolean(topikKeOperasi(cleanTopik))
+  const [dataset, practiceBank] = await Promise.all([
+    getClientDataset(),
+    isMathTopic ? Promise.resolve(null) : loadPracticeTopicBank(cleanTopik)
+  ])
+  const baseResult = createPracticeQuiz({ ...options, dataset, practiceBank })
+  if (baseResult?.blocked) return baseResult
 
-  // Untuk topik non-matematika yang tidak ada / kurang di bank materi lokal,
-  // coba buat soal URAIAN tepat sasaran lewat Gemini AI (TANPA pernah fallback ke soal pecahan acak).
-  if (!isMathTopic && (baseResult.notFound || baseResult.soal.length < targetCount)) {
+  // Untuk topik non-matematika: prioritaskan Gemini AI agar soal selalu dinamis
+  // sesuai kombinasi tepat (topik × kelas 1–6 × tingkat mudah/sedang/sulit × jumlah).
+  // Jika Gemini tidak tersedia/gagal, jatuh ke bank soal per-kelas & tingkat yang berbeda tiap kelas.
+  if (!isMathTopic) {
     const kelas = options.kelas || 'Kelas 3'
     const tingkat = options.tingkat || 'sedang'
     const aiPrompt =
       `Buatkan tepat ${targetCount} soal latihan URAIAN SINGKAT (BUKAN pilihan ganda, tanpa opsi A/B/C/D) ` +
-      `untuk siswa SD ${kelas} tingkat ${tingkat} tentang topik "${cleanTopik}". ` +
+      `untuk siswa SD ${kelas} tingkat kesulitan ${tingkat.toUpperCase()} tentang topik "${cleanTopik}". ` +
+      `Soal harus sesuai level kognitif ${kelas} dan tingkat ${tingkat} (mudah=ingatan/konsep dasar, sedang=pemahaman/penerapan, sulit=analisis/contoh/alasan). ` +
       `Semua soal WAJIB sesuai topik "${cleanTopik}". ` +
       `Balas HANYA dengan array JSON valid tanpa markdown dengan format:\n` +
       `[{"pertanyaan":"...","kunci":"...","kata_kunci_penilaian":["kata1","kata2"],"pembahasan":"...","petunjuk":["petunjuk 1 tanpa membocorkan jawaban","petunjuk 2","petunjuk 3"]}]`
     const aiRaw = await askGeminiWeb(aiPrompt, null, null, kelas, GUARDRAIL_SYSTEM_RULES, {
       systemOverride: 'Kamu pembuat soal SD berbahasa Indonesia. Balas HANYA array JSON valid sesuai format. Dilarang membuat pilihan ganda.',
       maxOutputTokens: Math.min(4096, Math.max(1200, targetCount * 320)),
-      temperature: 0.35,
+      temperature: 0.45,
       rawOutput: true
     })
     const aiQuiz = parseAiPracticeQuestions(aiRaw, { topik: cleanTopik, kelas, tingkat, targetCount })

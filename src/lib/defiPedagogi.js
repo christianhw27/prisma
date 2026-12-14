@@ -6,6 +6,8 @@
  *   3. Scaffolding: menahan kunci jawaban dan memberi petunjuk bertahap (tingkat 1 -> 2 -> 3)
  */
 
+import { extractGradeBankQuestions } from './practiceQuestionBank.js'
+
 // ============================================================================
 // 1. PAGAR PEMBATAS KONTEKS (GUARDRAIL)
 // ============================================================================
@@ -744,244 +746,6 @@ const ALIAS_MAPEL_DATASET = {
   sbdp: ['alat musik', 'tradisional']
 }
 
-const BANK_SOAL_CADANGAN = {
-  pancasila: [
-    {
-      pertanyaan: 'Apa lambang sila pertama Pancasila dan apa maknanya?',
-      kunci: 'Lambang sila pertama adalah bintang emas, yang melambangkan cahaya rohani dari Tuhan Yang Maha Esa.',
-      kata_kunci: 'bintang, tuhan, cahaya, pertama',
-      petunjuk: ['Sila pertama berbunyi Ketuhanan Yang Maha Esa.', 'Lambangnya berbentuk benda langit bercahaya berwarna emas.']
-    },
-    {
-      pertanyaan: 'Sebutkan lambang sila kedua Pancasila!',
-      kunci: 'Lambang sila kedua Pancasila adalah rantai emas yang saling berkaitan.',
-      kata_kunci: 'rantai, emas, kemanusiaan',
-      petunjuk: ['Sila kedua berbunyi Kemanusiaan yang Adil dan Beradab.', 'Lambangnya terdiri dari mata rantai berbentuk persegi dan lingkaran.']
-    },
-    {
-      pertanyaan: 'Apa bunyi sila ketiga Pancasila?',
-      kunci: 'Persatuan Indonesia.',
-      kata_kunci: 'persatuan, indonesia',
-      petunjuk: ['Lambang sila ketiga adalah pohon beringin.', 'Sila ini mengajak seluruh bangsa Indonesia untuk bersatu.']
-    },
-    {
-      pertanyaan: 'Mengapa pohon beringin dipilih sebagai lambang sila ketiga Pancasila?',
-      kunci: 'Karena pohon beringin besar, rindang, dan berakar kuat sehingga melambangkan tempat berteduh serta persatuan bangsa Indonesia.',
-      kata_kunci: 'beringin, rindang, akar, persatuan',
-      petunjuk: ['Bayangkan bentuk pohon beringin yang besar dan berdaun lebat.', 'Pohon ini melambangkan rakyat Indonesia yang berbeda-beda tetapi tetap bersatu.']
-    },
-    {
-      pertanyaan: 'Berikan satu contoh penerapan sila kedua Pancasila di sekolah!',
-      kunci: 'Menolong teman yang jatuh, menghormati guru, atau tidak mengejek teman.',
-      kata_kunci: 'menolong, menghormati, teman, adil',
-      petunjuk: ['Sila kedua mengajarkan kita bersikap baik dan adil kepada sesama manusia.', 'Pikirkan perbuatan baik yang bisa kamu lakukan untuk teman di kelas.']
-    },
-    {
-      pertanyaan: 'Apa lambang sila keempat Pancasila?',
-      kunci: 'Kepala banteng.',
-      kata_kunci: 'kepala, banteng',
-      petunjuk: ['Sila keempat berkaitan dengan musyawarah untuk mufakat.', 'Lambangnya adalah hewan kuat yang suka berkumpul bersama.']
-    },
-    {
-      pertanyaan: 'Apa yang dimaksud dengan musyawarah dalam sila keempat Pancasila?',
-      kunci: 'Musyawarah adalah berdiskusi bersama untuk mencapai keputusan atau kesepakatan yang baik bagi semua.',
-      kata_kunci: 'diskusi, bersama, keputusan, sepakat',
-      petunjuk: ['Biasanya dilakukan saat memilih ketua kelas.', 'Semua anggota boleh menyampaikan pendapatnya dengan sopan.']
-    },
-    {
-      pertanyaan: 'Apa lambang sila kelima Pancasila dan apa artinya?',
-      kunci: 'Padi dan kapas, yang melambangkan pangan dan sandang sebagai kebutuhan pokok seluruh rakyat Indonesia.',
-      kata_kunci: 'padi, kapas, pangan, sandang, keadilan',
-      petunjuk: ['Sila kelima berbunyi Keadilan Sosial bagi Seluruh Rakyat Indonesia.', 'Lambangnya terdiri dari dua tumbuhan yang melambangkan makanan dan pakaian.']
-    },
-    {
-      pertanyaan: 'Berikan satu contoh sikap yang mencerminkan sila ketiga Pancasila di rumah!',
-      kunci: 'Bekerja sama membersihkan rumah bersama keluarga dan hidup rukun dengan saudara.',
-      kata_kunci: 'kerja sama, rukun, keluarga, bersih',
-      petunjuk: ['Sila ketiga menekankan persatuan dan kerukunan.', 'Pikirkan kegiatan bersama ayah, ibu, dan saudara di rumah.']
-    },
-    {
-      pertanyaan: 'Berikan satu contoh sikap adil sesuai sila kelima Pancasila!',
-      kunci: 'Membagi tugas piket kelas secara adil atau menghargai hasil karya teman.',
-      kata_kunci: 'adil, piket, tugas, menghargai, berbagi',
-      petunjuk: ['Sila kelima tentang keadilan sosial untuk semua orang.', 'Ingat contoh pembagian tugas atau hak yang sama di kelas.']
-    }
-  ],
-  pjok: [
-    {
-      pertanyaan: 'Mengapa kita perlu melakukan pemanasan sebelum berolahraga?',
-      kunci: 'Untuk mempersiapkan otot dan tubuh agar lebih lentur serta mencegah terjadinya cedera saat berolahraga.',
-      kata_kunci: 'otot, cedera, lentur, siap',
-      petunjuk: ['Pemanasan dilakukan sebelum olahraga inti dimulai.', 'Pikirkan apa yang terjadi pada otot jika langsung berlari kencang.']
-    },
-    {
-      pertanyaan: 'Apa manfaat pendinginan setelah selesai berolahraga?',
-      kunci: 'Membantu menurunkan detak jantung dan melemaskan otot secara perlahan agar tubuh tidak pegal.',
-      kata_kunci: 'detak, jantung, otot, pegal, rileks',
-      petunjuk: ['Pendinginan dilakukan di akhir kegiatan olahraga.', 'Gerakannya ringan seperti peregangan dan menarik napas dalam.']
-    },
-    {
-      pertanyaan: 'Sebutkan dua contoh gerak lokomotor yang sering kamu lakukan!',
-      kunci: 'Berjalan, berlari, melompat, atau meloncat.',
-      kata_kunci: 'jalan, lari, lompat, loncat',
-      petunjuk: ['Gerak lokomotor adalah gerak yang memindahkan tubuh dari satu tempat ke tempat lain.', 'Contohnya gerakan saat bermain kejar-kejaran.']
-    },
-    {
-      pertanyaan: 'Apa perbedaan gerak lokomotor dan gerak nonlokomotor?',
-      kunci: 'Gerak lokomotor berpindah tempat, sedangkan gerak nonlokomotor tidak berpindah tempat.',
-      kata_kunci: 'pindah, tempat, tidak',
-      petunjuk: ['Salah satunya membuat tubuh berpindah posisi, seperti berlari.', 'Satunya lagi dilakukan di tempat, seperti membungkuk atau mengayunkan tangan.']
-    },
-    {
-      pertanyaan: 'Sebutkan dua contoh gerak manipulatif dalam olahraga!',
-      kunci: 'Melempar bola, menangkap bola, menendang bola, atau memukul bola.',
-      kata_kunci: 'lempar, tangkap, tendang, pukul, bola',
-      petunjuk: ['Gerak manipulatif adalah gerakan yang menggunakan alat atau benda.', 'Pikirkan gerakan yang kamu lakukan saat bermain bola.']
-    },
-    {
-      pertanyaan: 'Berapa lama waktu tidur malam yang baik untuk anak SD agar tubuh tetap sehat?',
-      kunci: 'Sekitar 9 sampai 11 jam setiap malam.',
-      kata_kunci: '9, 10, 11, jam',
-      petunjuk: ['Anak-anak membutuhkan waktu istirahat lebih lama dari orang dewasa.', 'Tidur cukup membantu tubuh tumbuh dan fokus belajar di sekolah.']
-    },
-    {
-      pertanyaan: 'Mengapa kita harus minum air putih yang cukup setiap hari?',
-      kunci: 'Agar tubuh tidak kekurangan cairan (dehidrasi), tetap segar, dan organ tubuh bekerja dengan baik.',
-      kata_kunci: 'cairan, dehidrasi, segar, sehat',
-      petunjuk: ['Saat berolahraga kita mengeluarkan banyak keringat.', 'Air putih membantu mengganti cairan tubuh yang hilang.']
-    },
-    {
-      pertanyaan: 'Bagaimana cara menjaga kebersihan gigi agar tidak berlubang?',
-      kunci: 'Menyikat gigi secara teratur minimal dua kali sehari, pagi setelah sarapan dan malam sebelum tidur.',
-      kata_kunci: 'sikat, gigi, dua, kali, malam, pagi',
-      petunjuk: ['Kebiasaan ini dilakukan di pagi dan malam hari.', 'Gunakan sikat gigi dan pasta gigi secara rutin.']
-    },
-    {
-      pertanyaan: 'Sebutkan dua contoh permainan olahraga beregu yang melatih kerja sama!',
-      kunci: 'Sepak bola, bola voli, bola basket, atau gobak sodor.',
-      kata_kunci: 'sepak, bola, voli, basket, gobak',
-      petunjuk: ['Permainan ini dimainkan oleh dua tim yang saling bekerja sama.', 'Pikirkan permainan yang biasa dimainkan bersama teman satu kelas.']
-    },
-    {
-      pertanyaan: 'Apa yang harus kita lakukan jika teman terjatuh dan terluka saat berolahraga?',
-      kunci: 'Segera menolongnya, membawa ke tempat aman atau UKS, dan melapor kepada guru olahraga.',
-      kata_kunci: 'tolong, uks, guru, lapor, bantu',
-      petunjuk: ['Jangan panik dan jangan menertawakan teman yang jatuh.', 'Minta bantuan orang dewasa atau petugas UKS.']
-    }
-  ],
-  'seni budaya': [
-    {
-      pertanyaan: 'Apa yang dimaksud dengan warna primer? Sebutkan ketiga warnanya!',
-      kunci: 'Warna primer adalah warna dasar yang tidak bisa dibuat dari campuran warna lain, yaitu merah, kuning, dan biru.',
-      kata_kunci: 'merah, kuning, biru, dasar',
-      petunjuk: ['Warna primer disebut juga warna pokok.', 'Ada tiga warna dasar yang jika dicampur bisa menghasilkan warna lain.']
-    },
-    {
-      pertanyaan: 'Warna apa yang dihasilkan jika kita mencampurkan warna merah dan kuning?',
-      kunci: 'Warna jingga atau oranye.',
-      kata_kunci: 'jingga, oranye, orange',
-      petunjuk: ['Warna ini mirip dengan warna buah jeruk yang matang.', 'Merah + kuning menghasilkan warna hangat.']
-    },
-    {
-      pertanyaan: 'Warna apa yang dihasilkan dari campuran warna biru dan kuning?',
-      kunci: 'Warna hijau.',
-      kata_kunci: 'hijau',
-      petunjuk: ['Warna ini banyak ditemui pada daun dan rumput.', 'Coba bayangkan warna biru dicampur dengan kuning.']
-    },
-    {
-      pertanyaan: 'Sebutkan dua contoh alat musik tradisional Indonesia beserta cara memainkannya!',
-      kunci: 'Angklung dengan cara digoyangkan, gamelan atau kendang dengan cara dipukul, dan seruling dengan cara ditiup.',
-      kata_kunci: 'angklung, goyang, gamelan, kendang, pukul, seruling, tiup',
-      petunjuk: ['Pikirkan alat musik dari bambu atau kayu khas daerah di Indonesia.', 'Sebutkan nama alatnya lalu bagaimana cara menghasilkan suaranya.']
-    },
-    {
-      pertanyaan: 'Apa yang dimaksud dengan karya seni dua dimensi? Berikan satu contohnya!',
-      kunci: 'Karya seni dua dimensi hanya memiliki panjang dan lebar serta dilihat dari satu arah, contohnya lukisan atau gambar.',
-      kata_kunci: 'panjang, lebar, lukisan, gambar, poster',
-      petunjuk: ['Karya ini datar dan tidak memiliki ruang atau ketebalan.', 'Biasanya dibuat di atas kertas atau kanvas.']
-    },
-    {
-      pertanyaan: 'Berikan dua contoh karya seni tiga dimensi!',
-      kunci: 'Patung, vas bunga, guci, atau topeng.',
-      kata_kunci: 'patung, vas, guci, topeng, keramik',
-      petunjuk: ['Karya tiga dimensi memiliki panjang, lebar, dan tinggi serta bisa dilihat dari berbagai arah.', 'Contohnya benda dari tanah liat atau kayu.']
-    },
-    {
-      pertanyaan: 'Sebutkan dua contoh tarian tradisional Indonesia dan asal daerahnya!',
-      kunci: 'Tari Saman dari Aceh, Tari Kecak dari Bali, Tari Piring dari Sumatra Barat, atau Tari Jaipong dari Jawa Barat.',
-      kata_kunci: 'saman, aceh, kecak, bali, piring, jaipong',
-      petunjuk: ['Setiap provinsi di Indonesia memiliki tarian khas sendiri.', 'Ingat tarian yang sering ditampilkan saat perayaan kemerdekaan.']
-    },
-    {
-      pertanyaan: 'Apa fungsi tempo dalam sebuah lagu?',
-      kunci: 'Tempo menunjukkan cepat atau lambatnya lagu saat dinyanyikan.',
-      kata_kunci: 'cepat, lambat, lagu, irama',
-      petunjuk: ['Ada lagu yang dinyanyikan bersemangat dan ada yang dinyanyikan dengan tenang.', 'Perbedaan cepat dan lambat itu disebut tempo.']
-    },
-    {
-      pertanyaan: 'Apa yang dimaksud dengan teknik kolase dalam seni rupa?',
-      kunci: 'Teknik membuat karya seni dengan cara menempelkan potongan bahan seperti kertas, daun kering, atau biji-bijian pada permukaan gambar.',
-      kata_kunci: 'tempel, potongan, kertas, daun, biji',
-      petunjuk: ['Kolase biasanya dibuat menggunakan lem.', 'Bahannya bisa dari potongan kertas warna atau bahan alam.']
-    },
-    {
-      pertanyaan: 'Mengapa lagu daerah Indonesia penting untuk kita pelajari dan lestarikan?',
-      kunci: 'Untuk menjaga warisan budaya bangsa agar tidak punah dan menumbuhkan rasa cinta tanah air.',
-      kata_kunci: 'budaya, warisan, punah, cinta, bangsa',
-      petunjuk: ['Lagu daerah merupakan kekayaan budaya dari nenek moyang.', 'Jika tidak dipelajari, lagu daerah bisa terlupakan.']
-    }
-  ],
-  ipa: [
-    {
-      pertanyaan: 'Apa fungsi akar bagi tumbuhan?',
-      kunci: 'Menyerap air dan zat hara dari tanah serta menopang agar tumbuhan berdiri kokoh.',
-      kata_kunci: 'serap, air, hara, tanah, kokoh',
-      petunjuk: ['Akar berada di dalam tanah.', 'Pikirkan apa yang dibutuhkan daun dari dalam tanah.']
-    },
-    {
-      pertanyaan: 'Sebutkan tiga wujud benda beserta satu contohnya masing-masing!',
-      kunci: 'Padat (batu/kayu), cair (air/minyak), dan gas (udara/uap air).',
-      kata_kunci: 'padat, cair, gas, air, udara',
-      petunjuk: ['Ada benda yang bentuknya tetap, ada yang mengikuti wadah, dan ada yang tak terlihat.', 'Contohnya es, air, dan uap air.']
-    },
-    {
-      pertanyaan: 'Apa perubahan wujud benda yang terjadi saat es batu mencair di suhu ruang?',
-      kunci: 'Mencair, yaitu perubahan wujud dari benda padat menjadi benda cair.',
-      kata_kunci: 'mencair, padat, cair',
-      petunjuk: ['Es batu awalnya keras seperti benda padat.', 'Saat terkena panas, es berubah menjadi air.']
-    }
-  ],
-  'bahasa inggris': [
-    {
-      pertanyaan: 'Apa bahasa Inggris dari "selamat pagi" dan "terima kasih"?',
-      kunci: 'Good morning (selamat pagi) dan thank you (terima kasih).',
-      kata_kunci: 'good, morning, thank, you',
-      petunjuk: ['Sapaan pagi dimulai dengan kata "Good".', 'Ucapan terima kasih sering diucapkan setelah ditolong.']
-    },
-    {
-      pertanyaan: 'Sebutkan bahasa Inggris dari warna merah, biru, dan kuning!',
-      kunci: 'Red (merah), blue (biru), dan yellow (kuning).',
-      kata_kunci: 'red, blue, yellow',
-      petunjuk: ['Ini adalah tiga warna primer dalam bahasa Inggris.', 'Merah = red, coba ingat dua lainnya!']
-    },
-    {
-      pertanyaan: 'Bagaimana cara menanyakan "Siapa namamu?" dalam bahasa Inggris?',
-      kunci: 'What is your name?',
-      kata_kunci: 'what, your, name',
-      petunjuk: ['Gunakan kata tanya "What" di awal kalimat.', 'Akhiri dengan kata "name?".']
-    }
-  ]
-}
-
-function getFallbackBankForTopic(cleanTopik) {
-  const lower = String(cleanTopik || '').toLowerCase().trim()
-  if (BANK_SOAL_CADANGAN[lower]) return BANK_SOAL_CADANGAN[lower]
-  if (lower === 'ppkn' || lower === 'pkn') return BANK_SOAL_CADANGAN.pancasila
-  if (lower === 'seni' || lower === 'sbdp') return BANK_SOAL_CADANGAN['seni budaya']
-  if (lower === 'ilmu pengetahuan alam' || lower === 'pengetahuan alam') return BANK_SOAL_CADANGAN.ipa
-  return []
-}
-
 export const SARAN_TOPIK_LATIHAN = [
   'Penjumlahan',
   'Pengurangan',
@@ -1097,7 +861,7 @@ export function parseAiPracticeQuestions(rawText, { topik = '', kelas = 'Kelas 3
   }
 }
 
-export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jumlah = 5, tingkat = 'sedang', dataset = [] } = {}) {
+export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jumlah = 5, tingkat = 'sedang', dataset = [], practiceBank = null } = {}) {
   const cleanTopik = String(topik || '').trim()
   const blocked = checkContext(cleanTopik)
   if (blocked) {
@@ -1153,12 +917,13 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
         petunjuk: petunjukMatematika(a, b, op)
       })
     }
-  } else if (Array.isArray(dataset) && dataset.length) {
-    const cleanRows = dataset.filter(isCleanPracticeRow)
-    const matches = filterStrictDatasetMatches(cleanRows, cleanTopik)
-    const fallbackBank = getFallbackBankForTopic(cleanTopik)
+  } else {
+    const gradeBank = extractGradeBankQuestions(practiceBank, k, tingkat)
+    const cleanRows = Array.isArray(dataset) ? dataset.filter(isCleanPracticeRow) : []
+    const allMatches = filterStrictDatasetMatches(cleanRows, cleanTopik)
+    const gradeMatches = allMatches.filter((row) => kelasKeAngka(row.kelas) === k)
 
-    if (!matches.length && !fallbackBank.length) {
+    if (!gradeBank.length && !gradeMatches.length && !allMatches.length) {
       topikTidakDitemukan = true
       catatan = `Topik "${cleanTopik}" belum tersedia di bank materi PRISMA. Supaya soal tidak melenceng ke materi lain, pilih salah satu topik yang tersedia ya.`
       return {
@@ -1179,37 +944,25 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
     }
 
     const usedQuestions = new Set()
-    const picked = shuffle(matches).slice(0, targetCount)
-    picked.forEach((row) => {
-      const qText = String(row.pertanyaan_atau_topik || cleanTopik).trim()
-      const qKey = qText.toLowerCase()
-      if (usedQuestions.has(qKey)) return
-      usedQuestions.add(qKey)
 
-      const kunci = String(row.jawaban || '')
-      const firstSentence = kunci.split(/(?<=[.!?])\s/)[0] || kunci
-      const kwList = String(row.kata_kunci || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3)
-      // Tanpa pilihan ganda: semua soal non-matematika berformat uraian singkat
-      soal.push({
-        nomor: soal.length + 1,
-        tipe: 'uraian',
-        materi: qText,
-        pertanyaan: qText,
-        pilihan: null,
-        kunci,
-        nilai_benar: kunci,
-        kata_kunci_penilaian: extractKeywords(kunci, 6),
-        pembahasan: kunci,
-        petunjuk: [
-          `Baca pertanyaannya pelan-pelan. Kata kuncinya: ${kwList.join(', ') || 'perhatikan kata penting di soal'}.`,
-          `Ingat kembali materi "${row.capaian_pembelajaran || cleanTopik}". Coba tulis dengan kalimatmu sendiri.`,
-          `Petunjuk terakhir: ${firstSentence}`
-        ]
-      })
-    })
+    // 1. Prioritaskan bank soal khusus per kelas & tingkat kesulitan agar setiap kelas berbeda
+    //    dan urutan mudah/sedang/sulit selalu akurat (walau offline / tanpa Gemini).
+    if (gradeBank.length) {
+      const grouped = {}
+      for (const item of gradeBank) {
+        const lvl = item.tingkat || 'sedang'
+        if (!grouped[lvl]) grouped[lvl] = []
+        grouped[lvl].push(item)
+      }
+      const diffKey = String(tingkat || 'sedang').toLowerCase()
+      const order = diffKey === 'mudah'
+        ? ['mudah', 'sedang', 'sulit']
+        : diffKey === 'sulit'
+          ? ['sulit', 'sedang', 'mudah']
+          : ['sedang', 'mudah', 'sulit']
+      const orderedItems = order.flatMap((lvl) => shuffle(grouped[lvl] || []))
 
-    if (soal.length < targetCount && fallbackBank.length) {
-      for (const item of shuffle(fallbackBank)) {
+      for (const item of orderedItems) {
         if (soal.length >= targetCount) break
         const qText = String(item.pertanyaan || '').trim()
         const qKey = qText.toLowerCase()
@@ -1224,6 +977,7 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
           nomor: soal.length + 1,
           tipe: 'uraian',
           materi: cleanTopik,
+          tingkat: item.tingkat || tingkat,
           pertanyaan: qText,
           pilihan: null,
           kunci,
@@ -1237,6 +991,37 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
           ]
         })
       }
+    }
+
+    // 2. Lengkapi dari dataset lokal khusus kelas yang sama (atau lintas kelas hanya jika topik custom benar-benar kosong)
+    const datasetPool = gradeMatches.length ? shuffle(gradeMatches) : shuffle(allMatches)
+    for (const row of datasetPool) {
+      if (soal.length >= targetCount) break
+      const qText = String(row.pertanyaan_atau_topik || cleanTopik).trim()
+      const qKey = qText.toLowerCase()
+      if (usedQuestions.has(qKey)) continue
+      usedQuestions.add(qKey)
+
+      const kunci = String(row.jawaban || '')
+      const firstSentence = kunci.split(/(?<=[.!?])\s/)[0] || kunci
+      const kwList = String(row.kata_kunci || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3)
+      soal.push({
+        nomor: soal.length + 1,
+        tipe: 'uraian',
+        materi: qText,
+        tingkat,
+        pertanyaan: qText,
+        pilihan: null,
+        kunci,
+        nilai_benar: kunci,
+        kata_kunci_penilaian: extractKeywords(kunci, 6),
+        pembahasan: kunci,
+        petunjuk: [
+          `Baca pertanyaannya pelan-pelan. Kata kuncinya: ${kwList.join(', ') || 'perhatikan kata penting di soal'}.`,
+          `Ingat kembali materi "${row.capaian_pembelajaran || cleanTopik}". Coba tulis dengan kalimatmu sendiri.`,
+          `Petunjuk terakhir: ${firstSentence}`
+        ]
+      })
     }
   }
 
