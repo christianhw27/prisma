@@ -54,8 +54,10 @@ const currentExamTutorial = computed(() => {
   return map[type] || map.multiple_choice
 })
 
-// Timer state
+// Timer & error state
 const remainingSeconds = ref(null)
+const submitError = ref('')
+const questionOrder = ref([])
 let timerInterval = null
 let unsubscribeRoom = null
 let progressSyncTimer = null
@@ -117,7 +119,8 @@ function saveLocalSession() {
   sessionStorage.setItem(SESSION_KEY, JSON.stringify({
     roomCode: activeRoom.value.roomCode,
     participant: activeParticipant.value,
-    answers: answers.value
+    answers: answers.value,
+    questionOrder: questionOrder.value
   }))
   if (phase.value === 'running') {
     scheduleProgressSync()
@@ -133,10 +136,24 @@ function shuffleArray(arr) {
   return copy
 }
 
-function setupQuestions(room) {
+function setupQuestions(room, savedOrder = null) {
   const raw = Array.isArray(room?.questions) ? room.questions : []
   if (questions.value.length > 0) return
-  questions.value = room?.settings?.shuffleQuestions ? shuffleArray(raw) : raw
+
+  if (
+    Array.isArray(savedOrder) &&
+    savedOrder.length === raw.length &&
+    savedOrder.every(idx => Number.isInteger(idx) && idx >= 0 && idx < raw.length)
+  ) {
+    questionOrder.value = [...savedOrder]
+    questions.value = savedOrder.map(idx => raw[idx])
+    return
+  }
+
+  const indices = raw.map((_, idx) => idx)
+  const finalOrder = room?.settings?.shuffleQuestions ? shuffleArray(indices) : indices
+  questionOrder.value = finalOrder
+  questions.value = finalOrder.map(idx => raw[idx])
 }
 
 function getShuffledOrderOptions(q) {
@@ -241,9 +258,12 @@ function attachRealtime(roomId) {
       lobbyParticipantsCount.value = sessionList.length
       if (activeParticipant.value) {
         const stillThere = sessionList.find(p => p.id === activeParticipant.value.id)
-        if (!stillThere && activeRoom.value?.status === 'waiting') {
-          // Dikeluarkan oleh guru dari lobby
-          handleLeaveRoom('Kamu telah dikeluarkan dari ruang tunggu oleh guru.')
+        if (!stillThere && activeParticipant.value.status !== 'submitted') {
+          if (activeRoom.value?.status === 'waiting') {
+            handleLeaveRoom('Kamu telah dikeluarkan dari ruang tunggu oleh guru.')
+          } else if (activeRoom.value?.status === 'running') {
+            handleLeaveRoom('Sesi pengerjaanmu telah dihentikan oleh guru.')
+          }
         }
       }
     }
@@ -316,6 +336,7 @@ function updateTextAnswer(qIdx, val) {
 async function handleSubmitExam(auto = false) {
   if (isSubmitting.value || !activeRoom.value || !activeParticipant.value) return
   isSubmitting.value = true
+  submitError.value = ''
   showConfirmSubmit.value = false
   stopSpeaking()
 
@@ -331,15 +352,20 @@ async function handleSubmitExam(auto = false) {
 
     const { score, correctCount, totalCount } = gradeExamAnswers(questions.value, finalAnswers)
     const submittedAt = new Date().toISOString()
-    const updated = await updateParticipantProgress(activeParticipant.value.id, activeRoom.value.id, {
-      status: 'submitted',
-      answers: answers.value,
-      sessionNumber: activeParticipant.value.sessionNumber,
-      score,
-      correctCount,
-      totalCount,
-      submittedAt
-    })
+    const updated = await updateParticipantProgress(
+      activeParticipant.value.id,
+      activeRoom.value.id,
+      {
+        status: 'submitted',
+        answers: answers.value,
+        sessionNumber: activeParticipant.value.sessionNumber,
+        score,
+        correctCount,
+        totalCount,
+        submittedAt
+      },
+      { throwOnError: true }
+    )
     activeParticipant.value = updated || {
       ...activeParticipant.value,
       status: 'submitted',
@@ -351,12 +377,14 @@ async function handleSubmitExam(auto = false) {
     }
     saveLocalSession()
     if (!auto) playFanfare()
-  } finally {
-    isSubmitting.value = false
     if (timerInterval) {
       clearInterval(timerInterval)
       timerInterval = null
     }
+  } catch (err) {
+    submitError.value = err?.message || 'Gagal mengirim jawaban ke server. Periksa koneksi internet lalu coba kirim lagi.'
+  } finally {
+    isSubmitting.value = false
   }
 }
 
@@ -373,8 +401,10 @@ function handleLeaveRoom(message = '') {
   activeRoom.value = null
   activeParticipant.value = null
   questions.value = []
+  questionOrder.value = []
   answers.value = {}
   currentIndex.value = 0
+  submitError.value = ''
   sessionStorage.removeItem(SESSION_KEY)
   if (message) joinError.value = message
 }
@@ -427,7 +457,7 @@ onMounted(async () => {
           activeRoom.value = room
           activeParticipant.value = parsed.participant
           answers.value = parsed.answers || {}
-          setupQuestions(room)
+          setupQuestions(room, parsed.questionOrder || null)
           attachRealtime(room.id)
           if (room.status === 'running' && parsed.participant.status !== 'submitted') {
             startTimerIfNeeded(room)
@@ -581,6 +611,34 @@ onUnmounted(() => {
 
     <!-- ==================== FASE 3: MENGERJAKAN UJIAN (RUNNER) ==================== -->
     <div v-else-if="phase === 'running'" class="space-y-5">
+      <!-- Peringatan Jika Room Dinonaktifkan Guru Di Tengah Sesi -->
+      <div
+        v-if="activeRoom.isActive === false"
+        class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5"
+      >
+        <AlertCircle class="w-5 h-5 text-amber-600 shrink-0" />
+        <span>Room sedang dinonaktifkan sementara oleh Ibu/Bapak Guru. Jawabanmu tetap tersimpan — tunggu arahan guru sebelum mengumpulkan ya.</span>
+      </div>
+
+      <!-- Error Pengiriman Jawaban + Tombol Coba Lagi -->
+      <div
+        v-if="submitError"
+        class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-2 font-semibold">
+          <AlertCircle class="w-5 h-5 text-rose-600 shrink-0" />
+          <span>{{ submitError }}</span>
+        </div>
+        <button
+          type="button"
+          @click="handleSubmitExam(false)"
+          :disabled="isSubmitting"
+          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+        >
+          {{ isSubmitting ? 'Mengirim...' : 'Coba Kirim Lagi' }}
+        </button>
+      </div>
+
       <!-- Top Bar Ujian -->
       <div class="card-prisma bg-white p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-3">

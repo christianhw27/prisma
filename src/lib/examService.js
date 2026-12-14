@@ -286,13 +286,27 @@ export async function joinExamRoom(rawCode, { studentName, studentAbsen = '' }) 
   if (!cleanName) {
     throw new Error('Nama lengkap wajib diisi sebelum masuk room.')
   }
+  const cleanAbsen = String(studentAbsen || '').trim()
 
   const currentSession = Number(room.sessionNumber || 1)
+  const existingParticipants = await fetchRoomParticipants(room.id)
+  const duplicate = existingParticipants.find(p =>
+    Number(p.sessionNumber || 1) === currentSession &&
+    String(p.studentName || '').trim().toLowerCase() === cleanName.toLowerCase() &&
+    String(p.studentAbsen || '').trim().toLowerCase() === cleanAbsen.toLowerCase()
+  )
+  if (duplicate) {
+    if (duplicate.status === 'submitted') {
+      throw new Error('Nama dan nomor absen ini sudah mengumpulkan ujian di sesi ini.')
+    }
+    throw new Error('Nama dan nomor absen ini sudah bergabung di sesi ini. Jika kamu sempat keluar, minta Ibu/Bapak Guru mengeluarkan nama lama terlebih dahulu.')
+  }
+
   const participant = normalizeParticipantRow({
     id: `part_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     roomId: room.id,
     studentName: cleanName,
-    studentAbsen: String(studentAbsen || '').trim(),
+    studentAbsen: cleanAbsen,
     status: room.status === 'running' ? 'working' : 'joined',
     sessionNumber: currentSession,
     answers: { _sessionNumber: currentSession },
@@ -372,7 +386,7 @@ export async function removeParticipant(participantId, roomId) {
 /**
  * Memperbarui progres atau mengumpulkan jawaban ujian siswa.
  */
-export async function updateParticipantProgress(participantId, roomId, patch) {
+export async function updateParticipantProgress(participantId, roomId, patch, { throwOnError = false } = {}) {
   if (isSupabaseConfigured) {
     const dbPatch = {}
     if (patch.status !== undefined) dbPatch.status = patch.status
@@ -397,6 +411,9 @@ export async function updateParticipantProgress(participantId, roomId, patch) {
     if (!error && data) {
       notifyLocalSync(roomId)
       return normalizeParticipantRow(data)
+    }
+    if (error && (throwOnError || patch.status === 'submitted')) {
+      throw new Error(error.message || 'Gagal mengirim jawaban ke server. Periksa koneksi internet lalu coba lagi.')
     }
   }
 
@@ -430,8 +447,8 @@ export function gradeExamAnswers(questions = [], answers = {}) {
         correctCount++
       }
     } else if (type === 'multi_select') {
-      const expectedArr = Array.isArray(q.correctIndices) ? [...q.correctIndices].map(Number).sort() : []
-      const actualArr = Array.isArray(ans) ? [...ans].map(Number).sort() : []
+      const expectedArr = Array.isArray(q.correctIndices) ? [...q.correctIndices].map(Number).sort((a, b) => a - b) : []
+      const actualArr = Array.isArray(ans) ? [...ans].map(Number).sort((a, b) => a - b) : []
       if (
         expectedArr.length > 0 &&
         expectedArr.length === actualArr.length &&

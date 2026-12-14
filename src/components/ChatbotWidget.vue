@@ -41,7 +41,6 @@ const isMaximized = ref(true)
 const showTooltip = ref(true)
 const activeTab = ref('chat') // 'chat' | 'latihan' | 'panduan'
 const selectedKelas = ref('')
-const isQuizMode = ref(false)
 const kelasOptions = ['', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6']
 
 // State Latihan Soal (tanpa pilihan ganda: isian angka untuk Matematika, uraian untuk materi lain)
@@ -343,7 +342,6 @@ const handleSend = async () => {
         foto: photo,
         pertanyaan: text || 'Jelaskan soal pada gambar ini',
         kelas: selectedKelas.value,
-        mode: isQuizMode.value ? 'kuis' : 'belajar',
         idSesi: sessionId
       })
     } else {
@@ -351,7 +349,6 @@ const handleSend = async () => {
         pertanyaan: text,
         kelas: selectedKelas.value,
         kategori: '',
-        mode: isQuizMode.value ? 'kuis' : 'belajar',
         idSesi: sessionId
       })
     }
@@ -400,7 +397,6 @@ const requestNextHint = async (msg) => {
       pertanyaan: msg.originalQuestion,
       kelas: selectedKelas.value,
       kategori: '',
-      mode: isQuizMode.value ? 'kuis' : 'belajar',
       tingkatBantuan: nextLevel,
       idSesi: getChatSessionId()
     })
@@ -477,7 +473,7 @@ const getSourceBadge = (sumber) => {
     case 'system_greeting':
       return { label: 'Sapaan Defi', icon: Bot, color: 'bg-[#FFF8F0] text-[#1E7A6F] border-[#1E7A6F]/30' }
     default:
-      return { label: 'Sahabat Belajar', icon: Sparkles, color: 'bg-[#FFF8F0] text-[#5B6474] border-[#8F8575]/25' }
+      return { label: 'Tips Bertanya', icon: HelpCircle, color: 'bg-[#FFF8F0] text-[#5B6474] border-[#8F8575]/25' }
   }
 }
 
@@ -831,10 +827,10 @@ const formatMarkdown = (txt) => {
         </button>
       </nav>
 
-      <!-- PENGATURAN CEPAT KELAS & MODE LATIHAN (KHUSUS TAB CHAT) -->
+      <!-- PENGATURAN CEPAT KELAS (KHUSUS TAB CHAT) -->
       <div
         v-if="activeTab === 'chat'"
-        class="bg-[#FFF8F0] border-b border-[#8F8575]/15 px-3.5 sm:px-5 py-2.5 flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0"
+        class="bg-[#FFF8F0] border-b border-[#8F8575]/15 px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3 shrink-0"
       >
         <div class="inline-flex items-center gap-2 bg-white border border-[#8F8575]/25 rounded-xl px-2.5 py-1.5">
           <label for="defi-kelas-select" class="text-xs font-semibold text-[#5B6474] whitespace-nowrap">Kelas</label>
@@ -848,28 +844,9 @@ const formatMarkdown = (txt) => {
             </option>
           </select>
         </div>
-
-        <button
-          type="button"
-          role="switch"
-          :aria-checked="isQuizMode"
-          @click="isQuizMode = !isQuizMode"
-          class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer"
-          :class="isQuizMode ? 'bg-[#E8F6F3] border-[#1E7A6F]/40 text-[#1E7A6F]' : 'bg-white border-[#8F8575]/25 text-[#5B6474] hover:border-[#1E7A6F]/30'"
-        >
-          <span
-            class="relative inline-flex h-4.5 w-8 items-center rounded-full transition-colors shrink-0"
-            :class="isQuizMode ? 'bg-[#1E7A6F]' : 'bg-[#8F8575]/35'"
-            aria-hidden="true"
-          >
-            <span
-              class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform"
-              :class="isQuizMode ? 'translate-x-4' : 'translate-x-0.5'"
-            ></span>
-          </span>
-          <span>Mode Latihan</span>
-          <span class="hidden sm:inline text-xs font-normal opacity-80">• {{ isQuizMode ? 'Kunci ditahan' : 'Jawab langsung' }}</span>
-        </button>
+        <span class="text-xs text-[#5B6474] truncate">
+          Minta "kunci jawaban" untuk petunjuk bertahap
+        </span>
       </div>
 
       <!-- TAB 2: LATIHAN SOAL (ISIAN & URAIAN + PETUNJUK BERTAHAP, TANPA PILIHAN GANDA) -->

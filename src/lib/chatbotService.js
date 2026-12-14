@@ -232,9 +232,12 @@ export async function sendChatText({
 
   return {
     sumber: 'client_fallback',
-    status: 'success',
-    jawaban: 'Halo! Kak Defi senang kamu bertanya. Kamu bisa tanyakan materi SD seperti fotosintesis, ide pokok, sila Pancasila, pecahan, atau menghitung angka (misal: "25 x 4"). Kamu juga bisa unggah foto soalmu ya.',
-    panduan_prompt: promptGuide
+    status: 'not_found',
+    jawaban: 'Maaf ya, Kak Defi belum menemukan materi yang pas untuk pertanyaan itu di bank materi PRISMA. Kamu bisa coba tulis kata kunci yang lebih spesifik, atau tanyakan langsung ke Ibu/Bapak Guru.',
+    panduan_prompt: promptGuide,
+    metadata: {
+      saran_pertanyaan: ['Apa itu fotosintesis?', 'Sebutkan sila-sila Pancasila!', 'Apa itu ide pokok paragraf?']
+    }
   }
 }
 
@@ -306,10 +309,7 @@ export async function sendChatPhoto({
 
   const sessionId = idSesi || getChatSessionId()
   const analysis = analyzePrompt(pertanyaan || '')
-  const useScaffolding = needsScaffolding(pertanyaan || '', mode, {
-    ...analysis,
-    terdeteksi_soal: true
-  })
+  const useScaffolding = needsScaffolding(pertanyaan || '', mode, analysis)
   const hintLevel = useScaffolding ? getHintLevel(tingkatBantuan, sessionId, pertanyaan || 'foto_soal') : null
   const scaffoldingMeta = buildScaffoldingMeta(useScaffolding, hintLevel)
 

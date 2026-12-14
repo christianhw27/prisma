@@ -913,7 +913,7 @@ export async function searchDefiDataset(query, filterKelas = null, filterKategor
     if (chapterResult) return chapterResult
   }
 
-  // 2. Ekstraksi Kata Kunci Konsep
+  // 2. Ekstraksi Kata Kunci Konsep (unik per konsep agar kata ganda/sinonim tidak menggelembungkan skor)
   const clean = query.toLowerCase().replace(/[^a-z0-9\s]/g, ' ')
 
   // Inferred filter kelas dari kata 'kelas X' jika ada
@@ -933,25 +933,38 @@ export async function searchDefiDataset(query, filterKelas = null, filterKategor
   }
 
   const allWords = cleanForTokens.split(/\s+/).filter(w => w.length > 0 && !INDO_STOPWORDS.has(w))
-  const contentWords = allWords.filter(w => !GENERIC_QUERY_WORDS.has(w) && !STRUCTURAL_WORDS.has(w))
+  const uniqueContentWords = [...new Set(
+    allWords.filter(w => !GENERIC_QUERY_WORDS.has(w) && !STRUCTURAL_WORDS.has(w))
+  )]
 
-  // Jika tidak ada kata subjek materi yang jelas, serahkan ke AI
-  if (contentWords.length === 0) return null
+  // Jika tidak ada kata subjek materi yang jelas, serahkan ke AI / fallback jujur
+  if (uniqueContentWords.length === 0) return null
 
-  // Terapkan lemma & perluas sinonim untuk kata konten
-  const queryTokens = new Set()
-  for (const w of contentWords) {
+  // Kelompokkan setiap konsep dengan lemma + sinonimnya (1 konsep hanya dihitung maks. 1 kali)
+  const conceptGroups = []
+  const seenLemmas = new Set()
+  for (const w of uniqueContentWords) {
     const lemma = INDO_LEMMA_MAP[w] || w
-    queryTokens.add(lemma)
+    if (seenLemmas.has(lemma)) continue
+    seenLemmas.add(lemma)
+    const variants = new Set([w, lemma])
     if (SYNONYMS[lemma]) {
-      for (const syn of SYNONYMS[lemma]) queryTokens.add(syn)
+      for (const syn of SYNONYMS[lemma]) variants.add(syn)
     }
+    conceptGroups.push({ lemma, variants: [...variants] })
   }
 
-  if (queryTokens.size === 0) return null
+  if (conceptGroups.length === 0) return null
+
+  const hasWord = (text, word) => {
+    if (!text || !word) return false
+    const esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, 'i').test(text)
+  }
 
   let best = null
   let bestScore = 0
+  let bestMatchedConcepts = 0
 
   for (const item of dataset) {
     // Filter kelas jika dipilih atau terdeteksi
@@ -968,45 +981,59 @@ export async function searchDefiDataset(query, filterKelas = null, filterKategor
     const keywords = (item.kata_kunci || '').toLowerCase()
 
     // Cocok persis seluruh frasa materi
-    if (clean.length > 8 && topic.includes(clean)) {
-      score += 40
+    if (clean.trim().length > 8 && topic.includes(clean.trim())) {
+      score += 45
     }
 
-    let matchedContentCount = 0
-    for (const token of queryTokens) {
-      let matched = false
-      if (topic.includes(token)) {
-        score += 15.0
-        matched = true
-      } else if (keywords.includes(token)) {
-        score += 9.0
-        matched = true
+    let matchedConcepts = 0
+    for (const group of conceptGroups) {
+      let groupScore = 0
+      for (const variant of group.variants) {
+        if (hasWord(topic, variant)) {
+          groupScore = Math.max(groupScore, 15.0)
+        } else if (hasWord(keywords, variant)) {
+          groupScore = Math.max(groupScore, 9.0)
+        }
       }
-      if (matched) matchedContentCount++
+      if (groupScore > 0) {
+        matchedConcepts++
+        score += groupScore
+      }
     }
 
-    // Jika tidak ada kata materi yang cocok di judul atau kata kunci, lewati
-    if (matchedContentCount === 0) continue
+    // Wajib ada kecocokan konsep nyata
+    if (matchedConcepts === 0) continue
 
-    const contentCoverage = matchedContentCount / contentWords.length
-    if (contentCoverage < 0.5 && score < 25) continue
+    // Ketat: cegah 1 kata umum (mis. "simbol") memaksa jawaban materi yang tidak nyambung (mis. "persen")
+    const conceptCoverage = matchedConcepts / conceptGroups.length
+    if (conceptGroups.length === 2 && matchedConcepts < 2) continue
+    if (conceptGroups.length >= 3 && conceptCoverage < 0.6) continue
+
+    // Jika user menanyakan aspek khusus (makna/simbol/lambang/perbedaan), pastikan topik dataset memang membahasnya
+    const nuancedTerms = ['makna', 'simbol', 'lambang', 'perbedaan', 'beda']
+    const asksNuance = nuancedTerms.some(t => hasWord(clean, t))
+    if (asksNuance && !nuancedTerms.some(t => hasWord(topic, t) || hasWord(keywords, t))) {
+      continue
+    }
 
     // Nilai tambahan untuk kata pelengkap jika materi utama sudah cocok
     for (const w of allWords.filter(w => GENERIC_QUERY_WORDS.has(w))) {
-      if (topic.includes(w)) score += 2.0
+      if (hasWord(topic, w)) score += 2.0
     }
 
     if (score > bestScore) {
       bestScore = score
       best = item
+      bestMatchedConcepts = matchedConcepts
     }
   }
 
-  if (best && bestScore >= 18.0) {
+  const minScore = conceptGroups.length >= 2 ? 24.0 : 15.0
+  if (best && bestScore >= minScore && bestMatchedConcepts > 0) {
     return {
       sumber: 'lokal_csv',
       status: 'success',
-      confidence: Math.min(1.0, Math.round((bestScore / 40) * 100) / 100),
+      confidence: Math.min(1.0, Math.round((bestScore / 45) * 100) / 100),
       jawaban: cleanJawaban(best.jawaban),
       metadata: {
         id_data: best.id_data,
