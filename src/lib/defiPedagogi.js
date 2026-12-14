@@ -661,35 +661,78 @@ function buatAngka(op, kelas, tingkat) {
   return [q * b, b, q]
 }
 
-function buatPengecoh(jawaban, a, b, op) {
-  const set = new Set([jawaban + 1, jawaban - 1, jawaban + 10, jawaban - 10, jawaban + 2])
+function pembahasanMatematika(a, b, op, jawaban) {
+  const ia = Math.trunc(a)
+  const ib = Math.trunc(b)
   if (op === 'add') {
-    set.add(Math.abs(a - b))
-    set.add(jawaban > 100 ? jawaban + 100 : jawaban + 5)
-  } else if (op === 'sub') {
-    set.add(a + b)
-  } else if (op === 'mul') {
-    set.add(a + b)
-    set.add(a * (b - 1))
-    set.add((a + 1) * b)
-  } else if (op === 'div') {
-    set.add(a - b)
-    set.add(jawaban * 2)
+    if (ia <= 10 && ib <= 10) {
+      return `Mulai dari ${ia}, hitung maju ${ib} langkah. Hasilnya ${ia} + ${ib} = ${jawaban}.`
+    }
+    const sa = ia % 10
+    const sb = ib % 10
+    const ss = sa + sb
+    const sisa = ss >= 10 ? ` (tulis ${ss % 10}, simpan 1 puluhan)` : ''
+    return `Jumlahkan satuan dulu: ${sa} + ${sb} = ${ss}${sisa}, lalu jumlahkan puluhan/ratusannya. Jadi ${ia} + ${ib} = ${jawaban}.`
   }
-  return shuffle([...set].filter((k) => k >= 0 && k !== jawaban)).slice(0, 3)
+  if (op === 'sub') {
+    if (ia <= 10 && ib <= 10) {
+      return `Mulai dari ${ia}, hitung mundur ${ib} langkah. Hasilnya ${ia} - ${ib} = ${jawaban}.`
+    }
+    const sa = ia % 10
+    const sb = ib % 10
+    const step = sa >= sb
+      ? `Kurangkan satuan: ${sa} - ${sb} = ${sa - sb}`
+      : `Pinjam 1 puluhan: ${sa + 10} - ${sb} = ${sa + 10 - sb}`
+    return `${step}, lalu kurangkan puluhan/ratusannya. Jadi ${ia} - ${ib} = ${jawaban}.`
+  }
+  if (op === 'mul') {
+    const besar = Math.max(ia, ib)
+    const kecil = Math.min(ia, ib)
+    if (besar <= 10) {
+      return `${ia} x ${ib} artinya ${ib} dijumlahkan ${ia} kali: ${Array(ia).fill(ib).join(' + ')} = ${jawaban}.`
+    }
+    const puluhan = Math.floor(besar / 10) * 10
+    const satuan = besar % 10
+    return `Pecah ${besar} = ${puluhan} + ${satuan}. Hitung (${puluhan} x ${kecil} = ${puluhan * kecil}) + (${satuan} x ${kecil} = ${satuan * kecil}) = ${jawaban}.`
+  }
+  if (op === 'div') {
+    return `Cek dengan perkalian kebalikannya: ${ib} x ${jawaban} = ${ia}. Jadi ${ia} : ${ib} = ${jawaban}.`
+  }
+  return `${ia} ${OP_SIMBOL[op] || ''} ${ib} = ${jawaban}.`
 }
 
-export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jumlah = 5, tipe = 'pilihan_ganda', tingkat = 'sedang', dataset = [] } = {}) {
+function isCleanPracticeRow(row) {
+  const id = String(row?.id_data || '')
+  if (id.includes('KUIS')) return false
+  const text = `${row?.pertanyaan_atau_topik || ''} ${row?.jawaban || ''} ${row?.kategori || ''}`.toLowerCase()
+  if (/kunci\s*jawaban|soal\s*\d|pembahasan\s*lengkap|kuis|pilihan\s*gambar/.test(text)) return false
+  if (/(?:^|\s)[a-d]\.\s+\S/i.test(row?.pertanyaan_atau_topik || '')) return false
+  return Boolean(String(row?.pertanyaan_atau_topik || '').trim() && String(row?.jawaban || '').trim())
+}
+
+export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jumlah = 5, tingkat = 'sedang', dataset = [] } = {}) {
+  const cleanTopik = String(topik || '').trim()
+  const blocked = checkContext(cleanTopik)
+  if (blocked) {
+    return { blocked: true, refusal: blocked }
+  }
+
   const k = kelasKeAngka(kelas)
-  let ops = topikKeOperasi(topik)
+  const targetCount = Math.max(1, Math.min(10, Number(jumlah) || 5))
+  let ops = topikKeOperasi(cleanTopik)
+  let catatan = null
+  let topikTidakDitemukan = false
+  let bentuk = ops ? 'isian' : 'uraian'
   const soal = []
 
   if (ops) {
-    if (k === 1) ops = ops.filter((o) => o === 'add' || o === 'sub')
-    if (!ops.length) ops = ['add', 'sub']
+    if (k === 1 && ops.some((o) => o === 'mul' || o === 'div')) {
+      ops = ['add', 'sub']
+      catatan = 'Untuk Kelas 1, latihan difokuskan pada Penjumlahan dan Pengurangan dulu ya agar sesuai materi.'
+    }
     const used = new Set()
     let tries = 0
-    while (soal.length < jumlah && tries < jumlah * 20) {
+    while (soal.length < targetCount && tries < targetCount * 25) {
       tries++
       const op = pickRandom(ops)
       const [a, b, jawaban] = buatAngka(op, k, tingkat)
@@ -710,52 +753,47 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
       if (used.has(pertanyaan)) continue
       used.add(pertanyaan)
 
-      const soalTipe = tipe === 'campuran' ? (Math.random() < 0.5 ? 'pilihan_ganda' : 'isian') : tipe
-      let pilihan = null
-      let kunci = String(jawaban)
-      if (soalTipe === 'pilihan_ganda') {
-        const opsi = buatPengecoh(jawaban, a, b, op)
-        opsi.push(jawaban)
-        while (opsi.length < 4) opsi.push(jawaban + randInt(3, 20))
-        const shuffled = shuffle(opsi)
-        const huruf = ['A', 'B', 'C', 'D']
-        pilihan = {}
-        shuffled.forEach((v, idx) => { pilihan[huruf[idx]] = String(v) })
-        kunci = huruf[shuffled.indexOf(jawaban)]
-      }
-
+      // Tanpa pilihan ganda: semua soal matematika berformat isian angka
       soal.push({
         nomor: soal.length + 1,
-        tipe: soalTipe,
+        tipe: 'isian',
         materi: OP_LABEL[op],
         pertanyaan,
-        pilihan,
-        kunci,
+        pilihan: null,
+        kunci: String(jawaban),
         nilai_benar: String(jawaban),
-        pembahasan: `${a} ${simbol} ${b} = ${jawaban}.`,
+        pembahasan: pembahasanMatematika(a, b, op, jawaban),
         petunjuk: petunjukMatematika(a, b, op)
       })
     }
   } else if (Array.isArray(dataset) && dataset.length) {
-    const t = String(topik || '').toLowerCase().trim()
-    const terms = t.split(/\s+/).filter((w) => w.length > 2)
-    let matches = dataset.filter((row) => {
-      const hay = `${row.pertanyaan_atau_topik || ''} ${row.kata_kunci || ''} ${row.capaian_pembelajaran || ''}`.toLowerCase()
-      return terms.some((w) => hay.includes(w))
-    })
+    const cleanRows = dataset.filter(isCleanPracticeRow)
+    const terms = cleanTopik.toLowerCase().split(/\s+/).filter((w) => w.length > 2)
+    let matches = terms.length
+      ? cleanRows.filter((row) => {
+          const hay = `${row.pertanyaan_atau_topik || ''} ${row.kata_kunci || ''} ${row.capaian_pembelajaran || ''}`.toLowerCase()
+          return terms.some((w) => hay.includes(w))
+        })
+      : []
+
     if (!matches.length) {
-      matches = dataset.filter((row) => kelasKeAngka(row.kelas) === k)
+      topikTidakDitemukan = true
+      const byClass = cleanRows.filter((row) => kelasKeAngka(row.kelas) === k)
+      matches = byClass.length ? byClass : cleanRows
+      catatan = `Topik "${cleanTopik}" belum ditemukan di bank materi, jadi Defi pilihkan latihan umum untuk Kelas ${k} ya.`
     }
-    const picked = shuffle(matches.length ? matches : dataset).slice(0, jumlah)
+
+    const picked = shuffle(matches).slice(0, targetCount)
     picked.forEach((row, idx) => {
       const kunci = String(row.jawaban || '')
       const firstSentence = kunci.split(/(?<=[.!?])\s/)[0] || kunci
       const kwList = String(row.kata_kunci || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 3)
+      // Tanpa pilihan ganda: semua soal non-matematika berformat uraian singkat
       soal.push({
         nomor: idx + 1,
         tipe: 'uraian',
-        materi: String(row.pertanyaan_atau_topik || topik),
-        pertanyaan: String(row.pertanyaan_atau_topik || topik),
+        materi: String(row.pertanyaan_atau_topik || cleanTopik),
+        pertanyaan: String(row.pertanyaan_atau_topik || cleanTopik),
         pilihan: null,
         kunci,
         nilai_benar: kunci,
@@ -763,7 +801,7 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
         pembahasan: kunci,
         petunjuk: [
           `Baca pertanyaannya pelan-pelan. Kata kuncinya: ${kwList.join(', ') || 'perhatikan kata penting di soal'}.`,
-          `Ingat kembali materi "${row.capaian_pembelajaran || topik}". Coba tulis dengan kalimatmu sendiri.`,
+          `Ingat kembali materi "${row.capaian_pembelajaran || cleanTopik}". Coba tulis dengan kalimatmu sendiri.`,
           `Petunjuk terakhir: ${firstSentence}`
         ]
       })
@@ -776,8 +814,16 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
   })
 
   return {
+    blocked: false,
     id_kuis: `kuis-${Date.now()}`,
-    info: { topik: topik || 'Latihan', kelas: `Kelas ${k}`, tingkat, tipe },
+    info: {
+      topik: cleanTopik || 'Latihan',
+      kelas: `Kelas ${k}`,
+      tingkat,
+      bentuk,
+      catatan,
+      topikTidakDitemukan
+    },
     soal,
     progres
   }

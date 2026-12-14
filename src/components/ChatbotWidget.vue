@@ -44,57 +44,125 @@ const selectedKelas = ref('')
 const isQuizMode = ref(false)
 const kelasOptions = ['', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6']
 
-// State Latihan Soal
-const quizTopik = ref('perkalian')
+// State Latihan Soal (tanpa pilihan ganda: isian angka untuk Matematika, uraian untuk materi lain)
+const QUIZ_STORAGE_KEY = 'prisma_defi_practice_quiz'
+const quizTopicChips = [
+  'Penjumlahan',
+  'Pengurangan',
+  'Perkalian',
+  'Pembagian',
+  'Operasi Hitung',
+  'Fotosintesis',
+  'Pancasila',
+  'Ide Pokok'
+]
+const quizTopik = ref('Perkalian')
 const quizKelas = ref('Kelas 3')
 const quizJumlah = ref(5)
-const quizTipe = ref('pilihan_ganda')
 const quizTingkat = ref('sedang')
 const isGeneratingQuiz = ref(false)
+const quizBlockedNotice = ref(null)
 const activeQuiz = ref(null)
 const quizAnswers = ref({})
 const quizFeedback = ref({})
 const quizSummary = ref({ total_soal: 0, selesai: 0, benar: 0 })
 
+const persistQuizState = () => {
+  try {
+    if (!activeQuiz.value) {
+      sessionStorage.removeItem(QUIZ_STORAGE_KEY)
+      return
+    }
+    sessionStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify({
+      activeQuiz: activeQuiz.value,
+      quizAnswers: quizAnswers.value,
+      quizFeedback: quizFeedback.value,
+      quizSummary: quizSummary.value
+    }))
+  } catch {
+    // ignore storage errors
+  }
+}
+
+const restoreQuizState = () => {
+  try {
+    const raw = sessionStorage.getItem(QUIZ_STORAGE_KEY)
+    if (!raw) return
+    const saved = JSON.parse(raw)
+    if (saved?.activeQuiz?.soal?.length) {
+      activeQuiz.value = saved.activeQuiz
+      quizAnswers.value = saved.quizAnswers || {}
+      quizFeedback.value = saved.quizFeedback || {}
+      quizSummary.value = saved.quizSummary || getPracticeSummary(saved.activeQuiz)
+    }
+  } catch {
+    // ignore corrupted storage
+  }
+}
+restoreQuizState()
+
 // State Pemeriksa Pertanyaan (Tab Cara Bertanya)
 const draftPrompt = ref('')
 const draftCheckResult = ref(null)
 
+const selectQuizTopicChip = (topic) => {
+  quizTopik.value = topic
+  quizBlockedNotice.value = null
+}
+
 const handleCreateQuiz = async () => {
-  if (!quizTopik.value.trim()) return
+  const cleanTopic = quizTopik.value.trim()
+  if (!cleanTopic) return
   isGeneratingQuiz.value = true
+  quizBlockedNotice.value = null
   try {
     const q = await generatePracticeQuiz({
-      topik: quizTopik.value.trim(),
+      topik: cleanTopic,
       kelas: quizKelas.value,
       jumlah: Number(quizJumlah.value) || 5,
-      tipe: quizTipe.value,
       tingkat: quizTingkat.value
     })
+    if (q?.blocked) {
+      quizBlockedNotice.value = q.refusal
+      return
+    }
     activeQuiz.value = q
     quizAnswers.value = {}
     quizFeedback.value = {}
     quizSummary.value = getPracticeSummary(q)
+    persistQuizState()
   } finally {
     isGeneratingQuiz.value = false
   }
+}
+
+const resetPracticeQuiz = () => {
+  activeQuiz.value = null
+  quizAnswers.value = {}
+  quizFeedback.value = {}
+  quizBlockedNotice.value = null
+  quizSummary.value = { total_soal: 0, selesai: 0, benar: 0 }
+  persistQuizState()
 }
 
 const handleCheckQuizAnswer = (nomor) => {
   if (!activeQuiz.value) return
   const ans = quizAnswers.value[nomor]
   if (!ans || !String(ans).trim()) {
-    quizFeedback.value[nomor] = { status: 'kosong', jawaban: 'Isi jawabanmu dulu ya.' }
+    quizFeedback.value[nomor] = { status: 'kosong', jawaban: 'Isi jawabanmu dulu ya sebelum dicek.' }
+    persistQuizState()
     return
   }
   const res = submitPracticeAnswer(activeQuiz.value, nomor, ans)
   quizFeedback.value[nomor] = res
   quizSummary.value = getPracticeSummary(activeQuiz.value)
+  persistQuizState()
 }
 
 const handleQuizHint = (nomor) => {
   if (!activeQuiz.value) return
   quizFeedback.value[nomor] = requestPracticeHint(activeQuiz.value, nomor)
+  persistQuizState()
 }
 
 const isQuestionDone = (nomor) => {
@@ -804,34 +872,54 @@ const formatMarkdown = (txt) => {
         </button>
       </div>
 
-      <!-- TAB 2: LATIHAN SOAL (BANK SOAL + PETUNJUK BERTAHAP) -->
+      <!-- TAB 2: LATIHAN SOAL (ISIAN & URAIAN + PETUNJUK BERTAHAP, TANPA PILIHAN GANDA) -->
       <div
         v-if="activeTab === 'latihan'"
         class="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-4 bg-[#FFF8F0]/60"
       >
-        <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-3">
-          <p class="text-xs text-[#5B6474] leading-relaxed">
-            Buat soal latihan otomatis. Jika jawabanmu belum tepat, Defi memberi <strong>petunjuk bertahap</strong> sebelum pembahasan.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Topik Latihan</label>
-              <input
-                v-model="quizTopik"
-                type="text"
-                placeholder="Contoh: perkalian, penjumlahan, pembagian, fotosintesis"
-                class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445] focus:outline-none focus:border-[#1E7A6F]"
-              />
+        <form @submit.prevent="handleCreateQuiz" class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-3.5">
+          <div class="space-y-1">
+            <h3 class="font-['Baloo_2'] font-bold text-base text-[#2B3445]">Latihan Soal Mandiri</h3>
+            <p class="text-xs text-[#5B6474] leading-relaxed">
+              Semua soal berbentuk <strong>isian angka</strong> (Matematika) atau <strong>uraian singkat</strong> (materi lain), tanpa pilihan ganda. Jika belum tepat, Defi memberi petunjuk bertahap dulu.
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="quiz-topik-input" class="block text-xs font-semibold text-[#2B3445]">Topik Latihan</label>
+            <input
+              id="quiz-topik-input"
+              v-model="quizTopik"
+              type="text"
+              placeholder="Contoh: perkalian, penjumlahan, fotosintesis, pancasila"
+              class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445] focus:outline-none focus:border-[#1E7A6F]"
+            />
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button
+                v-for="chip in quizTopicChips"
+                :key="chip"
+                type="button"
+                @click="selectQuizTopicChip(chip)"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer"
+                :class="quizTopik.toLowerCase() === chip.toLowerCase()
+                  ? 'bg-[#1E7A6F] border-[#1E7A6F] text-white'
+                  : 'bg-[#FFF8F0] border-[#8F8575]/25 text-[#2B3445] hover:border-[#1E7A6F]'"
+              >
+                {{ chip }}
+              </button>
             </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Kelas</label>
-              <select v-model="quizKelas" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+              <label for="quiz-kelas-select" class="block text-xs font-semibold text-[#2B3445] mb-1">Kelas</label>
+              <select id="quiz-kelas-select" v-model="quizKelas" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
                 <option v-for="k in kelasOptions.slice(1)" :key="k" :value="k">{{ k }}</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Jumlah Soal</label>
-              <select v-model.number="quizJumlah" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+              <label for="quiz-jumlah-select" class="block text-xs font-semibold text-[#2B3445] mb-1">Jumlah Soal</label>
+              <select id="quiz-jumlah-select" v-model.number="quizJumlah" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
                 <option :value="3">3 Soal</option>
                 <option :value="5">5 Soal</option>
                 <option :value="8">8 Soal</option>
@@ -839,37 +927,53 @@ const formatMarkdown = (txt) => {
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Bentuk Soal</label>
-              <select v-model="quizTipe" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
-                <option value="pilihan_ganda">Pilihan Ganda</option>
-                <option value="isian">Isian Angka</option>
-                <option value="campuran">Campuran</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-[#2B3445] mb-1">Tingkat Kesulitan</label>
-              <select v-model="quizTingkat" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
+              <label for="quiz-tingkat-select" class="block text-xs font-semibold text-[#2B3445] mb-1">Tingkat</label>
+              <select id="quiz-tingkat-select" v-model="quizTingkat" class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs font-medium text-[#2B3445]">
                 <option value="mudah">Mudah</option>
                 <option value="sedang">Sedang</option>
                 <option value="sulit">Sulit</option>
               </select>
             </div>
           </div>
+
           <button
-            type="button"
-            @click="handleCreateQuiz"
+            type="submit"
             :disabled="!quizTopik.trim() || isGeneratingQuiz"
             class="w-full py-2.5 px-4 rounded-xl bg-[#1E7A6F] hover:bg-[#165B53] text-white text-xs sm:text-sm font-bold transition cursor-pointer disabled:opacity-50"
           >
             {{ isGeneratingQuiz ? 'Menyiapkan Soal...' : 'Buat Soal Latihan' }}
           </button>
+        </form>
+
+        <!-- Pemberitahuan Guardrail Bila Topik Di Luar Pelajaran SD -->
+        <div
+          v-if="quizBlockedNotice"
+          class="bg-rose-50 rounded-2xl border border-rose-200 p-4 space-y-2.5 text-xs text-rose-900"
+        >
+          <div class="flex items-start gap-2">
+            <AlertCircle class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <p class="leading-relaxed">{{ quizBlockedNotice.jawaban }}</p>
+          </div>
+          <div v-if="quizBlockedNotice.metadata?.saran_pertanyaan?.length" class="flex flex-wrap gap-1.5 pl-6">
+            <button
+              v-for="saran in quizTopicChips.slice(0, 4)"
+              :key="saran"
+              type="button"
+              @click="selectQuizTopicChip(saran); handleCreateQuiz()"
+              class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 font-semibold hover:bg-rose-100 cursor-pointer"
+            >
+              Coba: {{ saran }}
+            </button>
+          </div>
         </div>
 
         <!-- Daftar Soal Latihan Aktif -->
         <div v-if="activeQuiz" class="space-y-3">
-          <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-3.5 space-y-2">
-            <div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#2B3445]">
-              <span>Latihan: {{ activeQuiz.info.topik }} ({{ activeQuiz.info.kelas }})</span>
+          <div class="bg-white rounded-2xl border border-[#8F8575]/20 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-[#2B3445]">
+              <span>
+                Latihan: {{ activeQuiz.info.topik }} ({{ activeQuiz.info.kelas }} • {{ activeQuiz.info.bentuk === 'isian' ? 'Isian Angka' : 'Uraian Singkat' }})
+              </span>
               <span class="text-[#1E7A6F]">Benar {{ quizSummary.benar }}/{{ quizSummary.total_soal }}</span>
             </div>
             <div class="w-full h-2.5 rounded-full bg-[#FFF8F0] overflow-hidden border border-[#8F8575]/15">
@@ -878,90 +982,121 @@ const formatMarkdown = (txt) => {
                 :style="{ width: `${quizSummary.total_soal ? (quizSummary.selesai / quizSummary.total_soal) * 100 : 0}%` }"
               ></div>
             </div>
+            <div
+              v-if="activeQuiz.info.catatan"
+              class="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed"
+            >
+              <AlertCircle class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>{{ activeQuiz.info.catatan }}</span>
+            </div>
           </div>
 
           <div
             v-for="soal in activeQuiz.soal"
-            :key="soal.nomor"
+            :key="`${activeQuiz.id_kuis}-${soal.nomor}`"
             class="bg-white rounded-2xl border border-[#8F8575]/20 p-4 space-y-3"
           >
-            <p class="text-sm font-bold text-[#2B3445] leading-snug">
-              {{ soal.nomor }}. {{ soal.pertanyaan }}
-            </p>
-
-            <!-- Pilihan Ganda -->
-            <div v-if="soal.pilihan" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                v-for="(val, key) in soal.pilihan"
-                :key="key"
-                type="button"
-                :disabled="isQuestionDone(soal.nomor)"
-                @click="quizAnswers[soal.nomor] = key"
-                class="px-3 py-2 rounded-xl border text-left text-xs font-semibold transition cursor-pointer disabled:cursor-default"
-                :class="quizAnswers[soal.nomor] === key ? 'bg-[#1E7A6F] border-[#1E7A6F] text-white' : 'bg-[#FFF8F0]/70 border-[#8F8575]/25 text-[#2B3445] hover:border-[#1E7A6F]'"
-              >
-                {{ key }}. {{ val }}
-              </button>
+            <div class="flex items-start gap-2.5">
+              <span class="w-7 h-7 rounded-full bg-[#1E7A6F] text-white font-['Baloo_2'] font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                {{ soal.nomor }}
+              </span>
+              <div class="min-w-0 flex-1 space-y-1">
+                <p class="text-sm sm:text-[15px] font-semibold text-[#2B3445] leading-snug">
+                  {{ soal.pertanyaan }}
+                </p>
+                <span class="inline-block text-xs font-medium text-[#5B6474]">
+                  {{ soal.tipe === 'uraian' ? 'Jawab dengan kalimatmu sendiri' : 'Ketik jawaban angka lalu tekan Enter atau Cek Jawaban' }}
+                </span>
+              </div>
             </div>
 
-            <!-- Isian / Uraian -->
+            <!-- Input Jawaban (tanpa pilihan ganda: hanya uraian atau isian angka) -->
             <textarea
-              v-else-if="soal.tipe === 'uraian'"
+              v-if="soal.tipe === 'uraian'"
+              :id="`quiz-answer-${soal.nomor}`"
               v-model="quizAnswers[soal.nomor]"
               :disabled="isQuestionDone(soal.nomor)"
               rows="2"
               placeholder="Tulis jawabanmu di sini..."
-              class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445]"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445] disabled:opacity-70"
             ></textarea>
             <input
               v-else
+              :id="`quiz-answer-${soal.nomor}`"
               v-model="quizAnswers[soal.nomor]"
               :disabled="isQuestionDone(soal.nomor)"
               type="text"
+              inputmode="numeric"
               placeholder="Tulis jawaban angka di sini..."
-              class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445]"
+              @keydown.enter.prevent="handleCheckQuizAnswer(soal.nomor)"
+              class="w-full px-3 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-sm font-semibold text-[#2B3445] disabled:opacity-70"
             />
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 :disabled="isQuestionDone(soal.nomor)"
                 @click="handleCheckQuizAnswer(soal.nomor)"
-                class="px-3.5 py-2 rounded-xl bg-[#1E7A6F] text-white text-xs font-bold hover:bg-[#165B53] transition cursor-pointer disabled:opacity-40"
+                class="px-3.5 py-2 rounded-xl bg-[#1E7A6F] text-white text-xs font-bold hover:bg-[#165B53] transition cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5"
               >
-                Cek Jawaban
+                <CheckCircle2 class="w-3.5 h-3.5" />
+                <span>Cek Jawaban</span>
               </button>
               <button
                 type="button"
                 :disabled="isQuestionDone(soal.nomor)"
                 @click="handleQuizHint(soal.nomor)"
-                class="px-3.5 py-2 rounded-xl bg-[#FFDE7A] text-[#2B3445] text-xs font-bold hover:bg-[#F5CE5E] transition cursor-pointer disabled:opacity-40"
+                class="px-3.5 py-2 rounded-xl bg-[#FFDE7A] text-[#2B3445] text-xs font-bold hover:bg-[#F5CE5E] transition cursor-pointer disabled:opacity-40 inline-flex items-center gap-1.5"
               >
-                Petunjuk
+                <HelpCircle class="w-3.5 h-3.5" />
+                <span>Petunjuk</span>
               </button>
             </div>
 
             <div
               v-if="quizFeedback[soal.nomor]"
-              class="p-3 rounded-xl text-xs leading-relaxed border"
+              class="p-3 rounded-xl text-xs leading-relaxed border flex items-start gap-2"
               :class="{
                 'bg-emerald-50 border-emerald-200 text-emerald-900': quizFeedback[soal.nomor].status === 'benar',
                 'bg-amber-50 border-amber-200 text-amber-900': quizFeedback[soal.nomor].status === 'coba_lagi' || quizFeedback[soal.nomor].status === 'kosong',
                 'bg-sky-50 border-sky-200 text-sky-900': quizFeedback[soal.nomor].status === 'petunjuk' || quizFeedback[soal.nomor].status === 'dibahas' || quizFeedback[soal.nomor].status === 'sudah_selesai'
               }"
             >
-              <p>{{ quizFeedback[soal.nomor].jawaban }}</p>
-              <p v-if="quizFeedback[soal.nomor].sisa_kesempatan !== undefined" class="mt-1 font-semibold">
-                Sisa kesempatan sebelum pembahasan: {{ quizFeedback[soal.nomor].sisa_kesempatan }}
-              </p>
+              <CheckCircle2 v-if="quizFeedback[soal.nomor].status === 'benar'" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <AlertCircle v-else-if="quizFeedback[soal.nomor].status === 'coba_lagi' || quizFeedback[soal.nomor].status === 'kosong'" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <HelpCircle v-else class="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+              <div class="min-w-0 flex-1 space-y-1">
+                <p>{{ quizFeedback[soal.nomor].jawaban }}</p>
+                <p v-if="quizFeedback[soal.nomor].sisa_kesempatan !== undefined" class="font-semibold">
+                  Sisa kesempatan sebelum pembahasan: {{ quizFeedback[soal.nomor].sisa_kesempatan }}
+                </p>
+              </div>
             </div>
           </div>
 
           <div
             v-if="quizSummary.total_soal > 0 && quizSummary.selesai === quizSummary.total_soal"
-            class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-bold text-center"
+            class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-bold text-center space-y-3"
           >
-            Hebat! Kamu menyelesaikan semua soal dengan {{ quizSummary.benar }} jawaban benar dari {{ quizSummary.total_soal }} soal.
+            <p>
+              Hebat! Kamu menyelesaikan semua soal dengan {{ quizSummary.benar }} jawaban benar dari {{ quizSummary.total_soal }} soal.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                @click="handleCreateQuiz"
+                class="px-4 py-2 rounded-xl bg-[#1E7A6F] hover:bg-[#165B53] text-white text-xs font-bold cursor-pointer transition"
+              >
+                Latihan Lagi
+              </button>
+              <button
+                type="button"
+                @click="resetPracticeQuiz"
+                class="px-4 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer transition"
+              >
+                Ganti Topik
+              </button>
+            </div>
           </div>
         </div>
       </div>
