@@ -45,22 +45,31 @@ const kelasOptions = ['', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5',
 
 // State Latihan Soal (tanpa pilihan ganda: isian angka untuk Matematika, uraian untuk materi lain)
 const QUIZ_STORAGE_KEY = 'prisma_defi_practice_quiz'
-const quizTopicChips = [
+const quizMathTopics = [
   'Penjumlahan',
   'Pengurangan',
   'Perkalian',
   'Pembagian',
-  'Operasi Hitung',
-  'Fotosintesis',
-  'Pancasila',
-  'Ide Pokok'
+  'Operasi Hitung'
 ]
+const quizMaterialTopics = [
+  'Bahasa Indonesia',
+  'IPA',
+  'IPS',
+  'IPAS',
+  'Pancasila',
+  'Bahasa Inggris',
+  'Seni Budaya',
+  'PJOK'
+]
+const quizTopicChips = [...quizMathTopics, ...quizMaterialTopics]
 const quizTopik = ref('Perkalian')
 const quizKelas = ref('Kelas 3')
 const quizJumlah = ref(5)
 const quizTingkat = ref('sedang')
 const isGeneratingQuiz = ref(false)
 const quizBlockedNotice = ref(null)
+const quizNotFoundNotice = ref(null)
 const activeQuiz = ref(null)
 const quizAnswers = ref({})
 const quizFeedback = ref({})
@@ -107,6 +116,7 @@ const draftCheckResult = ref(null)
 const selectQuizTopicChip = (topic) => {
   quizTopik.value = topic
   quizBlockedNotice.value = null
+  quizNotFoundNotice.value = null
 }
 
 const handleCreateQuiz = async () => {
@@ -114,6 +124,7 @@ const handleCreateQuiz = async () => {
   if (!cleanTopic) return
   isGeneratingQuiz.value = true
   quizBlockedNotice.value = null
+  quizNotFoundNotice.value = null
   try {
     const q = await generatePracticeQuiz({
       topik: cleanTopic,
@@ -123,6 +134,18 @@ const handleCreateQuiz = async () => {
     })
     if (q?.blocked) {
       quizBlockedNotice.value = q.refusal
+      return
+    }
+    if (q?.notFound || !q?.soal?.length) {
+      activeQuiz.value = null
+      quizAnswers.value = {}
+      quizFeedback.value = {}
+      quizSummary.value = { total_soal: 0, selesai: 0, benar: 0 }
+      quizNotFoundNotice.value = {
+        catatan: q?.info?.catatan || `Topik "${cleanTopic}" belum ditemukan di bank materi PRISMA.`,
+        saranTopik: q?.saranTopik || quizTopicChips
+      }
+      persistQuizState()
       return
     }
     activeQuiz.value = q
@@ -140,6 +163,7 @@ const resetPracticeQuiz = () => {
   quizAnswers.value = {}
   quizFeedback.value = {}
   quizBlockedNotice.value = null
+  quizNotFoundNotice.value = null
   quizSummary.value = { total_soal: 0, selesai: 0, benar: 0 }
   persistQuizState()
 }
@@ -359,7 +383,8 @@ const handleSend = async () => {
       sender: 'defi',
       text: result.jawaban,
       sumber: result.sumber,
-      originalQuestion: text || '',
+      originalQuestion: text || (photo ? 'Jelaskan soal pada gambar ini' : ''),
+      photoFile: photo || null,
       scaffolding: result.scaffolding || null,
       panduanPrompt: result.panduan_prompt || null,
       saranPertanyaan: result.metadata?.saran_pertanyaan || null,
@@ -388,18 +413,26 @@ const handleSend = async () => {
 }
 
 const requestNextHint = async (msg) => {
-  if (!msg?.originalQuestion || !msg?.scaffolding?.tingkat_berikutnya || isLoading.value) return
+  if ((!msg?.originalQuestion && !msg?.photoFile) || !msg?.scaffolding?.tingkat_berikutnya || isLoading.value) return
   const nextLevel = msg.scaffolding.tingkat_berikutnya
   isLoading.value = true
   scrollToBottom()
   try {
-    const result = await sendChatText({
-      pertanyaan: msg.originalQuestion,
-      kelas: selectedKelas.value,
-      kategori: '',
-      tingkatBantuan: nextLevel,
-      idSesi: getChatSessionId()
-    })
+    const result = msg.photoFile
+      ? await sendChatPhoto({
+          foto: msg.photoFile,
+          pertanyaan: msg.originalQuestion || 'Jelaskan soal pada gambar ini',
+          kelas: selectedKelas.value,
+          tingkatBantuan: nextLevel,
+          idSesi: getChatSessionId()
+        })
+      : await sendChatText({
+          pertanyaan: msg.originalQuestion,
+          kelas: selectedKelas.value,
+          kategori: '',
+          tingkatBantuan: nextLevel,
+          idSesi: getChatSessionId()
+        })
     const defiMsgId = `defi-hint-${Date.now()}`
     messages.value.push({
       id: defiMsgId,
@@ -407,6 +440,7 @@ const requestNextHint = async (msg) => {
       text: result.jawaban,
       sumber: result.sumber,
       originalQuestion: msg.originalQuestion,
+      photoFile: msg.photoFile || null,
       scaffolding: result.scaffolding || null,
       panduanPrompt: result.panduan_prompt || null,
       saranPertanyaan: result.metadata?.saran_pertanyaan || null,
@@ -845,7 +879,7 @@ const formatMarkdown = (txt) => {
           </select>
         </div>
         <span class="text-xs text-[#5B6474] truncate">
-          Minta "kunci jawaban" untuk petunjuk bertahap
+          Soal & foto dibimbing bertahap
         </span>
       </div>
 
@@ -862,28 +896,44 @@ const formatMarkdown = (txt) => {
             </p>
           </div>
 
-          <div class="space-y-1.5">
-            <label for="quiz-topik-input" class="block text-xs font-semibold text-[#2B3445]">Topik Latihan</label>
-            <input
-              id="quiz-topik-input"
-              v-model="quizTopik"
-              type="text"
-              placeholder="Contoh: perkalian, penjumlahan, fotosintesis, pancasila"
-              class="w-full px-3 py-2 rounded-xl bg-[#F8FAFC] border border-[#8F8575]/30 text-xs sm:text-sm text-[#2B3445] focus:outline-none focus:border-[#1E7A6F]"
-            />
-            <div class="flex flex-wrap gap-1.5 pt-0.5">
-              <button
-                v-for="chip in quizTopicChips"
-                :key="chip"
-                type="button"
-                @click="selectQuizTopicChip(chip)"
-                class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer"
-                :class="quizTopik.toLowerCase() === chip.toLowerCase()
-                  ? 'bg-[#1E7A6F] border-[#1E7A6F] text-white'
-                  : 'bg-[#FFF8F0] border-[#8F8575]/25 text-[#2B3445] hover:border-[#1E7A6F]'"
-              >
-                {{ chip }}
-              </button>
+          <div class="space-y-2.5" role="radiogroup" aria-label="Pilih Topik Latihan">
+            <div class="space-y-1.5">
+              <p class="text-xs font-semibold text-[#2B3445]">Matematika <span class="font-normal text-[#5B6474]">(Isian Angka)</span></p>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  v-for="chip in quizMathTopics"
+                  :key="chip"
+                  type="button"
+                  role="radio"
+                  :aria-checked="quizTopik.toLowerCase() === chip.toLowerCase()"
+                  @click="selectQuizTopicChip(chip)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"
+                  :class="quizTopik.toLowerCase() === chip.toLowerCase()
+                    ? 'bg-[#1E7A6F] border-[#1E7A6F] text-white shadow-2xs'
+                    : 'bg-[#FFF8F0] border-[#8F8575]/25 text-[#2B3445] hover:border-[#1E7A6F]'"
+                >
+                  {{ chip }}
+                </button>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <p class="text-xs font-semibold text-[#2B3445]">Materi Lain <span class="font-normal text-[#5B6474]">(Uraian Singkat)</span></p>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  v-for="chip in quizMaterialTopics"
+                  :key="chip"
+                  type="button"
+                  role="radio"
+                  :aria-checked="quizTopik.toLowerCase() === chip.toLowerCase()"
+                  @click="selectQuizTopicChip(chip)"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer"
+                  :class="quizTopik.toLowerCase() === chip.toLowerCase()
+                    ? 'bg-[#1E7A6F] border-[#1E7A6F] text-white shadow-2xs'
+                    : 'bg-[#FFF8F0] border-[#8F8575]/25 text-[#2B3445] hover:border-[#1E7A6F]'"
+                >
+                  {{ chip }}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -940,6 +990,28 @@ const formatMarkdown = (txt) => {
               class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 font-semibold hover:bg-rose-100 cursor-pointer"
             >
               Coba: {{ saran }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Pemberitahuan Bila Topik Tidak Ditemukan (tanpa soal acak di luar topik) -->
+        <div
+          v-if="quizNotFoundNotice"
+          class="bg-amber-50 rounded-2xl border border-amber-200 p-4 space-y-2.5 text-xs text-amber-900"
+        >
+          <div class="flex items-start gap-2">
+            <AlertCircle class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <p class="leading-relaxed">{{ quizNotFoundNotice.catatan }}</p>
+          </div>
+          <div v-if="quizNotFoundNotice.saranTopik?.length" class="flex flex-wrap gap-1.5 pl-6">
+            <button
+              v-for="saran in quizNotFoundNotice.saranTopik"
+              :key="saran"
+              type="button"
+              @click="selectQuizTopicChip(saran); handleCreateQuiz()"
+              class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-900 font-semibold hover:bg-amber-100 cursor-pointer"
+            >
+              {{ saran }}
             </button>
           </div>
         </div>

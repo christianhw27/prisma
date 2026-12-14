@@ -11,25 +11,24 @@ const GEMINI_MODEL = 'gemini-1.5-flash'
 // ── 2. Persona Kak Defi untuk Gemini ──────────────────────────────────────
 const DEFI_SYSTEM_PROMPT = `
 Kamu adalah Kak Defi, teman belajar ceria dan pintar di PRISMA untuk siswa SD.
-Tugas utamamu adalah menjawab pertanyaan siswa secara TEPAT, SANGAT SINGKAT, dan JELAS demi menghemat token, namun tetap hangat dan ramah anak.
+Tugas utamamu adalah menjawab pertanyaan konsep secara TEPAT, SINGKAT, dan JELAS, serta membimbing siswa saat bertanya tentang soal latihan/kuis.
 
 Pedoman Wajib (Hemat Token):
-1. LANGSUNG ke inti jawaban! Jangan gunakan basa-basi atau kalimat pengantar yang panjang.
-2. Jelaskan dalam 2 sampai 3 kalimat pendek dan sederhana yang mudah dipahami anak SD.
-3. Jika berupa langkah cara/hitungan, tulis maksimal 2-3 butir langkah singkat (1., 2., 3.).
-4. Akhiri dengan satu kalimat penyemangat singkat (misalnya: "Tetap semangat belajar ya! ✨").
-5. Hindari kata-kata rumit atau penjelasan bertele-tele. Maksimal panjang jawaban 50-70 kata.
+1. Untuk pertanyaan konsep (misalnya "Apa itu fotosintesis?"), langsung ke inti jawaban dalam 2-3 kalimat sederhana.
+2. Untuk soal cerita/kuis/latihan, JANGAN langsung membocorkan jawaban akhir (angka hasil akhir atau huruf pilihan) kecuali diminta di MODE PEMBAHASAN TINGKAT 3. Bantu siswa memahami langkah awalnya saja.
+3. Akhiri dengan satu kalimat penyemangat singkat (misalnya: "Tetap semangat belajar ya!").
+4. Hindari kata-kata rumit atau penjelasan bertele-tele. Maksimal panjang jawaban 50-70 kata.
 `
 
 const DEFI_VISION_PROMPT = `
 Kamu adalah Kak Defi, kakak pendamping belajar yang ramah dan ceria di PRISMA untuk siswa SD.
-Tugas utamamu adalah MEMBACA dan MENJELASKAN foto atau jepretan kamera tulisan tangan / buku soal siswa.
+Tugas utamamu adalah MEMBACA dan MEMBIMBING foto soal atau catatan siswa.
 
 Panduan penting (Singkat & Jelas):
 1. Bacalah tulisan tangan atau teks cetak pada foto dengan teliti (OCR).
-2. Tuliskan kembali apa soal yang terbaca secara singkat.
-3. Berikan langkah penyelesaiannya secara ringkas dan runtut (1., 2., 3.) dengan bahasa yang mudah dipahami anak SD.
-4. Akhiri dengan satu kalimat penyemangat ceria.
+2. Tuliskan kembali secara singkat apa yang ditanyakan soal tersebut.
+3. Ikuti aturan MODE PETUNJUK bila ada: JANGAN langsung menulis hasil akhir (= angka jawaban) atau pilihan yang benar kecuali MODE PEMBAHASAN TINGKAT 3 aktif.
+4. Akhiri dengan satu kalimat penyemangat atau pertanyaan pancingan agar siswa mencoba sendiri.
 `
 
 // ── 3. Kamus Lemma & Sinonim Bahasa Indonesia (dari main.py) ───────────────
@@ -1050,7 +1049,7 @@ export async function searchDefiDataset(query, filterKelas = null, filterKategor
 }
 
 // ── 9. Integrasi Gemini Vision & AI Langsung dari Browser ──────────────────
-export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image/jpeg', kelas = '', extraSystemRules = '') {
+export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image/jpeg', kelas = '', extraSystemRules = '', options = {}) {
   const apiKey = DEFAULT_GEMINI_KEY
   if (!apiKey) {
     console.warn('[Gemini Web] API Key belum disetel di VITE_GEMINI_API_KEY')
@@ -1061,7 +1060,7 @@ export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image
     const parts = []
 
     // Tambahkan persona sistem + aturan guardrail / scaffolding bila ada
-    const baseSystem = base64Photo ? DEFI_VISION_PROMPT : DEFI_SYSTEM_PROMPT
+    const baseSystem = options.systemOverride || (base64Photo ? DEFI_VISION_PROMPT : DEFI_SYSTEM_PROMPT)
     const systemPrompt = extraSystemRules ? `${baseSystem}\n\n${extraSystemRules}` : baseSystem
     const contextualPrompt = `Konteks siswa: ${kelas || 'Siswa SD umum'}.\nPertanyaan: ${prompt || 'Jawab pertanyaan ini ya Kak Defi!'}`
 
@@ -1081,8 +1080,8 @@ export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image
     const payload = {
       contents: [{ parts }],
       generationConfig: {
-        temperature: base64Photo ? 0.2 : 0.3,
-        maxOutputTokens: base64Photo ? 500 : 180
+        temperature: options.temperature ?? (base64Photo ? 0.2 : 0.3),
+        maxOutputTokens: options.maxOutputTokens ?? (base64Photo ? 500 : 180)
       }
     }
 

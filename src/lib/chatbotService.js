@@ -28,6 +28,8 @@ import {
   PANDUAN_PROMPTING,
   MAKS_TINGKAT_BANTUAN,
   createPracticeQuiz,
+  parseAiPracticeQuestions,
+  topikKeOperasi,
   submitPracticeAnswer,
   requestPracticeHint,
   getPracticeSummary
@@ -37,7 +39,34 @@ export { PANDUAN_PROMPTING, submitPracticeAnswer, requestPracticeHint, getPracti
 
 export async function generatePracticeQuiz(options = {}) {
   const dataset = await getClientDataset()
-  return createPracticeQuiz({ ...options, dataset })
+  const baseResult = createPracticeQuiz({ ...options, dataset })
+  if (baseResult?.blocked) return baseResult
+
+  const cleanTopik = String(options.topik || '').trim()
+  const targetCount = Math.max(1, Math.min(10, Number(options.jumlah) || 5))
+  const isMathTopic = Boolean(topikKeOperasi(cleanTopik))
+
+  // Untuk topik non-matematika yang tidak ada / kurang di bank materi lokal,
+  // coba buat soal URAIAN tepat sasaran lewat Gemini AI (TANPA pernah fallback ke soal pecahan acak).
+  if (!isMathTopic && (baseResult.notFound || baseResult.soal.length < targetCount)) {
+    const kelas = options.kelas || 'Kelas 3'
+    const tingkat = options.tingkat || 'sedang'
+    const aiPrompt =
+      `Buatkan tepat ${targetCount} soal latihan URAIAN SINGKAT (BUKAN pilihan ganda, tanpa opsi A/B/C/D) ` +
+      `untuk siswa SD ${kelas} tingkat ${tingkat} tentang topik "${cleanTopik}". ` +
+      `Semua soal WAJIB sesuai topik "${cleanTopik}". ` +
+      `Balas HANYA dengan array JSON valid tanpa markdown dengan format:\n` +
+      `[{"pertanyaan":"...","kunci":"...","kata_kunci_penilaian":["kata1","kata2"],"pembahasan":"...","petunjuk":["petunjuk 1 tanpa membocorkan jawaban","petunjuk 2","petunjuk 3"]}]`
+    const aiRaw = await askGeminiWeb(aiPrompt, null, null, kelas, GUARDRAIL_SYSTEM_RULES, {
+      systemOverride: 'Kamu pembuat soal SD berbahasa Indonesia. Balas HANYA array JSON valid sesuai format. Dilarang membuat pilihan ganda.',
+      maxOutputTokens: 950,
+      temperature: 0.35
+    })
+    const aiQuiz = parseAiPracticeQuestions(aiRaw, { topik: cleanTopik, kelas, tingkat, targetCount })
+    if (aiQuiz) return aiQuiz
+  }
+
+  return baseResult
 }
 
 const SESSION_KEY = 'prisma_defi_session_id'
@@ -309,7 +338,9 @@ export async function sendChatPhoto({
 
   const sessionId = idSesi || getChatSessionId()
   const analysis = analyzePrompt(pertanyaan || '')
-  const useScaffolding = needsScaffolding(pertanyaan || '', mode, analysis)
+  // Foto soal/kuis (seperti screenshot halaman kuis) selalu dibimbing bertahap agar tidak membocorkan jawaban
+  const photoAnalysis = { ...analysis, terdeteksi_soal: true }
+  const useScaffolding = needsScaffolding(pertanyaan || '', mode, photoAnalysis)
   const hintLevel = useScaffolding ? getHintLevel(tingkatBantuan, sessionId, pertanyaan || 'foto_soal') : null
   const scaffoldingMeta = buildScaffoldingMeta(useScaffolding, hintLevel)
 
@@ -317,7 +348,7 @@ export async function sendChatPhoto({
     const { base64Data, mimeType } = await compressImageForVision(foto)
     const promptText =
       pertanyaan ||
-      'Tolong baca tulisan tangan atau teks soal pada foto ini dengan teliti (OCR), lalu pandu siswa SD memahaminya langkah demi langkah!'
+      'Tolong baca tulisan tangan atau teks soal pada foto ini dengan teliti (OCR), lalu bimbing siswa SD memahaminya tanpa langsung membocorkan jawaban akhir!'
     const extraRules = useScaffolding
       ? `${GUARDRAIL_SYSTEM_RULES}\n\n${scaffoldingInstruction(hintLevel)}`
       : GUARDRAIL_SYSTEM_RULES

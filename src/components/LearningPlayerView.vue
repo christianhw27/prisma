@@ -3583,22 +3583,13 @@ onBeforeUnmount(() => {
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div v-if="isCurrentQuestionCorrect" class="flex items-center gap-2 shrink-0">
               <div
-                v-if="isCurrentQuestionCorrect"
                 class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#1E7A6F] text-white shadow-2xs shrink-0 flex items-center gap-1"
               >
                 <Sparkles class="w-3.5 h-3.5" />
                 <span>+{{ currentQuestion.points || 50 }} Poin</span>
               </div>
-              <button
-                type="button"
-                @click="isExplanationPopupOpen = false; playButtonPop()"
-                class="w-8 h-8 rounded-xl bg-black/5 hover:bg-black/10 flex items-center justify-center text-sm font-bold text-[#5B6474] cursor-pointer transition active:scale-95 shrink-0"
-                title="Tutup Pembahasan"
-              >
-                ✕
-              </button>
             </div>
           </div>
 

@@ -300,6 +300,12 @@ export function analyzePrompt(question) {
   const pgMatches = teks.match(POLA_PILIHAN_GANDA) || []
   const pilihanGanda = pgMatches.length >= 2
   const rumpang = /\.{3,}|…|_{3,}/.test(teks)
+  const angkaList = teks.match(/\d+(?:[.,]\d+)?/g) || []
+  const isSoalCerita =
+    angkaList.length >= 2 &&
+    kata.length >= 6 &&
+    /(berapa|jumlah|sisa|total|selisih|masing[- ]masing|setiap|dibagi|dikali|ditambah|dikurang|memetik|punya|membeli|memberi|diberi|mendapat|datang|pergi|di\s+keranjang|di\s+kebun)/i.test(teks)
+  const isLabelSoal = /\bsoal\s*(?:no\.?|nomor)?\s*\d+\b/i.test(teks)
 
   const hasil = {
     perlu_perbaikan: false,
@@ -307,11 +313,12 @@ export function analyzePrompt(question) {
     tips: null,
     contoh_perbaikan: null,
     pertanyaan_diperjelas: teks,
-    terdeteksi_soal: pilihanGanda || rumpang,
-    pilihan_ganda: pilihanGanda
+    terdeteksi_soal: pilihanGanda || rumpang || isSoalCerita || isLabelSoal,
+    pilihan_ganda: pilihanGanda,
+    soal_cerita: isSoalCerita
   }
 
-  if (adaKataTanya && !(pilihanGanda || rumpang)) {
+  if (adaKataTanya && !(pilihanGanda || rumpang || isSoalCerita || isLabelSoal)) {
     return hasil
   }
 
@@ -363,14 +370,17 @@ export function needsScaffolding(question, mode = 'belajar', analysis = {}) {
 export function scaffoldingInstruction(level) {
   if (level <= 1) {
     return (
-      'MODE PETUNJUK TINGKAT 1: Ini soal latihan. JANGAN menyebut jawaban akhir, angka hasil akhir, atau huruf pilihan yang benar. ' +
-      'Bantu siswa memahami maksud soal dan kata kuncinya, berikan satu petunjuk langkah pertama, lalu akhiri dengan pertanyaan pancingan agar siswa mencoba sendiri.'
+      'MODE PETUNJUK TINGKAT 1 (WAJIB TANPA BOCORAN): Ini soal latihan/kuis siswa. ' +
+      'DILARANG KERAS menyebut jawaban akhir, angka hasil akhir, bentuk "= <hasil>", atau huruf pilihan yang benar (A/B/C/D). ' +
+      'Contoh yang SALAH: "Jumlahkan: 5 + 4 = 9 tomat". Contoh yang BENAR: "Karena ditanyakan jumlah seluruhnya, kita perlu menjumlahkan tomat Sari dan tomat Nenek." ' +
+      'Bantu siswa memahami maksud soal dan kata kuncinya, berikan satu petunjuk langkah pertama saja, lalu akhiri dengan pertanyaan pancingan agar siswa menghitung atau memilih sendiri.'
     )
   }
   if (level === 2) {
     return (
-      'MODE PETUNJUK TINGKAT 2: Siswa sudah mencoba tetapi masih bingung. JANGAN menyebut jawaban akhir atau huruf pilihan yang benar. ' +
-      'Berikan petunjuk lebih spesifik: bantu langkah-langkah awal, sisakan langkah terakhir untuk siswa. Akhiri dengan ajakan menyelesaikan sendiri.'
+      'MODE PETUNJUK TINGKAT 2 (WAJIB TANPA BOCORAN): Siswa sudah mencoba tetapi masih bingung. ' +
+      'DILARANG KERAS menyebut jawaban akhir, hasil hitungan "= <hasil>", atau huruf pilihan yang benar. ' +
+      'Berikan petunjuk lebih spesifik: tuliskan rumus atau operasi yang dipakai (tanpa menuliskan hasil akhirnya), sisakan langkah terakhir untuk siswa hitung sendiri, lalu akhiri dengan ajakan mencoba.'
     )
   }
   return (
@@ -710,6 +720,145 @@ function isCleanPracticeRow(row) {
   return Boolean(String(row?.pertanyaan_atau_topik || '').trim() && String(row?.jawaban || '').trim())
 }
 
+const TOPIK_STOPWORDS = new Set([
+  'apa', 'itu', 'yang', 'dan', 'atau', 'untuk', 'dengan', 'pada', 'dalam', 'dari', 'di', 'ke',
+  'tentang', 'materi', 'pelajaran', 'soal', 'latihan', 'kelas', 'sd', 'bab', 'cara', 'ilmu',
+  'bantu', 'tolong', 'buat', 'buatkan', 'kasih'
+])
+
+const ALIAS_MAPEL_DATASET = {
+  ips: ['keragaman', 'budaya', 'merdeka', 'kepulauan', 'asean', 'kartini', 'pancasila', 'musyawarah', 'kewajiban', 'lalu lintas'],
+  'ilmu pengetahuan sosial': ['keragaman', 'budaya', 'merdeka', 'kepulauan', 'asean', 'kartini', 'pancasila', 'musyawarah', 'kewajiban', 'lalu lintas'],
+  'pengetahuan sosial': ['keragaman', 'budaya', 'merdeka', 'kepulauan', 'asean', 'kartini', 'pancasila', 'musyawarah', 'kewajiban', 'lalu lintas'],
+  ipa: ['fotosintesis', 'herbivora', 'siklus air', 'planet', 'bulan', 'jantung', 'energi', 'wujud benda'],
+  'ilmu pengetahuan alam': ['fotosintesis', 'herbivora', 'siklus air', 'planet', 'bulan', 'jantung', 'energi', 'wujud benda'],
+  'pengetahuan alam': ['fotosintesis', 'herbivora', 'siklus air', 'planet', 'bulan', 'jantung', 'energi', 'wujud benda'],
+  ipas: ['fotosintesis', 'herbivora', 'siklus air', 'planet', 'bulan', 'jantung', 'energi', 'wujud benda', 'keragaman', 'budaya', 'merdeka', 'kepulauan', 'asean'],
+  ppkn: ['pancasila', 'hak', 'kewajiban', 'musyawarah', 'keragaman'],
+  pkn: ['pancasila', 'hak', 'kewajiban', 'musyawarah', 'keragaman'],
+  'bahasa inggris': ['bahasa inggris', 'warna', 'hari', 'memperkenalkan'],
+  'bahasa indonesia': ['ide pokok', 'kalimat', 'paragraf', 'teks', 'kata benda', 'kata kerja', 'narasi', 'deskripsi', 'prosedur', 'eksplanasi'],
+  pjok: ['mencuci tangan', 'bergizi', 'kesehatan'],
+  seni: ['alat musik', 'tradisional'],
+  'seni budaya': ['alat musik', 'tradisional'],
+  sbdp: ['alat musik', 'tradisional']
+}
+
+export const SARAN_TOPIK_LATIHAN = [
+  'Penjumlahan',
+  'Pengurangan',
+  'Perkalian',
+  'Pembagian',
+  'Operasi Hitung',
+  'Fotosintesis',
+  'Pancasila',
+  'Ide Pokok',
+  'Keragaman Budaya',
+  'Siklus Air'
+]
+
+function filterStrictDatasetMatches(cleanRows, cleanTopik) {
+  const lower = cleanTopik.toLowerCase().trim()
+  const aliasTerms = ALIAS_MAPEL_DATASET[lower]
+  if (aliasTerms && aliasTerms.length) {
+    return cleanRows.filter((row) => {
+      const hay = `${row.pertanyaan_atau_topik || ''} ${row.kata_kunci || ''}`.toLowerCase()
+      return aliasTerms.some((term) => matchWord(hay, term))
+    })
+  }
+
+  const rawWords = lower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean)
+  const terms = [...new Set(rawWords.filter((w) => w.length > 2 && !TOPIK_STOPWORDS.has(w)))]
+  if (!terms.length) return []
+
+  const scored = []
+  for (const row of cleanRows) {
+    const topic = String(row.pertanyaan_atau_topik || '').toLowerCase()
+    const keywords = String(row.kata_kunci || '').toLowerCase()
+    const cp = String(row.capaian_pembelajaran || '').toLowerCase()
+    const hay = `${topic} ${keywords} ${cp}`
+
+    const phraseMatch = lower.length > 4 && matchWord(hay, lower)
+    const matchedCount = terms.filter((w) => matchWord(hay, w)).length
+    if (!phraseMatch && matchedCount === 0) continue
+
+    const coverage = matchedCount / terms.length
+    if (!phraseMatch) {
+      if (terms.length === 2 && matchedCount < 2) continue
+      if (terms.length >= 3 && coverage < 0.6) continue
+    }
+    scored.push({ row, score: (phraseMatch ? 10 : 0) + matchedCount * 3 + (matchWord(topic, lower) ? 5 : 0) })
+  }
+
+  scored.sort((a, b) => b.score - a.score)
+  return scored.map((s) => s.row)
+}
+
+export function parseAiPracticeQuestions(rawText, { topik = '', kelas = 'Kelas 3', tingkat = 'sedang', targetCount = 5 } = {}) {
+  if (!rawText) return null
+  const jsonMatch = String(rawText).match(/\[[\s\S]*\]/)
+  if (!jsonMatch) return null
+  try {
+    const parsed = JSON.parse(jsonMatch[0])
+    if (!Array.isArray(parsed) || !parsed.length) return null
+    const soal = []
+    for (const item of parsed) {
+      if (soal.length >= targetCount) break
+      const pertanyaan = String(item?.pertanyaan || '').trim()
+      const kunci = String(item?.kunci || item?.jawaban || '').trim()
+      if (!pertanyaan || !kunci) continue
+      // Pastikan TIDAK ada format pilihan ganda
+      if (/(?:^|\s|\n)\(?[a-dA-D][.)]\s+\S/.test(pertanyaan)) continue
+      const petunjukRaw = Array.isArray(item?.petunjuk) ? item.petunjuk.map((p) => String(p || '').trim()).filter(Boolean) : []
+      const petunjuk = petunjukRaw.length >= 2
+        ? petunjukRaw.slice(0, 3)
+        : [
+            `Baca soal pelan-pelan dan cari kata kunci tentang ${topik}.`,
+            `Ingat kembali materi ${topik} yang sesuai dengan ${kelas}.`,
+            `Petunjuk terakhir: ${kunci.split(/(?<=[.!?])\s/)[0] || kunci}`
+          ]
+      const kwRaw = Array.isArray(item?.kata_kunci_penilaian)
+        ? item.kata_kunci_penilaian.map((w) => String(w || '').trim().toLowerCase()).filter((w) => w.length >= 3)
+        : []
+      soal.push({
+        nomor: soal.length + 1,
+        tipe: 'uraian',
+        materi: topik,
+        pertanyaan,
+        pilihan: null,
+        kunci,
+        nilai_benar: kunci,
+        kata_kunci_penilaian: kwRaw.length ? kwRaw.slice(0, 6) : extractKeywords(kunci, 6),
+        pembahasan: String(item?.pembahasan || kunci).trim(),
+        petunjuk
+      })
+    }
+    if (!soal.length) return null
+    const progres = {}
+    soal.forEach((s) => {
+      progres[s.nomor] = { percobaan: 0, petunjuk_dipakai: 0, selesai: false, benar: false }
+    })
+    return {
+      blocked: false,
+      notFound: false,
+      id_kuis: `kuis-ai-${Date.now()}`,
+      info: {
+        topik: topik || 'Latihan',
+        kelas,
+        tingkat,
+        bentuk: 'uraian',
+        catatan: null,
+        topikTidakDitemukan: false,
+        sumber: 'gemini_ai'
+      },
+      soal,
+      progres
+    }
+  } catch {
+    return null
+  }
+}
+
 export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jumlah = 5, tingkat = 'sedang', dataset = [] } = {}) {
   const cleanTopik = String(topik || '').trim()
   const blocked = checkContext(cleanTopik)
@@ -768,19 +917,26 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
     }
   } else if (Array.isArray(dataset) && dataset.length) {
     const cleanRows = dataset.filter(isCleanPracticeRow)
-    const terms = cleanTopik.toLowerCase().split(/\s+/).filter((w) => w.length > 2)
-    let matches = terms.length
-      ? cleanRows.filter((row) => {
-          const hay = `${row.pertanyaan_atau_topik || ''} ${row.kata_kunci || ''} ${row.capaian_pembelajaran || ''}`.toLowerCase()
-          return terms.some((w) => hay.includes(w))
-        })
-      : []
+    const matches = filterStrictDatasetMatches(cleanRows, cleanTopik)
 
     if (!matches.length) {
       topikTidakDitemukan = true
-      const byClass = cleanRows.filter((row) => kelasKeAngka(row.kelas) === k)
-      matches = byClass.length ? byClass : cleanRows
-      catatan = `Topik "${cleanTopik}" belum ditemukan di bank materi, jadi Defi pilihkan latihan umum untuk Kelas ${k} ya.`
+      catatan = `Topik "${cleanTopik}" belum tersedia di bank materi PRISMA. Supaya soal tidak melenceng ke materi lain, pilih salah satu topik yang tersedia ya.`
+      return {
+        blocked: false,
+        notFound: true,
+        info: {
+          topik: cleanTopik || 'Latihan',
+          kelas: `Kelas ${k}`,
+          tingkat,
+          bentuk: 'uraian',
+          catatan,
+          topikTidakDitemukan: true
+        },
+        soal: [],
+        progres: {},
+        saranTopik: SARAN_TOPIK_LATIHAN
+      }
     }
 
     const picked = shuffle(matches).slice(0, targetCount)
@@ -815,6 +971,7 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
 
   return {
     blocked: false,
+    notFound: soal.length === 0,
     id_kuis: `kuis-${Date.now()}`,
     info: {
       topik: cleanTopik || 'Latihan',
@@ -822,10 +979,12 @@ export function createPracticeQuiz({ topik = 'perkalian', kelas = 'Kelas 3', jum
       tingkat,
       bentuk,
       catatan,
-      topikTidakDitemukan
+      topikTidakDitemukan,
+      sumber: ops ? 'generator_matematika' : 'bank_materi'
     },
     soal,
-    progres
+    progres,
+    saranTopik: soal.length === 0 ? SARAN_TOPIK_LATIHAN : undefined
   }
 }
 
