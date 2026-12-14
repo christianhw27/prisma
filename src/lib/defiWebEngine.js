@@ -1115,7 +1115,7 @@ export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image
           const data = await resp.json()
           const textOut = data?.candidates?.[0]?.content?.parts?.[0]?.text
           if (textOut && textOut.trim()) {
-            return cleanJawaban(textOut)
+            return options.rawOutput ? textOut.trim() : cleanJawaban(textOut)
           }
         } else {
           const errBody = await resp.json().catch(() => ({}))

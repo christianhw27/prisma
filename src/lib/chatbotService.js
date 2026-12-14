@@ -59,11 +59,29 @@ export async function generatePracticeQuiz(options = {}) {
       `[{"pertanyaan":"...","kunci":"...","kata_kunci_penilaian":["kata1","kata2"],"pembahasan":"...","petunjuk":["petunjuk 1 tanpa membocorkan jawaban","petunjuk 2","petunjuk 3"]}]`
     const aiRaw = await askGeminiWeb(aiPrompt, null, null, kelas, GUARDRAIL_SYSTEM_RULES, {
       systemOverride: 'Kamu pembuat soal SD berbahasa Indonesia. Balas HANYA array JSON valid sesuai format. Dilarang membuat pilihan ganda.',
-      maxOutputTokens: 950,
-      temperature: 0.35
+      maxOutputTokens: Math.min(4096, Math.max(1200, targetCount * 320)),
+      temperature: 0.35,
+      rawOutput: true
     })
     const aiQuiz = parseAiPracticeQuestions(aiRaw, { topik: cleanTopik, kelas, tingkat, targetCount })
-    if (aiQuiz) return aiQuiz
+    if (aiQuiz) {
+      if (aiQuiz.soal.length >= targetCount || !baseResult.soal.length) return aiQuiz
+      const existingQs = new Set(aiQuiz.soal.map((s) => s.pertanyaan.toLowerCase().trim()))
+      const merged = [...aiQuiz.soal]
+      for (const s of baseResult.soal) {
+        if (merged.length >= targetCount) break
+        const key = String(s.pertanyaan || '').toLowerCase().trim()
+        if (key && !existingQs.has(key)) {
+          existingQs.add(key)
+          merged.push({ ...s, nomor: merged.length + 1 })
+        }
+      }
+      const progres = {}
+      merged.forEach((s) => {
+        progres[s.nomor] = { percobaan: 0, petunjuk_dipakai: 0, selesai: false, benar: false }
+      })
+      return { ...aiQuiz, soal: merged, progres }
+    }
   }
 
   return baseResult
