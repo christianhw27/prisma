@@ -1317,7 +1317,7 @@ const formatMarkdown = (txt) => {
                 class="pt-2 border-t border-[#8F8575]/15 flex flex-wrap items-center justify-between gap-2"
               >
                 <span class="text-xs font-medium text-[#5B6474]">
-                  Petunjuk {{ msg.scaffolding.tingkat }} dari 3
+                  Langkah {{ msg.scaffolding.tingkat }} dari 3
                 </span>
                 <button
                   type="button"
@@ -1325,7 +1325,7 @@ const formatMarkdown = (txt) => {
                   :disabled="isLoading"
                   class="px-3.5 py-2 rounded-xl bg-[#FFDE7A] hover:bg-[#F5CE5E] text-[#2B3445] text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 >
-                  {{ msg.scaffolding.tingkat_berikutnya === 3 ? 'Lihat Pembahasan Lengkap' : 'Lihat Pembahasan' }}
+                  {{ msg.scaffolding.tingkat_berikutnya === 3 ? 'Tunjukkan Jawaban' : 'Lihat Langkah Berikutnya' }}
                 </button>
               </div>
 
