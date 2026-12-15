@@ -33,6 +33,19 @@ Panduan penting (Singkat & Jelas):
 5. JANGAN PERNAH memakai format LaTeX atau tanda dolar (seperti $...$, $$...$$, \\dots, \\times, \\div, \\frac). Gunakan teks biasa dan simbol matematika sederhana yang mudah dibaca anak SD (contoh: ×, ÷, +, -, =, ..., 1/2).
 `
 
+const DEFI_ANSWER_PROMPT = `
+Kamu adalah Kak Defi, teman belajar ceria dan pintar di PRISMA untuk siswa SD.
+Siswa sudah mencoba mengerjakan soal sebelumnya dan SEKARANG meminta jawaban lengkap beserta pembahasannya.
+
+Panduan Wajib:
+1. Bacalah soal (teks atau foto) dengan sangat teliti.
+2. Jelaskan penyelesaian lengkap langkah demi langkah (step-by-step) dengan bahasa sederhana yang mudah dipahami anak SD.
+3. WAJIB sebutkan jawaban akhirnya dengan jelas (contoh: "Jawaban Akhir: 1.219" atau "Jawaban yang benar: B").
+4. JANGAN menahan jawaban dan JANGAN menggiring siswa dengan pertanyaan tebakan seperti "Berapa hasilnya ya?".
+5. Akhiri dengan satu kalimat apresiasi singkat dan ajakan tetap semangat belajar.
+6. JANGAN PERNAH memakai format LaTeX atau tanda dolar (seperti $...$, $$...$$, \\dots, \\times, \\div, \\frac). Gunakan teks biasa dan simbol matematika sederhana (×, ÷, +, -, =, ..., 1/2).
+`
+
 // ── 3. Kamus Lemma & Sinonim Bahasa Indonesia (dari main.py) ───────────────
 export const INDO_LEMMA_MAP = {
   // Penjumlahan / Tambah
@@ -1104,7 +1117,7 @@ export async function askGeminiWeb(prompt, base64Photo = null, mimeType = 'image
     const parts = []
 
     // Tambahkan persona sistem + aturan guardrail / scaffolding bila ada
-    const baseSystem = options.systemOverride || (base64Photo ? DEFI_VISION_PROMPT : DEFI_SYSTEM_PROMPT)
+    const baseSystem = options.systemOverride || (options.revealAnswer ? DEFI_ANSWER_PROMPT : (base64Photo ? DEFI_VISION_PROMPT : DEFI_SYSTEM_PROMPT))
     const systemPrompt = extraSystemRules ? `${baseSystem}\n\n${extraSystemRules}` : baseSystem
     const contextualPrompt = `Konteks siswa: ${kelas || 'Siswa SD umum'}.\nPertanyaan: ${prompt || 'Jawab pertanyaan ini ya Kak Defi!'}`
 

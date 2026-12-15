@@ -389,9 +389,11 @@ export function scaffoldingInstruction(level) {
     )
   }
   return (
-    'MODE PEMBAHASAN TINGKAT 3: Siswa sudah mencoba beberapa kali. ' +
+    'MODE PEMBAHASAN TINGKAT 3 (WAJIB BERIKAN JAWABAN LENGKAP): Siswa sudah mencoba dan menekan tombol "Tunjukkan Jawaban". ' +
     'Jangan menyebut istilah teknis seperti "Mode Pembahasan Tingkat 3" kepada siswa. ' +
-    'Sekarang jelaskan penyelesaian lengkap langkah demi langkah (step-by-step) dan sebutkan jawaban akhirnya dengan jelas, lalu beri apresiasi dan ajak siswa mencoba soal serupa.'
+    'WAJIB jelaskan penyelesaian lengkap langkah demi langkah (step-by-step) dan WAJIB tuliskan jawaban akhirnya secara jelas dengan format "Jawaban Akhir: ...". ' +
+    'DILARANG menahan jawaban dan DILARANG mengakhiri dengan pertanyaan tebakan seperti "Berapa hasilnya ya?". ' +
+    'Beri apresiasi singkat di akhir agar siswa tetap semangat belajar.'
   )
 }
 

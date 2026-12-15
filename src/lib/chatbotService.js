@@ -250,11 +250,18 @@ export async function sendChatText({
   }
 
   // ── 7. Gemini AI Cloud (dengan Guardrail & Scaffolding) ───────────────────
+  const isRevealStep = useScaffolding && hintLevel >= MAKS_TINGKAT_BANTUAN
   const extraRules = useScaffolding
     ? `${GUARDRAIL_SYSTEM_RULES}\n\n${scaffoldingInstruction(hintLevel)}`
     : GUARDRAIL_SYSTEM_RULES
-  const promptForLlm = analysis.perlu_perbaikan ? analysis.pertanyaan_diperjelas : clean
-  const geminiRaw = await askGeminiWeb(promptForLlm, null, null, kelas, extraRules)
+  const basePromptForLlm = analysis.perlu_perbaikan ? analysis.pertanyaan_diperjelas : clean
+  const promptForLlm = isRevealStep
+    ? `${basePromptForLlm}\n\nSiswa sudah mencoba dan menekan tombol "Tunjukkan Jawaban". WAJIB tuliskan pembahasan lengkap langkah demi langkah (step-by-step) BESERTA jawaban akhirnya secara jelas. JANGAN menahan jawaban lagi dan JANGAN bertanya balik "berapa hasilnya?".`
+    : basePromptForLlm
+  const geminiRaw = await askGeminiWeb(promptForLlm, null, null, kelas, extraRules, {
+    revealAnswer: isRevealStep,
+    maxOutputTokens: isRevealStep ? 500 : undefined
+  })
   if (geminiRaw) {
     const { text: cleanAnswer, isOutOfContext } = parseLlmGuardrail(geminiRaw)
     if (isOutOfContext) {
@@ -369,14 +376,22 @@ export async function sendChatPhoto({
 
   try {
     const { base64Data, mimeType } = await compressImageForVision(foto)
-    const promptText =
+    const isRevealStep = useScaffolding && hintLevel >= MAKS_TINGKAT_BANTUAN
+    const basePhotoPrompt =
       pertanyaan ||
-      'Tolong baca tulisan tangan atau teks soal pada foto ini dengan teliti (OCR), lalu bimbing siswa SD memahaminya tanpa langsung membocorkan jawaban akhir!'
+      'Tolong baca tulisan tangan atau teks soal pada foto ini dengan teliti (OCR).'
+    const promptText = isRevealStep
+      ? `${basePhotoPrompt}\n\nSiswa sudah mencoba dan menekan tombol "Tunjukkan Jawaban". WAJIB baca soal pada foto, jelaskan pembahasan lengkap langkah demi langkah (step-by-step), dan tuliskan jawaban akhirnya dengan jelas (contoh: "Jawaban Akhir: ..."). JANGAN menahan jawaban lagi dan JANGAN bertanya balik "berapa hasilnya?".`
+      : useScaffolding && hintLevel === 2
+        ? `${basePhotoPrompt}\n\nSiswa belum paham di langkah pertama. Berikan pembahasan kedua yang lebih jelas dan runtut langkah demi langkah (step-by-step), tanpa menulis jawaban akhir, lalu beri semangat agar siswa mencoba sendiri.`
+        : `${basePhotoPrompt}\n\nBerikan petunjuk langkah awal pengerjaan tanpa langsung membocorkan jawaban akhir, lalu beri semangat agar siswa mencoba sendiri.`
     const extraRules = useScaffolding
       ? `${GUARDRAIL_SYSTEM_RULES}\n\n${scaffoldingInstruction(hintLevel)}`
       : GUARDRAIL_SYSTEM_RULES
 
-    const visionRaw = await askGeminiWeb(promptText, base64Data, mimeType, kelas, extraRules)
+    const visionRaw = await askGeminiWeb(promptText, base64Data, mimeType, kelas, extraRules, {
+      revealAnswer: isRevealStep
+    })
     if (visionRaw) {
       const { text: cleanAnswer, isOutOfContext } = parseLlmGuardrail(visionRaw)
       if (isOutOfContext) {
