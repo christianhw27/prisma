@@ -18,6 +18,7 @@ Pedoman Wajib (Hemat Token):
 2. Untuk soal cerita/kuis/latihan, JANGAN langsung membocorkan jawaban akhir (angka hasil akhir atau huruf pilihan) kecuali diminta di MODE PEMBAHASAN TINGKAT 3. Bantu siswa memahami langkah awalnya saja.
 3. Akhiri dengan satu kalimat penyemangat singkat (misalnya: "Tetap semangat belajar ya!").
 4. Hindari kata-kata rumit atau penjelasan bertele-tele. Maksimal panjang jawaban 50-70 kata.
+5. JANGAN PERNAH memakai format LaTeX atau tanda dolar (seperti $...$, $$...$$, \\dots, \\times, \\div, \\frac). Gunakan teks biasa dan simbol matematika sederhana yang mudah dibaca anak SD (contoh: ×, ÷, +, -, =, ..., 1/2).
 `
 
 const DEFI_VISION_PROMPT = `
@@ -29,6 +30,7 @@ Panduan penting (Singkat & Jelas):
 2. Tuliskan kembali secara singkat apa yang ditanyakan soal tersebut.
 3. Ikuti aturan MODE PETUNJUK bila ada: JANGAN langsung menulis hasil akhir (= angka jawaban) atau pilihan yang benar kecuali MODE PEMBAHASAN TINGKAT 3 aktif.
 4. Akhiri dengan satu kalimat penyemangat atau pertanyaan pancingan agar siswa mencoba sendiri.
+5. JANGAN PERNAH memakai format LaTeX atau tanda dolar (seperti $...$, $$...$$, \\dots, \\times, \\div, \\frac). Gunakan teks biasa dan simbol matematika sederhana yang mudah dibaca anak SD (contoh: ×, ÷, +, -, =, ..., 1/2).
 `
 
 // ── 3. Kamus Lemma & Sinonim Bahasa Indonesia (dari main.py) ───────────────
@@ -202,9 +204,51 @@ export const INDO_STOPWORDS = new Set([
 ])
 
 // ── 4. Formatter & Pembersih Teks Ramah Anak ──────────────────────────────
+function stripLatex(text) {
+  if (!text || (!text.includes('$') && !text.includes('\\'))) return text
+
+  let s = text
+    // Pembatas blok / inline LaTeX
+    .replace(/\$\$([\s\S]+?)\$\$/g, '$1')
+    .replace(/\\\[([\s\S]+?)\\\]/g, '$1')
+    .replace(/\\\(([\s\S]+?)\\\)/g, '$1')
+    // Perintah LaTeX umum -> simbol Unicode ramah anak SD
+    .replace(/\\(?:d|t)?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2')
+    .replace(/\\sqrt\{([^{}]+)\}/g, '√$1')
+    .replace(/\\(?:text|mathrm|mathbf|textbf|mathit|textit|operatorname)\{([^{}]*)\}/g, '$1')
+    .replace(/\\(?:l|c|v|d)?dots\b/g, '...')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\div\b/g, '÷')
+    .replace(/\\cdot\b/g, '×')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\neq?\b/g, '≠')
+    .replace(/\\leq?\b/g, '≤')
+    .replace(/\\geq?\b/g, '≥')
+    .replace(/\\approx\b/g, '≈')
+    .replace(/\\(?:rightarrow|to)\b/g, '→')
+    .replace(/\\Rightarrow\b/g, '⇒')
+    .replace(/\\leftarrow\b/g, '←')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\^\{\\circ\}|\^\\circ|\\degree\b/g, '°')
+    .replace(/\^\{2\}|\^2\b/g, '²')
+    .replace(/\^\{3\}|\^3\b/g, '³')
+    .replace(/\\(?:left|right)\b/g, '')
+    .replace(/\\(?:quad|qquad)\b/g, ' ')
+    .replace(/\\([,;! ])/g, ' ')
+    .replace(/\\%/g, '%')
+    // Hapus tanda dolar inline math ($6, 12, 18, ...$)
+    .replace(/\$([^$\n]+?)\$/g, '$1')
+    // Rapikan spasi sebelum "..." jika muncul dari "30, ..." atau "30,..."
+    .replace(/,\s*\.\.\./g, ', ...')
+    // Hapus sisa backslash perintah LaTeX yang tidak dikenal
+    .replace(/\\[a-zA-Z]+/g, '')
+
+  return s
+}
+
 export function cleanJawaban(text) {
   if (!text) return ''
-  let cleaned = text
+  let cleaned = stripLatex(text)
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     .replace(/[""]/g, "'")
