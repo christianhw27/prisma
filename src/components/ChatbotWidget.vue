@@ -1313,7 +1313,7 @@ const formatMarkdown = (txt) => {
 
               <!-- Tombol Petunjuk Bertahap (Scaffolding) -->
               <div
-                v-if="msg.scaffolding?.jawaban_ditahan && msg.originalQuestion"
+                v-if="msg.scaffolding?.jawaban_ditahan && (msg.originalQuestion || msg.photoFile)"
                 class="pt-2 border-t border-[#8F8575]/15 flex flex-wrap items-center justify-between gap-2"
               >
                 <span class="text-xs font-medium text-[#5B6474]">
@@ -1325,7 +1325,7 @@ const formatMarkdown = (txt) => {
                   :disabled="isLoading"
                   class="px-3.5 py-2 rounded-xl bg-[#FFDE7A] hover:bg-[#F5CE5E] text-[#2B3445] text-xs font-bold transition cursor-pointer disabled:opacity-50"
                 >
-                  {{ msg.scaffolding.tingkat_berikutnya === 3 ? 'Lihat Pembahasan Lengkap' : 'Beri Petunjuk Lagi' }}
+                  {{ msg.scaffolding.tingkat_berikutnya === 3 ? 'Lihat Pembahasan Lengkap' : 'Lihat Pembahasan' }}
                 </button>
               </div>
 

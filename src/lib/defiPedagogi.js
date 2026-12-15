@@ -373,20 +373,25 @@ export function scaffoldingInstruction(level) {
   if (level <= 1) {
     return (
       'MODE PETUNJUK TINGKAT 1 (WAJIB TANPA BOCORAN): Ini soal latihan/kuis siswa. ' +
+      'Jangan menyebut istilah teknis seperti "Mode Petunjuk Tingkat 1" kepada siswa. ' +
       'DILARANG KERAS menyebut jawaban akhir, angka hasil akhir, bentuk "= <hasil>", atau huruf pilihan yang benar (A/B/C/D). ' +
       'Contoh yang SALAH: "Jumlahkan: 5 + 4 = 9 tomat". Contoh yang BENAR: "Karena ditanyakan jumlah seluruhnya, kita perlu menjumlahkan tomat Sari dan tomat Nenek." ' +
-      'Bantu siswa memahami maksud soal dan kata kuncinya, berikan satu petunjuk langkah pertama saja, lalu akhiri dengan pertanyaan pancingan agar siswa menghitung atau memilih sendiri.'
+      'Bantu siswa memahami maksud soal dan kata kuncinya, berikan satu petunjuk langkah pertama saja, lalu WAJIB akhiri dengan kalimat penyemangat hangat agar siswa mencoba mengerjakan sendiri terlebih dahulu sebelum melihat pembahasan lebih lanjut.'
     )
   }
   if (level === 2) {
     return (
       'MODE PETUNJUK TINGKAT 2 (WAJIB TANPA BOCORAN): Siswa sudah mencoba tetapi masih bingung. ' +
+      'Jangan menyebut istilah teknis seperti "Mode Petunjuk Tingkat 2" kepada siswa. ' +
       'DILARANG KERAS menyebut jawaban akhir, hasil hitungan "= <hasil>", atau huruf pilihan yang benar. ' +
-      'Berikan petunjuk lebih spesifik: tuliskan rumus atau operasi yang dipakai (tanpa menuliskan hasil akhirnya), sisakan langkah terakhir untuk siswa hitung sendiri, lalu akhiri dengan ajakan mencoba.'
+      'Berikan pembahasan kedua yang lebih jelas dan runtut langkah demi langkah (step-by-step): tuliskan rumus, cara, atau operasi yang dipakai (tanpa menuliskan hasil akhirnya) dan sisakan langkah terakhir untuk siswa selesaikan sendiri. ' +
+      'WAJIB akhiri dengan kalimat penyemangat hangat agar siswa mencoba sendiri terlebih dahulu sebelum membuka pembahasan lengkap.'
     )
   }
   return (
-    'MODE PEMBAHASAN TINGKAT 3: Siswa sudah mencoba beberapa kali. Sekarang jelaskan penyelesaian lengkap langkah demi langkah, sebutkan jawaban akhirnya, lalu ajak siswa mencoba soal serupa.'
+    'MODE PEMBAHASAN TINGKAT 3: Siswa sudah mencoba beberapa kali. ' +
+    'Jangan menyebut istilah teknis seperti "Mode Pembahasan Tingkat 3" kepada siswa. ' +
+    'Sekarang jelaskan penyelesaian lengkap langkah demi langkah (step-by-step) dan sebutkan jawaban akhirnya dengan jelas, lalu beri apresiasi dan ajak siswa mencoba soal serupa.'
   )
 }
 
