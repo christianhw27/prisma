@@ -308,6 +308,9 @@ export function analyzePrompt(question) {
     kata.length >= 6 &&
     /(berapa|jumlah|sisa|total|selisih|masing[- ]masing|setiap|dibagi|dikali|ditambah|dikurang|memetik|punya|membeli|memberi|diberi|mendapat|datang|pergi|di\s+keranjang|di\s+kebun)/i.test(teks)
   const isLabelSoal = /\bsoal\s*(?:no\.?|nomor)?\s*\d+\b/i.test(teks)
+  const tanyaCara = /\b(bagaimana\s+cara|gimana\s+cara|cara\s+(?:mencari|menentukan|menemukan|mengerjakan|menghitung)|langkah|bantu\s+aku\s+berpikir)\b/i.test(t)
+  const hasKonteksRujukan = /\b(paragraf\s*(?:ke[- ]?)?\d+|paragraf\s+(?:pertama|kedua|ketiga|keempat|kelima)|alinea\s*\d+|halaman\s*\d+|hal\.?\s*\d+|nomor\s*\d+|no\.?\s*\d+|bacaan\s+(?:ini|tersebut|di\s+atas)|cerita\s+(?:ini|tersebut|di\s+atas)|teks\s+(?:ini|tersebut|di\s+atas))\b/i.test(t)
+  const rujukanTanpaTeks = hasKonteksRujukan && kata.length < 18 && !tanyaCara
 
   const hasil = {
     perlu_perbaikan: false,
@@ -320,11 +323,21 @@ export function analyzePrompt(question) {
     soal_cerita: isSoalCerita
   }
 
-  if (adaKataTanya && !(pilihanGanda || rumpang || isSoalCerita || isLabelSoal)) {
+  const potongan = teks.length <= 90 ? teks : `${teks.slice(0, 87)}...`
+
+  if (rujukanTanpaTeks) {
+    hasil.perlu_perbaikan = true
+    hasil.jenis = 'kurang_konteks'
+    hasil.tips =
+      'Tips dari Defi: kamu menyebut bagian bacaan atau nomor soal tanpa menyertakan teks bacaannya. Tempelkan teks/soalnya dulu, atau tanyakan cara mengerjakannya.'
+    hasil.contoh_perbaikan = `Bagaimana cara menemukan ide pokok pada bacaan? Ini teks paragrafnya: ...`
+    hasil.pertanyaan_diperjelas = `Bantu siswa memahami cara mengerjakan pertanyaan berikut, dan minta siswa menempelkan teks bacaan atau soalnya jika belum lengkap: ${teks}`
     return hasil
   }
 
-  const potongan = teks.length <= 90 ? teks : `${teks.slice(0, 87)}...`
+  if (adaKataTanya && !(pilihanGanda || rumpang || isSoalCerita || isLabelSoal)) {
+    return hasil
+  }
 
   if (pilihanGanda || rumpang || kata.length >= 6) {
     if (!adaKataTanya) {
