@@ -338,11 +338,11 @@ export function analyzePrompt(question) {
     return hasil
   }
 
-  if (kata.length >= 1 && kata.length <= 3 && !adaKataTanya) {
+  if (kata.length >= 1 && kata.length <= 5 && !adaKataTanya) {
     hasil.perlu_perbaikan = true
     hasil.jenis = 'terlalu_singkat'
-    hasil.tips = `Tips dari Defi: pertanyaanmu singkat sekali. Coba tulis lengkap, misalnya "Apa itu ${teks}?" supaya jawabannya lebih pas.`
-    hasil.contoh_perbaikan = `Apa itu ${teks}? Tolong jelaskan dengan contoh.`
+    hasil.tips = `Tips dari Defi: pertanyaanmu masih kurang lengkap atau belum ada kata tanyanya. Coba tulis lengkap, misalnya "Bagaimana cara menemukan ${teks}?" atau "Apa itu ${teks}?" supaya jawabannya lebih pas.`
+    hasil.contoh_perbaikan = `Apa yang dimaksud dengan ${teks}? Tolong jelaskan dengan contoh.`
     hasil.pertanyaan_diperjelas = `Jelaskan tentang ${teks} untuk siswa SD.`
   }
 

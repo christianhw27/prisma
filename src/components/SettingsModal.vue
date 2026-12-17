@@ -238,21 +238,14 @@ const toggleReduceMotion = () => {
 
 <template>
   <Teleport to="body">
-    <Transition
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
+    <Transition name="modal-fade">
       <div
         v-if="isOpen"
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B3445]/60 backdrop-blur-sm overflow-y-auto"
         @click.self="emit('close')"
       >
         <div
-          class="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-[#8F8575]/30 animate-slide-up my-8 max-h-[90vh] flex flex-col"
+          class="modal-panel relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-[#8F8575]/30 my-8 max-h-[90vh] flex flex-col"
         >
           <!-- Header Banner (PRISMA Design System: Mint Tua) -->
           <div

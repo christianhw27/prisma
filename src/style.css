@@ -207,7 +207,7 @@ textarea::placeholder {
 @keyframes slide-up-fade {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(12px);
   }
 
   to {
@@ -279,7 +279,7 @@ textarea::placeholder {
 @keyframes soft-pop {
   0% {
     opacity: 0;
-    transform: scale(0.97) translateY(12px);
+    transform: scale(0.96) translateY(8px);
   }
 
   100% {
@@ -305,15 +305,38 @@ textarea::placeholder {
 }
 
 .animate-slide-up {
-  animation: slide-up-fade 0.5s ease-out forwards;
+  animation: slide-up-fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-fade-in {
-  animation: fade-in 0.4s ease-out forwards;
+  animation: fade-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-soft-pop {
-  animation: soft-pop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: soft-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Unified Modal / Popup Enter & Leave Transition */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+.modal-fade-enter-active .modal-panel,
+.modal-fade-leave-active .modal-panel {
+  transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.modal-fade-enter-from .modal-panel,
+.modal-fade-leave-to .modal-panel {
+  opacity: 0;
+  transform: scale(0.96) translateY(10px);
 }
 
 .animate-wiggle {
@@ -599,29 +622,29 @@ html.reduce-motion *::after {
    ============================================================ */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(32px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .reveal-left {
   opacity: 0;
-  transform: translateX(-40px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(-22px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .reveal-right {
   opacity: 0;
-  transform: translateX(40px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(22px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .reveal-zoom {
   opacity: 0;
-  transform: scale(0.92) translateY(24px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.97) translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -632,25 +655,46 @@ html.reduce-motion *::after {
 .reveal-zoom.is-revealed {
   opacity: 1;
   transform: translateY(0) translateX(0) scale(1);
+  will-change: auto;
 }
 
 /* Stagger Delays */
 .delay-100 {
-  transition-delay: 100ms;
+  transition-delay: 60ms;
 }
 
 .delay-200 {
-  transition-delay: 200ms;
+  transition-delay: 120ms;
 }
 
 .delay-300 {
-  transition-delay: 300ms;
+  transition-delay: 180ms;
 }
 
 .delay-400 {
-  transition-delay: 400ms;
+  transition-delay: 240ms;
 }
 
 .delay-500 {
-  transition-delay: 500ms;
+  transition-delay: 300ms;
+}
+
+/* ============================================================
+   BERANDA SUBTLE DOT GRID & ORNAMENTS
+   ============================================================ */
+.prisma-dot-grid {
+  background-image: radial-gradient(rgba(143, 133, 117, 0.16) 1.25px, transparent 1.25px);
+  background-size: 26px 26px;
+}
+
+.prisma-hero-artwork {
+  mix-blend-mode: multiply;
+}
+
+html.theme-dark .prisma-hero-artwork {
+  mix-blend-mode: normal;
+}
+
+html.theme-contrast .prisma-bg-ornament {
+  display: none;
 }

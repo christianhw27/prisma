@@ -14,7 +14,9 @@ import {
   Video,
   BookOpen,
   Search,
-  X
+  X,
+  LayoutGrid,
+  List
 } from '@lucide/vue'
 import DoodleOrnament from './DoodleOrnament.vue'
 import { playButtonPop } from '../lib/soundEffects'
@@ -33,6 +35,7 @@ const handleOpenItem = (item) => {
 // Filter States (Khusus Jenjang SD: Kelas 1 sampai 6)
 const selectedKelas = ref('Semua')
 const localSearch = ref('')
+const viewLayout = ref('table') // 'table' (default horizontal) | 'card' (grid 3 kolom)
 
 // Gabungkan pencarian lokal di Katalog Materi dengan searchQuery dari props (jika ada)
 const effectiveSearch = computed(() => (localSearch.value || props.searchQuery || '').trim())
@@ -202,9 +205,47 @@ const resetFilters = () => {
 
         <!-- ==================== 3B. ITEM MATERI ==================== -->
         <div class="space-y-6 pt-2">
-          <!-- Count info -->
-          <div class="text-xs text-[#5B6474] font-normal text-left">
-            Menampilkan <strong class="text-[#2B3445] font-semibold text-sm">{{ filteredMateri.length }}</strong> materi pembelajaran
+          <!-- Count info & Layout Switcher -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-[#5B6474] font-normal text-left">
+              Menampilkan <strong class="text-[#2B3445] font-semibold text-sm">{{ filteredMateri.length }}</strong> materi pembelajaran
+            </div>
+
+            <!-- Switch Layout: Tabel (Default) <-> 3 Kartu -->
+            <div
+              class="inline-flex items-center p-1 rounded-xl bg-[#FFF8F0] border border-[#8F8575]/30 shadow-xs"
+              role="group"
+              aria-label="Pilih tampilan daftar materi"
+            >
+              <button
+                type="button"
+                @click="viewLayout = 'table'; playButtonPop()"
+                :class="[
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer',
+                  viewLayout === 'table'
+                    ? 'bg-[#1E7A6F] text-white shadow-xs'
+                    : 'text-[#5B6474] hover:text-[#2B3445]'
+                ]"
+                title="Tampilan Tabel / Daftar"
+              >
+                <List class="w-3.5 h-3.5" />
+                <span>Tabel</span>
+              </button>
+              <button
+                type="button"
+                @click="viewLayout = 'card'; playButtonPop()"
+                :class="[
+                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer',
+                  viewLayout === 'card'
+                    ? 'bg-[#1E7A6F] text-white shadow-xs'
+                    : 'text-[#5B6474] hover:text-[#2B3445]'
+                ]"
+                title="Tampilan 3 Kartu"
+              >
+                <LayoutGrid class="w-3.5 h-3.5" />
+                <span>Kartu</span>
+              </button>
+            </div>
           </div>
 
           <!-- Empty State Case 1: Category in Development -->
@@ -261,12 +302,13 @@ const resetFilters = () => {
             </button>
           </div>
 
-          <!-- MATERI CARDS -->
-          <div
-            v-for="item in filteredMateri"
-            :key="item.id"
-            class="bg-white rounded-2xl border border-[#8F8575]/25 overflow-hidden p-5 sm:p-6 shadow-sm hover:border-[#1E7A6F] transition-all duration-200 flex flex-col md:flex-row items-stretch gap-6 group"
-          >
+          <!-- MATERI LAYOUT 1: TABEL / LIST HORIZONTAL (DEFAULT) -->
+          <template v-if="viewLayout === 'table'">
+            <div
+              v-for="item in filteredMateri"
+              :key="item.id"
+              class="bg-white rounded-2xl border border-[#8F8575]/25 overflow-hidden p-5 sm:p-6 shadow-sm hover:border-[#1E7A6F] transition-all duration-200 flex flex-col md:flex-row items-stretch gap-6 group"
+            >
             <!-- Left Thumbnail Image -->
             <div class="w-full md:w-64 lg:w-72 h-48 md:h-auto min-h-[200px] rounded-2xl overflow-hidden shrink-0 bg-[#FFF8F0] relative border-2 border-[#8F8575]/20">
               <img
@@ -348,6 +390,81 @@ const resetFilters = () => {
                   <span>Mulai Petualangan</span>
                   <ArrowRight class="w-4 h-4 text-[#1E7A6F]" />
                 </button>
+              </div>
+            </div>
+          </div>
+          </template>
+
+          <!-- MATERI LAYOUT 2: GRID 3 KARTU KEBAWAH -->
+          <div
+            v-else
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            <div
+              v-for="item in filteredMateri"
+              :key="item.id"
+              class="bg-white rounded-2xl border border-[#8F8575]/25 overflow-hidden shadow-sm hover:border-[#1E7A6F] hover:-translate-y-0.5 transition-all duration-200 flex flex-col group"
+            >
+              <!-- Top Thumbnail -->
+              <div class="w-full h-48 bg-[#FFF8F0] relative overflow-hidden border-b border-[#8F8575]/20">
+                <img
+                  :src="item.image || '/es_batu_card.jpg'"
+                  :alt="item.title"
+                  loading="lazy"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold text-[#1E7A6F] bg-white border border-[#8F8575]/30 shadow-xs">
+                  {{ getKelasFromLevel(item.level) }} • {{ item.mataPelajaran || 'IPAS' }}
+                </span>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-5 flex-1 flex flex-col justify-between space-y-4 text-left">
+                <div class="space-y-2">
+                  <p class="text-[11px] font-semibold text-[#5B6474]">
+                    {{ item.level }}
+                  </p>
+                  <h2 class="font-['Baloo_2'] text-lg font-bold text-[#2B3445] group-hover:text-[#1E7A6F] transition-colors leading-snug line-clamp-2">
+                    {{ item.title }}
+                  </h2>
+                  <p class="text-xs text-[#5B6474] font-normal leading-relaxed line-clamp-3">
+                    {{ item.description }}
+                  </p>
+
+                  <!-- Compact Learning Points -->
+                  <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                    <div
+                      v-for="(lp, idx) in (item.learningPoints || [{ title: 'Mencair' }, { title: 'Menguap' }, { title: 'Mengembun' }]).slice(0, 3)"
+                      :key="lp.id || idx"
+                      class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFF8F0] border border-[#8F8575]/25 text-[11px] font-semibold text-[#2B3445]"
+                    >
+                      <Sparkles class="w-3 h-3 text-[#1E7A6F] shrink-0" />
+                      <span class="truncate max-w-[130px]">{{ typeof lp === 'string' ? lp : lp.title }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Meta + CTA -->
+                <div class="space-y-3 pt-3 border-t border-[#8F8575]/20">
+                  <div class="flex items-center justify-between gap-2 text-[11px] text-[#5B6474]">
+                    <span class="inline-flex items-center gap-1.5 text-[#2B3445] font-medium">
+                      <Clock class="w-3.5 h-3.5 text-[#1E7A6F]" />
+                      {{ item.duration || '± 4 menit' }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 text-[#2B3445] font-medium">
+                      <Video class="w-3.5 h-3.5 text-[#1E7A6F]" />
+                      {{ item.activityType || 'Video + Aktivitas' }}
+                    </span>
+                  </div>
+
+                  <button
+                    @click="handleOpenItem(item)"
+                    class="btn-prisma-mint w-full py-2.5 px-4 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition active:scale-95 rounded-xl"
+                  >
+                    <span>Mulai Petualangan</span>
+                    <ArrowRight class="w-4 h-4 text-[#1E7A6F]" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -3551,16 +3551,17 @@ onBeforeUnmount(() => {
 
     <!-- ==================== POPUP PEMBAHASAN INSTAN SOAL (POPUP MODAL) ==================== -->
     <Teleport to="body">
-      <div
-        v-if="isExplanationPopupOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs animate-fade-in"
-        role="dialog"
-        aria-modal="true"
-      >
+      <Transition name="modal-fade">
         <div
-          class="relative w-full max-w-lg bg-white rounded-3xl border-2 shadow-2xl p-6 sm:p-8 space-y-5 animate-scale-up text-left max-h-[90vh] overflow-y-auto"
-          :class="isCurrentQuestionCorrect ? 'border-[#1E7A6F]' : 'border-[#D97706]'"
+          v-if="isExplanationPopupOpen"
+          class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
         >
+          <div
+            class="modal-panel relative w-full max-w-lg bg-white rounded-3xl border-2 shadow-2xl p-6 sm:p-8 space-y-5 text-left max-h-[90vh] overflow-y-auto"
+            :class="isCurrentQuestionCorrect ? 'border-[#1E7A6F]' : 'border-[#D97706]'"
+          >
           <!-- Header Banner Status -->
           <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#8F8575]/15">
             <div class="flex items-center gap-3">
@@ -3694,8 +3695,9 @@ onBeforeUnmount(() => {
               <ArrowRight class="w-5 h-5 text-[#2B3445]" />
             </button>
           </div>
+          </div>
         </div>
-      </div>
+      </Transition>
     </Teleport>
 
   </div>

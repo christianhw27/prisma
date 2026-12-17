@@ -364,28 +364,45 @@ const handleHashChange = () => {
 }
 
 // Intersection Observer helper for Scroll Reveal Animations
+let scrollObserver = null
 const initScrollObserver = () => {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return
 
-  const observer = new IntersectionObserver(
-    (entries) => {
+  if (scrollObserver) {
+    scrollObserver.disconnect()
+    scrollObserver = null
+  }
+
+  scrollObserver = new IntersectionObserver(
+    (entries, observer) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-revealed')
+          observer.unobserve(entry.target)
         }
       })
     },
     {
-      threshold: 0.08,
-      rootMargin: '0px 0px -30px 0px'
+      threshold: 0.02,
+      rootMargin: '0px 0px 40px 0px'
     }
   )
 
-  setTimeout(() => {
+  nextTick(() => {
     const targets = document.querySelectorAll('.reveal-on-scroll, .reveal-left, .reveal-right, .reveal-zoom')
-    targets.forEach((el) => observer.observe(el))
-  }, 100)
+    targets.forEach((el) => {
+      if (!el.classList.contains('is-revealed')) {
+        scrollObserver?.observe(el)
+      }
+    })
+  })
 }
+
+watch(currentNav, (nav) => {
+  if (nav === 'beranda') {
+    initScrollObserver()
+  }
+})
 
 const scrollToTopInstant = () => {
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
@@ -417,6 +434,10 @@ onMounted(async () => {
 onUnmounted(() => {
   window.removeEventListener('scroll', handleWindowScroll)
   window.removeEventListener('hashchange', handleHashChange)
+  if (scrollObserver) {
+    scrollObserver.disconnect()
+    scrollObserver = null
+  }
 })
 
 /**
@@ -779,6 +800,18 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
       <!-- ===== HERO SECTION (PRISMA DESIGN SYSTEM: CLEAN, WARM KREM, ACCENT MINT) ===== -->
       <section class="relative w-full overflow-hidden flex flex-col justify-center min-h-[90vh] pt-24 sm:pt-28 lg:pt-32 pb-12 lg:pb-16 bg-[#FFF8F0] border-b border-[#8F8575]/20">
         
+        <!-- Subtle Dot Grid & Edge Doodle Ornaments (Hidden in High Contrast Mode) -->
+        <div aria-hidden="true" class="prisma-bg-ornament pointer-events-none select-none absolute inset-0 z-0 overflow-hidden">
+          <div class="absolute inset-0 prisma-dot-grid"></div>
+          <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#7FD4C4]/15 blur-3xl"></div>
+          <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#FFB899]/15 blur-3xl"></div>
+
+          <DoodleOrnament name="star-outline" color="#F59E0B" :size="32" class="hidden md:block absolute top-28 left-8 lg:left-12 opacity-45 -rotate-12" />
+          <DoodleOrnament name="arrow-loop" color="#60A5FA" :size="44" class="hidden md:block absolute top-28 right-8 lg:right-14 opacity-45 rotate-12" />
+          <DoodleOrnament name="squiggle" color="#F97316" :size="58" class="hidden lg:block absolute bottom-10 left-10 opacity-40" />
+          <DoodleOrnament name="sparkle" color="#1E7A6F" :size="30" class="hidden md:block absolute bottom-12 right-10 lg:right-16 opacity-45" />
+        </div>
+
         <!-- Main Content Wrapper: Vertically Centered Grid -->
         <div class="relative z-10 w-full flex-1 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col justify-center py-6 lg:py-8 animate-soft-pop">
           
@@ -839,7 +872,7 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
                 <img
                   src="/Banner_Dashboard2.jpg"
                   alt="Anak-anak belajar bersama Prisma"
-                  class="w-full max-w-[720px] xl:max-w-[800px] h-auto object-contain select-none pointer-events-none block rounded-3xl"
+                  class="prisma-hero-artwork w-full max-w-[720px] xl:max-w-[800px] h-auto object-contain select-none pointer-events-none block rounded-3xl"
                 />
               </div>
             </div>
@@ -941,7 +974,12 @@ watch([currentNav, isAdmin], ([newNav, isAdm]) => {
 
       <!-- ==================== SECTION 2: PRATINJAU MATERI & AKTIVITAS ==================== -->
       <section class="w-full bg-[#FFF8F0] px-4 sm:px-6 lg:px-10 py-16 sm:py-20 border-b border-[#8F8575]/20 relative overflow-hidden">
-        <div class="w-full max-w-[1440px] mx-auto space-y-10">
+        <div aria-hidden="true" class="prisma-bg-ornament pointer-events-none select-none absolute inset-0 z-0 overflow-hidden">
+          <div class="absolute inset-0 prisma-dot-grid opacity-80"></div>
+          <DoodleOrnament name="dots-cluster" color="#1E7A6F" :size="44" class="hidden lg:block absolute top-10 left-8 opacity-30" />
+          <DoodleOrnament name="spiral" color="#F59E0B" :size="40" class="hidden lg:block absolute bottom-10 right-10 opacity-35" />
+        </div>
+        <div class="w-full max-w-[1440px] mx-auto space-y-10 relative z-10">
           
           <!-- Section Header -->
           <div class="text-center max-w-3xl mx-auto space-y-3 reveal-zoom">

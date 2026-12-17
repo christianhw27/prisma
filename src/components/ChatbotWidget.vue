@@ -754,7 +754,7 @@ const formatMarkdown = (txt) => {
     <!-- ==================== JENDELA CHAT LENGKAP (EXPANDED) ==================== -->
     <div
       v-else
-      class="fixed inset-x-2 bottom-2 sm:inset-auto sm:right-6 sm:bottom-6 bg-[#FFF8F0] rounded-3xl shadow-2xl border-2 border-[#1E7A6F]/30 flex flex-col overflow-hidden transition-all duration-300 animate-in fade-in zoom-in-95 z-50"
+      class="fixed inset-x-2 bottom-2 sm:inset-auto sm:right-6 sm:bottom-6 bg-[#FFF8F0] rounded-3xl shadow-2xl border-2 border-[#1E7A6F]/30 flex flex-col overflow-hidden animate-soft-pop z-50"
       :class="[
         isMaximized
           ? 'w-[calc(100vw-1rem)] sm:w-[680px] md:w-[780px] lg:w-[860px] h-[92vh] max-h-[95vh]'

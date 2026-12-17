@@ -13,12 +13,13 @@ const emit = defineEmits(['update:open', 'update:query', 'search', 'select'])
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="open"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B3445]/60 backdrop-blur-xs font-['Lexend']"
-      @click.self="emit('update:open', false)"
-    >
-      <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-[#8F8575]/30 overflow-hidden flex flex-col max-h-[85vh]">
+    <Transition name="modal-fade">
+      <div
+        v-if="open"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B3445]/60 backdrop-blur-xs font-['Lexend']"
+        @click.self="emit('update:open', false)"
+      >
+        <div class="modal-panel bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-[#8F8575]/30 overflow-hidden flex flex-col max-h-[85vh]">
         <div class="px-5 py-4 bg-[#FFF8F0] border-b-2 border-[#8F8575]/20 flex items-center justify-between gap-3">
           <div>
             <h3 class="font-bold font-['Baloo_2'] text-lg text-[#1E7A6F]">Cari Gambar Relevan</h3>
@@ -80,7 +81,8 @@ const emit = defineEmits(['update:open', 'update:query', 'search', 'select'])
             </button>
           </div>
         </div>
+        </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>

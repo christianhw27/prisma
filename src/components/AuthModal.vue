@@ -52,13 +52,14 @@ const handleLogin = async () => {
 
 <template>
   <Teleport to="body">
-    <div
-      v-if="isOpen"
-      class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#2B3445]/60 backdrop-blur-sm animate-fade-in"
-    >
+    <Transition name="modal-fade">
       <div
-        class="relative bg-white rounded-3xl w-full max-w-[420px] overflow-hidden shadow-2xl border border-[#8F8575]/30 animate-soft-pop"
+        v-if="isOpen"
+        class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#2B3445]/60 backdrop-blur-sm"
       >
+        <div
+          class="modal-panel relative bg-white rounded-3xl w-full max-w-[420px] overflow-hidden shadow-2xl border border-[#8F8575]/30"
+        >
         <!-- Top PRISMA Banner -->
         <div class="px-8 pt-8 pb-6 text-center bg-[#1E7A6F] text-white relative">
           <button
@@ -140,7 +141,8 @@ const handleLogin = async () => {
             </button>
           </div>
         </form>
+        </div>
       </div>
-    </div>
+    </Transition>
   </Teleport>
 </template>
